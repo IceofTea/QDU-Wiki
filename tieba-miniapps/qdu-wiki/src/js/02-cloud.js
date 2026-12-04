@@ -254,8 +254,44 @@ const WikiCloud = {
     const map = new Map(threads.map((t) => [t.id, t]));
     return list.filter((x) => map.has(x.post_id)).map((x) => ({ comment: x, thread: map.get(x.post_id) }));
   },
-  async submissions(limit) {
-    const rows = await sbFetch('wall_posts?tag=eq.wiki-submission&select=*&order=created_at.desc&limit=' + (limit || 30));
+  async submissions(limit, order) {
+    const rows = await sbFetch('wall_posts?tag=eq.wiki-submission&select=*&order=' +
+      (order || 'created_at.desc') + '&limit=' + (limit || 30));
+    return Array.isArray(rows) ? rows : [];
+  },
+  async pageSubmissions(pageId, limit) {
+    const rows = await sbFetch('wall_posts?tag=eq.wiki-submission&resource->>page=eq.' +
+      encodeURIComponent(String(pageId)) + '&select=id,content,resource,likes,anonymous,author,created_at&order=created_at.desc&limit=' + (limit || 3));
+    return Array.isArray(rows) ? rows : [];
+  },
+  async likeSubmission(id, likes) {
+    const rows = await sbFetch('wall_posts?id=eq.' + Number(id), {
+      method: 'PATCH',
+      body: { likes: Math.max(0, Number(likes || 0) + 1) }
+    });
+    return Array.isArray(rows) ? rows[0] : rows;
+  },
+  async contributors(limit) {
+    const rows = await sbFetch('wall_posts?tag=eq.wiki-submission&select=id,author,anonymous,likes,resource,created_at&order=created_at.desc&limit=100');
+    if (!Array.isArray(rows)) return [];
+    const map = new Map();
+    for (const r of rows) {
+      if (r.anonymous) continue;
+      const name = String(r.author || '').trim();
+      if (!name || name === '匿名同学') continue;
+      const cur = map.get(name) || { name, count: 0, likes: 0, last: 0 };
+      cur.count += 1;
+      cur.likes += Number(r.likes || 0);
+      const t = new Date(r.created_at || 0).getTime();
+      if (t > cur.last) cur.last = t;
+      map.set(name, cur);
+    }
+    return Array.from(map.values())
+      .sort((a, b) => b.likes - a.likes || b.count - a.count || b.last - a.last)
+      .slice(0, limit || 8);
+  },
+  async recentSubmissions(limit) {
+    const rows = await sbFetch('wall_posts?tag=eq.wiki-submission&select=id,content,resource,likes,created_at&order=created_at.desc&limit=' + (limit || 20));
     return Array.isArray(rows) ? rows : [];
   },
   async submit(payload) {
@@ -270,7 +306,11 @@ const WikiCloud = {
         type: payload.type || 'correct',
         page: payload.page || '',
         pageTitle: payload.pageTitle || '',
+        chunkId: payload.chunkId || '',
+        chunkTitle: payload.chunkTitle || '',
         contact: payload.contact || '',
+        ref: payload.ref || '',
+        status: payload.status || 'pending',
         source: 'qdu-wiki'
       }
     };

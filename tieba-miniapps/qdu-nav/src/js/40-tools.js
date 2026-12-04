@@ -17,6 +17,11 @@ function toolStat() {
 Pages.tools = function () {
   const groups = [];
   const order = ['学习', '服务', '生活', '健康', '游戏'];
+  const recent = (State.data.recentTools || [])
+    .map((id) => APPS.find((a) => appHref(a.id) === '#/tool/' + id))
+    .filter(Boolean)
+    .filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i)
+    .slice(0, 4);
   const quickExtra = [
     { id: 'search', title: '全局搜索', desc: '课程 / 通知 / 问答', icon: '🔎', color: '#145c86', href: '#/search', group: '服务' },
     { id: 'rank', title: '贡献榜', desc: '看看谁在建设校园', icon: '🏆', color: '#b8862e', href: '#/rank', group: '服务' },
@@ -37,6 +42,11 @@ Pages.tools = function () {
     '<div class="page">' +
       '<div class="section-head" style="margin-top:14px"><div class="section-title">工具</div>' +
         '<div class="section-sub">' + (all.length) + ' 个校园服务</div></div>' +
+      (recent.length ? '<div style="margin:2px 0 10px">' +
+        '<div class="tiny muted" style="margin-bottom:6px">最近使用</div>' +
+        '<div class="row wrap" style="gap:7px">' + recent.map((a) =>
+          '<button class="chip" data-nav="' + appHref(a.id) + '">' + a.icon + ' ' + esc(a.title) + '</button>').join('') +
+        '</div></div>' : '') +
       '<div class="search-input-wrap">' +
         '<span class="icon">' + ico('search', 17) + '</span>' +
         '<input class="input search-input" id="tool-search" placeholder="搜工具，如「绩点」「空教室」「吃什么」" value="' + escAttr(TOOL_Q) + '">' +
@@ -117,15 +127,43 @@ Pages.tools.after = function () {
 let NOTICE_Q = '';
 let NOTICE_YEAR = 'all';
 
+function noticeKey(n) {
+  return String(n.d || '') + '|' + String(n.t || '').slice(0, 30);
+}
+function noticeDaysAgo(n) {
+  const d = String(n.d || '');
+  if (!/^\d{4}-\d{2}-\d{2}/.test(d)) return 999;
+  return Math.floor((Date.now() - new Date(d.slice(0, 10) + 'T00:00:00').getTime()) / 86400000);
+}
+function recentUnreadNotices() {
+  const read = State.data.noticeRead || {};
+  return NOTICES.filter((n) => {
+    const days = noticeDaysAgo(n);
+    return days >= 0 && days <= 30 && !read[noticeKey(n)];
+  });
+}
+function unreadNoticeCount() { return recentUnreadNotices().length; }
+function markNoticeRead(n) {
+  if (!n) return;
+  State.data.noticeRead = State.data.noticeRead || {};
+  State.data.noticeRead[noticeKey(n)] = 1;
+  State.save();
+}
+
 Pages.notices = function () {
   const years = Array.from(new Set(NOTICES.map((n) => String(n.d || '').slice(0, 4)).filter(Boolean))).sort().reverse();
   const list = noticeFiltered();
+  const unread = unreadNoticeCount();
   return '<div class="detail-top">' +
       '<button class="icon-btn" data-nav="back" aria-label="返回">' + ico('back', 18) + '</button>' +
       '<div class="grow"><div class="detail-top-title" style="opacity:1">教务处通知</div></div>' +
       '<button class="icon-btn" id="notice-home" aria-label="首页">' + ico('home', 17) + '</button>' +
     '</div>' +
     '<div class="page" style="padding-top:4px">' +
+      '<div class="row" style="padding:2px 0 8px"><div class="tiny muted" id="notice-unread">' +
+        (unread ? unread + ' 条未读 · 最近 30 天' : '最近 30 天通知已读完') + '</div>' +
+        (unread ? '<button class="section-more" id="notice-read-all">全部已读</button>' : '') +
+      '</div>' +
       '<div class="search-input-wrap">' +
         '<span class="icon">' + ico('search', 17) + '</span>' +
         '<input class="input search-input" id="notice-search" placeholder="搜通知标题…" value="' + escAttr(NOTICE_Q) + '">' +
@@ -153,9 +191,11 @@ function noticeListHtml(list) {
   if (!list.length) return emptyBox('📭', '没有找到相关通知');
   return list.map((n, i) => {
     const d = String(n.d || '');
+    const days = noticeDaysAgo(n);
+    const unread = days >= 0 && days <= 30 && !(State.data.noticeRead || {})[noticeKey(n)];
     return '<button class="notice-item" style="width:100%;text-align:left" data-notice="' + i + '">' +
       '<span class="notice-date"><b>' + esc(d.slice(8, 10) || '·') + '</b>' + esc(d.slice(5, 7) || '—') + '月</span>' +
-      '<span class="notice-main"><span class="notice-title">' + esc(n.t) + '</span>' +
+      '<span class="notice-main"><span class="notice-title">' + (unread ? '<i class="notice-dot"></i>' : '') + esc(n.t) + '</span>' +
       '<span class="notice-src">' + esc(d) + ' · 教务处</span></span>' +
       '<span class="menu-arrow">›</span></button>';
   }).join('');
@@ -177,6 +217,14 @@ Pages.notices.after = function () {
   $$('[data-notice-year]').forEach((btn) => {
     btn.onclick = () => { NOTICE_YEAR = btn.getAttribute('data-notice-year'); render(); };
   });
+  const readAll = $('#notice-read-all');
+  if (readAll) readAll.onclick = () => {
+    State.data.noticeRead = State.data.noticeRead || {};
+    for (const n of NOTICES) State.data.noticeRead[noticeKey(n)] = 1;
+    State.save();
+    toast('已全部标为已读');
+    render();
+  };
   bindNoticeItems();
 };
 
@@ -184,12 +232,22 @@ function bindNoticeItems() {
   $$('[data-notice]').forEach((btn) => {
     btn.onclick = () => {
       const n = noticeFiltered()[Number(btn.getAttribute('data-notice'))];
-      if (n) openNotice(n);
+      if (n) openNotice(n, btn);
     };
   });
 }
 
-function openNotice(n) {
+function openNotice(n, btn) {
+  markNoticeRead(n);
+  if (btn) {
+    const dot = btn.querySelector('.notice-dot');
+    if (dot) dot.remove();
+    const left = unreadNoticeCount();
+    const label = $('#notice-unread');
+    if (label) label.textContent = left ? left + ' 条未读 · 最近 30 天' : '最近 30 天通知已读完';
+    const all = $('#notice-read-all');
+    if (!left && all) all.remove();
+  }
   const body = '<div style="font-size:17px;font-weight:800;line-height:1.5">' + esc(n.t) + '</div>' +
     '<div class="row" style="gap:8px;margin:10px 0 4px"><span class="tag">📢 教务处</span>' +
     '<span class="tiny muted">' + esc(n.d || '') + '</span></div>' +
@@ -259,7 +317,8 @@ function globalResultsHtml() {
   const apps = searchApps(q).slice(0, 6);
   if (!courses.length && !notices.length && !faqs.length && !apps.length) {
     return emptyBox('🫥', '没有找到「' + q + '」') +
-      '<div class="center" style="margin-top:12px"><button class="btn btn-soft" data-nav="#/ai">问问智能助手</button></div>';
+      '<div class="center" style="margin-top:12px"><button class="btn btn-soft" data-nav="#/ai">问问智能助手</button></div>' +
+      '<div class="center" style="margin-top:8px"><button class="btn btn-sm btn-soft" id="search-wall">去校园墙搜「' + esc(q) + '」</button></div>';
   }
   let html = '';
   if (apps.length) {
@@ -302,6 +361,14 @@ Pages.search.after = function () {
     $$('[data-history]').forEach((btn) => {
       btn.onclick = () => { GLOBAL_Q = btn.getAttribute('data-history'); Router.go('#/search'); render(); };
     });
+    const wallBtn = $('#search-wall');
+    if (wallBtn) wallBtn.onclick = () => {
+      if (typeof WALL !== 'undefined') {
+        WALL.q = GLOBAL_Q.trim();
+        WALL.tag = 'all';
+      }
+      Router.go('#/wall');
+    };
   };
   if (input) {
     setTimeout(() => { try { input.focus(); } catch { /* noop */ } }, 200);
@@ -345,6 +412,14 @@ Pages.tool = function (route) {
 
 Pages.tool.after = function (route) {
   const sub = route.args[0] || '';
+  if (sub) {
+    const app = APPS.find((a) => appHref(a.id) === '#/tool/' + sub);
+    const cur = State.data.recentTools || [];
+    if (app && cur[0] !== app.id) {
+      State.data.recentTools = [app.id].concat(cur.filter((x) => x !== app.id)).slice(0, 8);
+      State.save();
+    }
+  }
   if (sub === 'gpa') return gpaAfter();
   if (sub === 'ledger') return ledgerAfter();
   if (sub === 'physical') return physicalAfter();

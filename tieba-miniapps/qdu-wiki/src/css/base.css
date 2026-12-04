@@ -527,6 +527,51 @@ body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
 .sub-card .s-text { font-size: 12px; color: var(--ink-2); margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
 .sub-card .s-meta { font-size: 10px; color: var(--ink-3); margin-top: 6px; }
 
+/* ---------- 分节反馈 / 本页修订 ---------- */
+.chunk-foot { margin-top: 10px; display: flex; justify-content: flex-end; }
+.chunk-feedback { font-size: 10px; color: var(--ink-3); padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--line); background: transparent; }
+.chunk-feedback:active { color: var(--accent); border-color: var(--accent); }
+.rev-box { margin-top: 18px; border-radius: 16px; background: var(--paper-2); border: 1px solid var(--line); padding: 12px 14px; }
+.rev-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.rev-title { font-size: 14px; font-weight: 800; font-family: var(--serif); }
+.rev-empty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--ink-3); }
+.rev-empty button { color: var(--brand); font-size: 11px; font-weight: 600; }
+.rev-item { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.rev-item:last-child { border-bottom: 0; padding-bottom: 2px; }
+.rev-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rev-chunk { font-size: 10px; color: var(--ink-2); background: var(--paper-3); border-radius: 6px; padding: 2px 6px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rev-time { font-size: 10px; color: var(--ink-3); margin-left: auto; }
+.rev-text { font-size: 12px; color: var(--ink-2); line-height: 1.65; margin-top: 5px; white-space: pre-wrap; word-break: break-word; }
+.rev-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 10px; color: var(--ink-3); }
+.rev-like { margin-left: auto; font-size: 10px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+.rev-like.on { color: var(--accent); border-color: var(--accent); background: rgba(189, 87, 40, .08); }
+
+/* ---------- 首页最近更新 ---------- */
+.update-item { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.update-item:last-child { border-bottom: 0; }
+.u-tag { font-size: 10px; color: var(--brand); background: var(--brand-soft); border-radius: 6px; padding: 2px 6px; flex: 0 0 auto; }
+.u-main { flex: 1; min-width: 0; }
+.u-name { display: block; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-meta { display: block; font-size: 9px; color: var(--ink-3); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-like { font-size: 10px; color: var(--ink-3); flex: 0 0 auto; }
+
+/* ---------- 贡献者 / 投稿投票 ---------- */
+.contrib-card { background: linear-gradient(135deg, var(--gold-soft), var(--paper-2)); border-color: transparent; }
+.contrib-list { margin-top: 8px; }
+.contrib-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+.c-medal { width: 18px; font-size: 13px; text-align: center; flex: 0 0 auto; }
+.c-name { font-size: 12px; font-weight: 600; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-meta { font-size: 10px; color: var(--ink-3); margin-left: auto; }
+.sub-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+.sub-like { font-size: 10px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.sub-like.on { color: var(--accent); border-color: var(--accent); }
+
+/* ---------- 贴吧评论弹窗 ---------- */
+.tc-item { display: flex; gap: 9px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.tc-item:last-child { border-bottom: 0; }
+.tc-text { font-size: 12px; line-height: 1.65; margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+.tc-meta { font-size: 10px; color: var(--ink-3); margin-top: 4px; }
+
 .rank-item { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .rank-no { width: 26px; text-align: center; font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--ink-3); }
 .rank-no.p1 { color: #c08a1a; } .rank-no.p2 { color: #8b95a3; } .rank-no.p3 { color: #a56a3a; }

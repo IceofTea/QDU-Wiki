@@ -76,6 +76,9 @@ Pages.home = function () {
     '<button class="searchbar" data-nav="#/search" style="width:calc(100% - 32px);text-align:left">' +
       ico('search', 17) + '<span>搜宿舍、食堂、选课、医保…</span><span class="kbd">/</span>' +
     '</button>' +
+    '<div class="row" style="justify-content:center;margin-top:9px">' +
+      '<button class="chip" id="home-shake">🎲 摇一摇，随机翻一页</button>' +
+    '</div>' +
     '<div class="page">' +
       '<div class="section">' +
         '<div class="section-head"><div class="section-title">从哪里开始</div>' +
@@ -113,6 +116,12 @@ Pages.home = function () {
         '</div>' +
       '</div>' +
 
+      '<div class="section" id="home-updates" style="display:none">' +
+        '<div class="section-head"><div class="section-title">最近更新</div>' +
+        '<button class="section-more" data-nav="#/community?tab=subs">全部投稿 →</button></div>' +
+        '<div id="home-updates-list"></div>' +
+      '</div>' +
+
       '<div class="section">' +
         '<div class="section-head"><div class="section-title">社区新鲜事</div>' +
         '<button class="section-more" data-nav="#/community">去社区 →</button></div>' +
@@ -140,6 +149,60 @@ Pages.home = function () {
   );
 };
 
+/* ---------- 摇一摇随机词条 ---------- */
+const WIKI_GYRO = { on: false, last: null, cool: 0 };
+
+function wikiRandomPage() {
+  const pool = PAGES.filter((p) => !/^English/.test(p.c || ''));
+  const list = pool.length ? pool : PAGES;
+  if (!list.length) return;
+  const p = list[Math.floor(Math.random() * list.length)];
+  TB.haptic();
+  Router.go('#/page/' + p.i);
+}
+
+function startWikiGyro() {
+  if (WIKI_GYRO.on || !TB.has('startGyroscope')) return;
+  try {
+    if (TB.has('canUseGyroscope') && !TB.call('canUseGyroscope')) return;
+    TB.call('startGyroscope', {
+      interval: 0.05,
+      xThreshold: 0.02,
+      yThreshold: 0.02,
+      zThreshold: 0.02,
+      onChange(frame) {
+        const now = Date.now();
+        if (now - WIKI_GYRO.cool < 2500) { WIKI_GYRO.last = frame; return; }
+        if (WIKI_GYRO.last) {
+          const d = Math.abs(frame.x - WIKI_GYRO.last.x) + Math.abs(frame.y - WIKI_GYRO.last.y);
+          if (d > 0.3) {
+            WIKI_GYRO.cool = now;
+            WIKI_GYRO.last = frame;
+            toast('摇到一页新词条');
+            wikiRandomPage();
+            return;
+          }
+        }
+        WIKI_GYRO.last = frame;
+      },
+      fail() { WIKI_GYRO.on = false; }
+    });
+    WIKI_GYRO.on = true;
+  } catch { WIKI_GYRO.on = false; }
+}
+
+function stopWikiGyro() {
+  if (WIKI_GYRO.on && TB.has('stopGyroscope')) {
+    try { TB.call('stopGyroscope'); } catch { /* noop */ }
+  }
+  WIKI_GYRO.on = false;
+  WIKI_GYRO.last = null;
+}
+
+function updateTypeName(t) {
+  return ({ correct: '纠错', add: '补充', new: '新词条', other: '建议' })[t] || '建议';
+}
+
 Pages.home.after = function () {
   const signBtn = $('#home-sign');
   if (signBtn && !signBtn.disabled) {
@@ -149,6 +212,14 @@ Pages.home.after = function () {
       toast('签到成功 +' + r.gain + ' 积分 · 连续 ' + r.streak + ' 天');
       render();
     };
+  }
+  const shake = $('#home-shake');
+  if (shake) {
+    shake.onclick = () => wikiRandomPage();
+    setTimeout(() => {
+      if (Router.parse().name !== 'home') return;
+      try { startWikiGyro(); } catch { /* noop */ }
+    }, 1200);
   }
   // 社区动态
   WikiCloud.feed(3).then((list) => {
@@ -174,6 +245,35 @@ Pages.home.after = function () {
     const box = $('#home-feed');
     if (box) box.innerHTML = '<div class="card card-flat"><div class="small muted center" style="padding:6px 0">社区连接中…</div></div>';
   });
+
+  // 最近更新：让读者看到词条正在被持续修订
+  WikiCloud.recentSubmissions(20).then((list) => {
+    const section = $('#home-updates');
+    const box = $('#home-updates-list');
+    if (!section || !box) return;
+    const seen = new Set();
+    const items = [];
+    for (const r of list) {
+      const res = r.resource || {};
+      const pid = res.page;
+      if (pid == null || pid === '' || seen.has(String(pid))) continue;
+      const page = PAGE_BY_ID.get(Number(pid));
+      if (!page) continue;
+      seen.add(String(pid));
+      items.push({ r, page, res });
+      if (items.length >= 5) break;
+    }
+    if (!items.length) return;
+    section.style.display = '';
+    box.innerHTML = '<div class="card card-flat" style="padding:2px 14px">' + items.map(({ r, page, res }) => (
+      '<button class="update-item" data-nav="#/page/' + page.i + '">' +
+        '<span class="u-tag">' + esc(updateTypeName(res.type)) + '</span>' +
+        '<span class="u-main"><span class="u-name">' + esc(page.t) + '</span>' +
+        '<span class="u-meta">' + esc(res.chunkTitle || page.c) + ' · ' + timeAgo(r.created_at) + '</span></span>' +
+        '<span class="u-like">👍 ' + (r.likes || 0) + '</span>' +
+      '</button>'
+    )).join('') + '</div>';
+  }).catch(() => { /* 静默 */ });
 };
 
 /* ---------- 分类 ---------- */
@@ -300,7 +400,8 @@ Pages.search = function (route) {
             '<div class="hit-path">' + highlight((p ? p.t : c.p) + ' · ' + c.c, terms) + '</div>' +
             '<div class="hit-text">' + highlight(excerpt(c.s, 110), terms) + '</div>' +
           '</button>';
-        }).join('') : emptyBox('🫥', '没有找到「' + q + '」相关内容，换个词试试'))
+        }).join('') : emptyBox('🫥', '没有找到「' + q + '」相关内容，换个词试试') +
+          '<div class="center" style="margin-top:12px"><button class="btn btn-sm btn-primary" id="search-request">求补充「' + esc(q) + '」</button></div>')
       )) +
     '</div>'
   );
@@ -340,4 +441,6 @@ Pages.search.after = function (route) {
   });
   const ch = $('#clear-history');
   if (ch) ch.onclick = () => { Store.set(SEARCH_HISTORY_KEY, []); render(); };
+  const req = $('#search-request');
+  if (req) req.onclick = () => openNewTopicSubmit(route.query.q || '');
 };

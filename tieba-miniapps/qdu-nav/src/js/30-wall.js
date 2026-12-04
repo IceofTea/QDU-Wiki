@@ -270,6 +270,7 @@ function renderWallDetail(post) {
       '<div class="post-actions" style="margin-top:14px">' +
         '<button data-detail-like class="' + (liked ? 'on' : '') + '">👍 ' + (post.likes || 0) + '</button>' +
         '<button data-detail-reply>💬 ' + (post.repliesLoading ? '加载中' : replies.length + ' 回复') + '</button>' +
+        '<button data-detail-card>🖼 卡片</button>' +
         '<button data-detail-tieba>↗ 分享到贴吧</button>' +
         '<button data-detail-report>⚑ 举报</button>' +
       '</div>' +
@@ -301,6 +302,8 @@ function renderWallDetail(post) {
   if (likeBtn) likeBtn.onclick = () => toggleWallLike(post, likeBtn);
   const tieba = box.querySelector('[data-detail-tieba]');
   if (tieba) tieba.onclick = () => TB.discussPost(post);
+  const cardBtn = box.querySelector('[data-detail-card]');
+  if (cardBtn) cardBtn.onclick = () => openWallPoster(post);
   const report = box.querySelector('[data-detail-report]');
   if (report) report.onclick = async () => {
     const ok = await confirmBox('举报帖子', '确认这条帖子存在违规或广告？管理员会收到记录。', '举报');
@@ -322,6 +325,163 @@ function renderWallDetail(post) {
   });
   const shareTop = $('#wall-detail-share');
   if (shareTop) shareTop.onclick = () => TB.discussPost(post);
+}
+
+/* ---------- 帖子分享卡片 ---------- */
+function wallRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function wallWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+  const chars = String(text || '').split('');
+  let line = '';
+  let lines = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const test = line + chars[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y);
+      line = chars[i];
+      y += lineHeight;
+      lines++;
+      if (maxLines && lines >= maxLines) {
+        if (i < chars.length - 1) {
+          ctx.fillText('…', x + ctx.measureText(line).width + 4, y - lineHeight);
+        }
+        return y - lineHeight;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line) { ctx.fillText(line, x, y); y += lineHeight; }
+  return y;
+}
+
+function drawWallPoster(canvas, post) {
+  const W = 1080, H = 1440;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0b2238');
+  g.addColorStop(.55, '#123f5e');
+  g.addColorStop(1, '#0e6b70');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.globalAlpha = .055;
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 560px "Microsoft YaHei", sans-serif';
+  ctx.fillText('墙', 570, 960);
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  ctx.font = '24px "Microsoft YaHei", sans-serif';
+  ctx.fillText('QDU NAV · 校园墙', 70, 96);
+
+  const part = wallPart(post.tag);
+  const label = part.icon + ' ' + part.name;
+  ctx.font = '24px "Microsoft YaHei", sans-serif';
+  const tw = ctx.measureText(label).width + 38;
+  ctx.fillStyle = 'rgba(126,224,200,.18)';
+  wallRoundRect(ctx, 70, 138, tw, 50, 25);
+  ctx.fill();
+  ctx.fillStyle = '#9ff0dc';
+  ctx.fillText(label, 89, 172);
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 56px "Microsoft YaHei", sans-serif';
+  let y = wallWrapText(ctx, post.title || '无标题', 70, 282, W - 140, 76, 3);
+
+  y += 18;
+  ctx.strokeStyle = 'rgba(255,255,255,.22)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(70, y); ctx.lineTo(W - 70, y); ctx.stroke();
+
+  y += 58;
+  ctx.fillStyle = 'rgba(255,255,255,.86)';
+  ctx.font = '30px "Microsoft YaHei", sans-serif';
+  y = wallWrapText(ctx, plainText(post.content).slice(0, 700), 70, y, W - 140, 50, 8);
+
+  const vote = post.vote;
+  if (vote && Array.isArray(vote.options) && y < 1060) {
+    y += 20;
+    ctx.fillStyle = 'rgba(255,255,255,.56)';
+    ctx.font = '24px "Microsoft YaHei", sans-serif';
+    ctx.fillText('投票 · ' + String(vote.question || post.title || '').slice(0, 26), 70, y);
+    y += 34;
+    const total = (vote.tallies || []).reduce((a, b) => a + (Number(b) || 0), 0) || 1;
+    vote.options.slice(0, 3).forEach((opt, i) => {
+      const n = Number((vote.tallies || [])[i] || 0);
+      const pct = Math.round(n / total * 100);
+      ctx.fillStyle = 'rgba(255,255,255,.12)';
+      wallRoundRect(ctx, 70, y - 22, 600, 36, 10); ctx.fill();
+      ctx.fillStyle = 'rgba(126,224,200,.34)';
+      wallRoundRect(ctx, 70, y - 22, Math.max(6, 600 * pct / 100), 36, 10); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '22px "Microsoft YaHei", sans-serif';
+      ctx.fillText(String(opt).slice(0, 20) + '  ' + pct + '%', 86, y + 4);
+      y += 46;
+    });
+  }
+
+  const author = post.anonymous ? '匿名同学' : (post.author || '同学');
+  ctx.fillStyle = 'rgba(255,255,255,.72)';
+  ctx.font = '26px "Microsoft YaHei", sans-serif';
+  ctx.fillText(author + ' · 👍 ' + (post.likes || 0) + ' · 💬 ' + ((post.replies || []).length || post.replyCount || 0), 70, H - 246);
+
+  ctx.fillStyle = 'rgba(255,255,255,.16)';
+  ctx.fillRect(0, H - 190, W, 1);
+  ctx.fillStyle = 'rgba(255,255,255,.88)';
+  ctx.font = 'bold 28px "Microsoft YaHei", sans-serif';
+  ctx.fillText('在百度贴吧搜索「青大导航」', 70, H - 118);
+  ctx.fillStyle = 'rgba(255,255,255,.52)';
+  ctx.font = '21px "Microsoft YaHei", sans-serif';
+  ctx.fillText('校园墙 · 求助 · 失物 · 二手 · 搭子', 70, H - 76);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(255,255,255,.4)';
+  ctx.font = '20px "Microsoft YaHei", sans-serif';
+  ctx.fillText('QDU NAV · ' + new Date().getFullYear(), W - 70, H - 76);
+  ctx.textAlign = 'left';
+}
+
+function openWallPoster(post) {
+  openModal(modalShell('生成分享卡片',
+    '<canvas id="wall-poster" style="width:100%;border-radius:16px;display:block;background:#0b2238"></canvas>' +
+    '<div class="tiny muted center" style="margin-top:8px">3:4 竖版卡片 · 1080×1440</div>',
+    '<button class="btn" id="wall-poster-save">保存图片</button>' +
+    '<button class="btn btn-primary" id="wall-poster-pub">分享到贴吧</button>'
+  ), {
+    onMount(card) {
+      const canvas = card.querySelector('#wall-poster');
+      if (!canvas) return;
+      drawWallPoster(canvas, post);
+      const save = card.querySelector('#wall-poster-save');
+      if (save) save.onclick = async () => {
+        await TB.saveImage(canvas.toDataURL('image/jpeg', 0.9));
+      };
+      const pub = card.querySelector('#wall-poster-pub');
+      if (pub) pub.onclick = async () => {
+        if (!TB.has('publishCanvasPost')) { toast('请在贴吧 App 内使用'); return; }
+        try {
+          await TB.callAsync('publishCanvasPost', {
+            canvas,
+            title: post.title || '校园墙分享',
+            content: plainText(post.content).slice(0, 300) + '\n\n——来自「青大导航」校园墙',
+            url_query: { target_page: 'wall', post: post.id }
+          });
+          toast('已打开贴吧发帖页');
+          closeModal();
+        } catch (e) { toast('分享失败：' + (e.message || '请重试')); }
+      };
+    }
+  });
 }
 
 async function sendWallReply(post) {

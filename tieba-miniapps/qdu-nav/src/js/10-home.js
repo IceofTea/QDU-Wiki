@@ -61,10 +61,40 @@ function navHeroHtml() {
   '</div>';
 }
 
+function nowCardHtml() {
+  const week = teachingWeek();
+  const day = dayIndex();
+  const period = currentPeriod();
+  const now = nowMinutes();
+  const times = periodTimes();
+  const cur = times[period - 1] || [];
+  const inClass = cur.length && now >= minutesOf(cur[0]) && now <= minutesOf(cur[1]);
+  const next = nextCourseToday();
+  const mins = minutesToNextCourse();
+  const freeCount = emptyRooms(day, period, 'all', 'all')
+    .filter((r) => !/篮球场|排球场|足球场|网球场|羽毛球馆|田径场|体操教室|训练基地|水上|操场|球场|基地/.test(r)).length;
+  return '<div class="card" style="margin-top:12px;background:linear-gradient(135deg,var(--paper-2),var(--brand-soft));border-color:transparent">' +
+    '<div class="row"><div style="font-size:13px;font-weight:800">⏱ 此刻</div>' +
+    '<span class="tiny muted" style="margin-left:auto">第 ' + week + ' 周 · ' + weekdayName(day) + '</span></div>' +
+    '<div class="now-grid">' +
+      '<div class="now-item"><b>' + (inClass ? '第 ' + period + ' 节' : '课间') + '</b><span>当前</span></div>' +
+      '<div class="now-item"><b>' + freeCount + '</b><span>空闲教室</span></div>' +
+      '<div class="now-item"><b>' + (next ? esc(String(next.c).slice(0, 7)) : '无课') + '</b><span>' +
+        (next ? (mins > 0 ? mins + ' 分钟后' : '即将上课') : '今日课程') + '</span></div>' +
+    '</div>' +
+    '<div class="row" style="gap:8px;margin-top:10px">' +
+      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/timetable/rooms">找空教室</button>' +
+      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/tool/eat">吃什么</button>' +
+      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/notices">看通知</button>' +
+    '</div>' +
+  '</div>';
+}
+
 Pages.home = function () {
   const notices = NOTICES.slice(0, 4);
   const quick = ['timetable', 'classroomNav', 'campusWall', 'budget', 'gpa', 'whatToEat', 'campusNews', 'calendar'];
   const signed = State.data.lastSign === todayKey();
+  const unreadNotices = (typeof unreadNoticeCount === 'function') ? unreadNoticeCount() : 0;
 
   return navTopbar() +
     navHeroHtml() +
@@ -72,7 +102,8 @@ Pages.home = function () {
       ico('search', 17) + '<span>搜课程、班级、教室、通知…</span><span class="kbd">/</span>' +
     '</button>' +
     '<div class="page">' +
-      '<div class="card" style="margin-top:14px;display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,var(--brand-soft),var(--paper-2))">' +
+      nowCardHtml() +
+      '<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,var(--brand-soft),var(--paper-2))">' +
         '<div style="width:42px;height:42px;border-radius:13px;background:var(--brand);color:#fff;display:grid;place-items:center">' + ico('ai', 20) + '</div>' +
         '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">问一句，办一件事</div>' +
         '<div class="tiny muted">查课表 · 找空教室 · 看通知 · 随机吃什么</div></div>' +
@@ -104,7 +135,8 @@ Pages.home = function () {
 
       '<div class="section">' +
         '<div class="section-head"><div class="section-title">校园动态</div>' +
-        '<button class="section-more" data-nav="#/notices">全部通知 →</button></div>' +
+        '<button class="section-more" data-nav="#/notices">' +
+          (unreadNotices ? unreadNotices + ' 条新通知 →' : '全部通知 →') + '</button></div>' +
         '<div class="card card-flat" style="padding:2px 14px">' +
           notices.map((n) => {
             const d = String(n.d || '');

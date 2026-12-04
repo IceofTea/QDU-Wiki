@@ -676,6 +676,11 @@ body.no-tab .ai-page { min-height: calc(100vh - 70px); }
 .hero-next { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.16); font-size: 11px; color: rgba(243,248,251,.82); display: flex; align-items: center; gap: 6px; }
 .hero-next b { color: #fff; font-size: 12px; }
 .hero-next .dot { width: 5px; height: 5px; border-radius: 50%; background: #7ee0c8; box-shadow: 0 0 0 4px rgba(126,224,200,.16); }
+.now-grid { display: flex; gap: 8px; margin-top: 10px; }
+.now-item { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 11px; background: rgba(255,255,255,.55); border: 1px solid var(--line); }
+body.dark .now-item { background: rgba(255,255,255,.05); }
+.now-item b { display: block; font-size: 15px; font-weight: 800; color: var(--brand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.now-item span { display: block; font-size: 9px; color: var(--ink-3); margin-top: 1px; white-space: nowrap; }
 
 .week-strip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
 .week-strip::-webkit-scrollbar { display: none; }
@@ -702,6 +707,7 @@ body.no-tab .ai-page { min-height: calc(100vh - 70px); }
 .course-actions { display: flex; gap: 6px; margin-top: 7px; }
 .course-actions .mini { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--paper-3); color: var(--ink-2); }
 .course-actions .mini.primary { background: var(--brand-soft); color: var(--brand-ink); }
+.course-actions .mini.danger { background: rgba(179, 58, 58, .1); color: var(--danger); }
 
 .room-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .room-chip { padding: 9px 10px; border-radius: 11px; background: var(--paper-2); border: 1px solid var(--line); font-size: 12px; display: flex; justify-content: space-between; gap: 6px; }
@@ -747,6 +753,7 @@ body.no-tab .ai-page { min-height: calc(100vh - 70px); }
 .notice-date b { display: block; font-size: 16px; color: var(--brand); font-weight: 800; }
 .notice-main { flex: 1; min-width: 0; }
 .notice-title { font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.notice-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); margin-right: 5px; vertical-align: 2px; }
 .notice-src { font-size: 9px; color: var(--ink-3); margin-top: 3px; }
 
 .quiz-option { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line); background: var(--paper-2); margin-bottom: 8px; font-size: 13px; line-height: 1.55; }

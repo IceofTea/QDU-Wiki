@@ -15,6 +15,7 @@ function renderChunks(page, focusChunk) {
       '<section class="chunk" id="chunk-' + c.i + '" data-chunk="' + c.i + '">' +
         (!sameTitle ? '<h3>' + esc(c.t) + '</h3>' : '') +
         mdBlock(c.s) +
+        '<div class="chunk-foot"><button class="chunk-feedback" data-feedback-chunk="' + c.i + '">✍️ 这一节有误或想补充</button></div>' +
       '</section>'
     );
   }).join('');
@@ -56,6 +57,7 @@ Pages.page = function (route) {
         '<span>' + chunks.length + ' 个小节</span>' +
         '<span>·</span><span id="page-views">浏览 —</span>' +
         '<span>·</span><span id="page-likes">赞 —</span>' +
+        '<span>·</span><span id="page-revs">修订 —</span>' +
         (note ? '<span class="tag tag-gold">有笔记</span>' : '') +
       '</div>' +
       toc +
@@ -88,6 +90,8 @@ Pages.page = function (route) {
         '<span>内容来自 QDU-Wiki 开源百科</span>' +
         '<button class="btn btn-sm btn-ghost" id="act-origin" style="margin-left:auto">查看原网页 →</button>' +
       '</div>' +
+
+      '<div class="rev-box" id="page-revisions"><div class="sk" style="height:52px"></div></div>' +
 
       '<div class="comments" id="comments">' +
         '<div class="section-head"><div class="section-title" style="font-size:16px">讨论区</div>' +
@@ -126,6 +130,7 @@ Pages.page.after = function (route) {
   markReadPage(page);
   bindPageActions(page);
   loadPageStats(page);
+  loadPageRevisions(page);
   loadComments(page);
   if (route.query.c) {
     setTimeout(() => {
@@ -212,6 +217,13 @@ function bindPageActions(page) {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
   });
+  $$('[data-feedback-chunk]').forEach((btn) => {
+    btn.onclick = () => {
+      const id = Number(btn.getAttribute('data-feedback-chunk'));
+      const chunk = chunksOfPage(page).find((c) => c.i === id);
+      openSubmitModal(page, { chunk, type: 'correct' });
+    };
+  });
 }
 
 async function loadPageStats(page) {
@@ -226,6 +238,62 @@ async function loadPageStats(page) {
     const likeEl = $('#page-likes');
     if (likeEl) likeEl.textContent = '赞 ' + fmtNum(likes ? likes.v : 0);
   } catch { /* noop */ }
+}
+
+/* ---------- 本页修订记录 ---------- */
+const REV_TYPE_NAME = { correct: '纠错', add: '补充', new: '新词条', other: '建议' };
+
+async function loadPageRevisions(page) {
+  const box = $('#page-revisions');
+  if (!box) return;
+  try {
+    const list = await WikiCloud.pageSubmissions(page.i, 3);
+    const cnt = $('#page-revs');
+    if (cnt) cnt.textContent = list.length ? '修订 ' + list.length + (list.length >= 3 ? '+' : '') : '待你修订';
+    if (!list.length) {
+      box.innerHTML = '<div class="rev-empty"><span>这一页还没有修订记录</span>' +
+        '<button id="rev-first">发现错误？点这里反馈 →</button></div>';
+      const first = $('#rev-first');
+      if (first) first.onclick = () => openSubmitModal(page);
+      return;
+    }
+    box.innerHTML = '<div class="rev-head"><div class="rev-title">本页修订 · ' + list.length + ' 条</div>' +
+      '<div class="tiny muted">编辑会参考这些建议</div></div>' +
+      list.map((r) => {
+        const res = r.resource || {};
+        const type = REV_TYPE_NAME[res.type] || '建议';
+        const chunk = res.chunkTitle ? '「' + res.chunkTitle + '」' : '';
+        return '<div class="rev-item">' +
+          '<div class="rev-top"><span class="tag tag-accent">' + esc(type) + '</span>' +
+          (chunk ? '<span class="rev-chunk">' + esc(chunk) + '</span>' : '') +
+          '<span class="rev-time">' + timeAgo(r.created_at) + '</span></div>' +
+          '<div class="rev-text">' + esc(plainText(r.content).slice(0, 120)) + '</div>' +
+          '<div class="rev-foot"><span>' + esc(r.anonymous ? '匿名同学' : (r.author || '同学')) + '</span>' +
+          '<button class="rev-like" data-rev-like="' + r.id + '" data-rev-likes="' + (r.likes || 0) + '">👍 有用 ' + (r.likes || 0) + '</button></div>' +
+        '</div>';
+      }).join('');
+    bindRevisionLikes(box);
+  } catch {
+    box.innerHTML = '';
+    const cnt = $('#page-revs');
+    if (cnt) cnt.textContent = '';
+  }
+}
+
+function bindRevisionLikes(root) {
+  $$('[data-rev-like]', root).forEach((btn) => {
+    btn.onclick = async () => {
+      const id = btn.getAttribute('data-rev-like');
+      const key = 'qdu_wiki_rev_like_' + id;
+      if (Store.str(key, '')) { toast('已经标记过这条建议'); return; }
+      Store.setStr(key, '1');
+      const cur = Number(btn.getAttribute('data-rev-likes') || 0);
+      btn.textContent = '👍 有用 ' + (cur + 1);
+      btn.classList.add('on');
+      try { await WikiCloud.likeSubmission(id, cur); } catch { /* 本地已生效 */ }
+      toast('已标记为有用，感谢反馈');
+    };
+  });
 }
 
 async function loadComments(page, force) {
@@ -335,52 +403,131 @@ async function sendComment(page) {
 }
 
 /* ---------- 投稿 ---------- */
-function openSubmitModal(page) {
-  const typeOptions = [
-    { v: 'correct', t: '内容有误 / 需要更正' },
-    { v: 'add', t: '补充信息 / 新增内容' },
-    { v: 'new', t: '建议新增词条' },
-    { v: 'other', t: '其他建议' }
-  ];
+const SUB_DRAFT_KEY = 'qdu_wiki_sub_draft_v1';
+const SUB_TYPE_OPTIONS = [
+  { v: 'correct', t: '内容有误 / 需要更正' },
+  { v: 'add', t: '补充信息 / 新增内容' },
+  { v: 'new', t: '建议新增词条' },
+  { v: 'other', t: '其他建议' }
+];
+
+function submitTypeHint(type) {
+  return ({
+    correct: '请写清：原文哪里不对、正确内容是什么；最好附上来源。',
+    add: '请写清：补充什么信息、适合放在哪一节；有来源更好。',
+    new: '请写清：想新增什么词条、为什么值得收录、你了解到的信息。',
+    other: '请写清你的建议，越具体越容易被采纳。'
+  })[type] || '';
+}
+
+function readSubmitDraft(pageId) {
+  try {
+    const d = Store.get(SUB_DRAFT_KEY, null);
+    if (!d || String(d.page) !== String(pageId)) return null;
+    return d;
+  } catch { return null; }
+}
+
+function openSubmitModal(page, opts) {
+  opts = opts || {};
+  const chunk = opts.chunk || null;
+  const pageId = page.i == null ? '' : page.i;
+  const draft = readSubmitDraft(pageId);
+  const initialType = (draft && draft.type) || opts.type || 'correct';
+  const initialContent = (draft && draft.content) || opts.prefill ||
+    (chunk ? '【针对小节：' + chunk.t + '】\n我的补充 / 更正：' : '');
+  const initialSource = (draft && draft.source) || '';
+  const initialContact = (draft && draft.contact) || '';
   const body =
     '<div class="field"><label class="field-label">投稿类型</label>' +
-      '<select class="select" id="sub-type">' + typeOptions.map((o) => '<option value="' + o.v + '">' + o.t + '</option>').join('') + '</select></div>' +
+      '<select class="select" id="sub-type">' + SUB_TYPE_OPTIONS.map((o) =>
+        '<option value="' + o.v + '"' + (o.v === initialType ? ' selected' : '') + '>' + o.t + '</option>').join('') + '</select>' +
+      '<div class="tiny muted" id="sub-hint" style="margin-top:5px">' + esc(submitTypeHint(initialType)) + '</div></div>' +
     '<div class="field"><label class="field-label">相关页面</label>' +
-      '<input class="input" id="sub-page" value="' + escAttr(page.t) + '" readonly></div>' +
+      '<input class="input" id="sub-page" value="' + escAttr(page.t || '未指定页面') + '" readonly></div>' +
+    (chunk ? '<div class="field"><label class="field-label">针对小节</label>' +
+      '<input class="input" value="' + escAttr(chunk.t || '') + '" readonly></div>' : '') +
     '<div class="field"><label class="field-label">具体内容（至少 10 字）</label>' +
-      '<textarea class="textarea" id="sub-content" maxlength="2000" placeholder="请说明哪里不对、应该是什么，或补充什么信息；最好附上来源…"></textarea></div>' +
+      '<textarea class="textarea" id="sub-content" maxlength="2000" placeholder="请说明哪里不对、应该是什么，或补充什么信息；最好附上来源…">' +
+        esc(initialContent) + '</textarea>' +
+      '<div class="tiny muted" style="text-align:right;margin-top:3px"><span id="sub-count">' +
+        initialContent.length + '</span>/2000</div></div>' +
+    '<div class="field"><label class="field-label">来源链接 / 出处（选填）</label>' +
+      '<input class="input" id="sub-source" maxlength="300" placeholder="学校官网、通知链接、文件名称…" value="' +
+        escAttr(initialSource) + '"></div>' +
     '<div class="field"><label class="field-label">联系方式（选填，便于核实）</label>' +
-      '<input class="input" id="sub-contact" maxlength="60" placeholder="QQ / 微信 / 贴吧 ID"></div>' +
+      '<input class="input" id="sub-contact" maxlength="60" placeholder="QQ / 微信 / 贴吧 ID" value="' +
+        escAttr(initialContact) + '"></div>' +
     '<label class="row" style="gap:8px;font-size:12px;color:var(--ink-2)"><input type="checkbox" id="sub-anon"> 匿名提交</label>' +
-    '<div class="tiny muted" style="margin-top:10px">投稿会进入公共社区待整理区，管理员核实后更新百科。优质投稿 +20 积分。</div>';
-  openModal(modalShell('纠错 / 投稿', body,
+    '<div class="tiny muted" style="margin-top:10px">投稿会进入公共社区待整理区，管理员核实后更新百科。优质投稿 +20 积分。' +
+      (draft ? '<br><b style="color:var(--brand)">已恢复上次未提交的草稿</b>' : '') + '</div>';
+  openModal(modalShell(chunk ? '反馈这一节' : '纠错 / 投稿', body,
     '<button class="btn" onclick="closeModal()">取消</button>' +
     '<button class="btn btn-primary" id="sub-send">提交投稿</button>'
   ), {
-    onMount() {
-      const btn = $('#sub-send');
+    onMount(card) {
+      const typeEl = card.querySelector('#sub-type');
+      const contentEl = card.querySelector('#sub-content');
+      const sourceEl = card.querySelector('#sub-source');
+      const contactEl = card.querySelector('#sub-contact');
+      const hint = card.querySelector('#sub-hint');
+      const count = card.querySelector('#sub-count');
+      const btn = card.querySelector('#sub-send');
+      const syncCount = () => { if (count && contentEl) count.textContent = contentEl.value.length; };
+      const saveDraft = () => {
+        if (!contentEl) return;
+        try {
+          Store.set(SUB_DRAFT_KEY, {
+            page: String(pageId),
+            type: typeEl ? typeEl.value : initialType,
+            content: contentEl.value,
+            source: sourceEl ? sourceEl.value : '',
+            contact: contactEl ? contactEl.value : '',
+            ts: Date.now()
+          });
+        } catch { /* noop */ }
+      };
+      syncCount();
+      if (typeEl) typeEl.onchange = () => {
+        if (hint) hint.textContent = submitTypeHint(typeEl.value);
+        saveDraft();
+      };
+      [contentEl, sourceEl, contactEl].forEach((el) => {
+        if (el) el.addEventListener('input', debounce(saveDraft, 500));
+      });
+      if (contentEl) contentEl.addEventListener('input', syncCount);
       if (!btn) return;
       btn.onclick = async () => {
-        const content = ($('#sub-content').value || '').trim();
-        if (content.length < 10) { toast('请至少写 10 个字'); return; }
+        const content = (contentEl.value || '').trim();
+        if (content.length < 10) { toast('请至少写 10 个字'); contentEl.focus(); return; }
+        const type = typeEl.value;
+        const chunkTitle = chunk ? (chunk.t || '') : '';
+        const full = chunkTitle && content.indexOf('【针对小节') < 0
+          ? '【小节：' + chunkTitle + '】\n' + content
+          : content;
         btn.disabled = true; btn.textContent = '提交中…';
         try {
-          const u = TB.user || {};
           const row = await WikiCloud.submit({
-            type: $('#sub-type').value,
-            page: String(page.i),
-            pageTitle: page.t,
-            content,
-            contact: ($('#sub-contact').value || '').trim(),
-            anonymous: $('#sub-anon').checked
+            type,
+            page: String(pageId),
+            pageTitle: page.t || '',
+            chunkId: chunk ? chunk.i : '',
+            chunkTitle,
+            content: full,
+            ref: (sourceEl.value || '').trim(),
+            contact: (contactEl.value || '').trim(),
+            anonymous: card.querySelector('#sub-anon').checked
           });
+          try { Store.del(SUB_DRAFT_KEY); } catch { /* noop */ }
           State.data.submitCount = (State.data.submitCount || 0) + 1;
           State.data.mySubmissions.unshift({
             id: (row && row.id) || uid(),
-            page: page.i,
-            pageTitle: page.t,
-            type: $('#sub-type').value,
-            text: content,
+            page: pageId,
+            pageTitle: page.t || '',
+            type,
+            text: full,
+            chunkTitle,
+            status: 'pending',
             ts: Date.now()
           });
           State.data.mySubmissions = State.data.mySubmissions.slice(0, 100);
@@ -389,6 +536,9 @@ function openSubmitModal(page) {
           closeModal();
           toast('投稿已提交' + (n ? ' +' + n + ' 积分' : '') + '，感谢你让百科更准确');
           TB.haptic();
+          if (Router.parse().name === 'page' && String(Router.parse().args[0]) === String(pageId)) {
+            loadPageRevisions(page);
+          }
         } catch (e) {
           btn.disabled = false; btn.textContent = '提交投稿';
           toast('提交失败：' + (e.message || '网络错误'));
@@ -397,6 +547,15 @@ function openSubmitModal(page) {
         }
       };
     }
+  });
+}
+
+function openNewTopicSubmit(keyword) {
+  const q = String(keyword || '').trim();
+  if (!q) return;
+  openSubmitModal({ i: '', t: '「' + q + '」相关词条' }, {
+    type: 'new',
+    prefill: '我想了解「' + q + '」：\n'
   });
 }
 

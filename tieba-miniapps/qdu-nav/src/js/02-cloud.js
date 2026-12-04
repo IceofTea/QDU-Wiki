@@ -37,6 +37,29 @@ const TB = {
     toast('请在贴吧 App 内分享');
     return false;
   },
+  async saveImage(url) {
+    if (this.has('saveImage')) {
+      return new Promise((resolve) => {
+        try {
+          this.sdk.saveImage({
+            imgUrl: url,
+            success() { toast('已保存到相册'); resolve(true); },
+            fail() { toast('保存失败，可长按图片保存'); resolve(false); }
+          });
+        } catch { resolve(false); }
+      });
+    }
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'qdu-nav-card.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('已开始下载');
+      return true;
+    } catch { toast('请长按图片保存'); return false; }
+  },
   discussPost(post) {
     if (this.has('publishPost')) {
       TB.call('publishPost', {
@@ -340,6 +363,8 @@ const DEFAULT_STATE = {
   quizBest: 0,
   wallLikes: {},
   wallViews: {},
+  noticeRead: {},
+  recentTools: [],
   myPosts: [],
   myReplies: [],
   chat: [],
@@ -374,6 +399,8 @@ function mergeState(a, b) {
   out.settings = Object.assign({}, DEFAULT_STATE.settings, b.settings || {}, a.settings || {});
   out.wallLikes = Object.assign({}, b.wallLikes || {}, a.wallLikes || {});
   out.wallViews = Object.assign({}, b.wallViews || {}, a.wallViews || {});
+  out.noticeRead = Object.assign({}, b.noticeRead || {}, a.noticeRead || {});
+  out.recentTools = Array.from(new Set([].concat(a.recentTools || [], b.recentTools || []))).slice(0, 8);
   out.ledger = mergeById(a.ledger, b.ledger, 300);
   out.gpa = mergeById(a.gpa, b.gpa, 60);
   out.myPosts = mergeById(a.myPosts, b.myPosts, 50);
@@ -441,6 +468,8 @@ const State = {
         budget: this.data.budget,
         quizBest: this.data.quizBest,
         wallLikes: this.data.wallLikes,
+        noticeRead: this.data.noticeRead,
+        recentTools: this.data.recentTools,
         myPosts: this.data.myPosts.slice(0, 50),
         myReplies: this.data.myReplies.slice(0, 50),
         chat: this.data.chat.slice(-20),

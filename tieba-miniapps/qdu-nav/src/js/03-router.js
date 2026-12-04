@@ -65,6 +65,9 @@ function renderTabbar(active, route) {
 
 function render() {
   const route = Router.parse();
+  if (typeof stopEatGyro === 'function' && !(route.name === 'tool' && route.args[0] === 'eat')) {
+    try { stopEatGyro(); } catch { /* noop */ }
+  }
   if (Router.current && Router.current !== route.name) {
     Router.scroll[Router.current] = window.scrollY || 0;
   }

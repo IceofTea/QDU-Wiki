@@ -66,6 +66,9 @@ function renderTabbar(active) {
 
 function render() {
   const route = Router.parse();
+  if (route.name !== 'home' && typeof stopWikiGyro === 'function') {
+    try { stopWikiGyro(); } catch { /* noop */ }
+  }
   const prevName = Router.current;
   if (prevName && prevName !== route.name) {
     Router.scroll[prevName] = window.scrollY || 0;

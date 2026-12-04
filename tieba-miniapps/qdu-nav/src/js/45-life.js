@@ -316,39 +316,89 @@ function pickEat(name) {
   EAT_RESULT = pool[Math.floor(Math.random() * pool.length)];
 }
 
+function rollEat() {
+  if (EAT_ROLLING) return;
+  const pool = eatPool();
+  if (!pool.length) { toast('没有可选的菜品'); return; }
+  EAT_ROLLING = true;
+  const nameEl = $('#eat-name');
+  const metaEl = $('#eat-meta');
+  const roll = $('#eat-roll');
+  let ticks = 0;
+  const timer = setInterval(() => {
+    const x = pool[Math.floor(Math.random() * pool.length)];
+    if (nameEl) nameEl.textContent = x.name;
+    if (metaEl) metaEl.textContent = x.hall + ' · ' + x.zone + ' · ' + x.tag;
+    ticks++;
+    if (ticks >= 12) {
+      clearInterval(timer);
+      EAT_ROLLING = false;
+      EAT_RESULT = pool[Math.floor(Math.random() * pool.length)];
+      if (nameEl) nameEl.textContent = EAT_RESULT.name;
+      if (metaEl) metaEl.textContent = EAT_RESULT.hall + ' · ' + EAT_RESULT.zone + ' · ' + EAT_RESULT.tag;
+      const alt = $('#eat-alt');
+      if (alt) alt.innerHTML = eatAltHtml();
+      bindEatAlt();
+      const history = Store.get(EAT_HISTORY_KEY, []).filter((h) => h.name !== EAT_RESULT.name);
+      history.unshift({ name: EAT_RESULT.name, hall: EAT_RESULT.hall, ts: Date.now() });
+      Store.set(EAT_HISTORY_KEY, history.slice(0, 10));
+      earn(1, '决定吃什么', 'tool', 5);
+      TB.haptic();
+    }
+  }, 70);
+  if (roll) roll.textContent = '🎲 再摇一次';
+}
+
+/* ---------- 摇一摇决定吃什么 ---------- */
+const EAT_GYRO = { on: false, last: null, cool: 0 };
+
+function startEatGyro() {
+  if (EAT_GYRO.on || !TB.has('startGyroscope')) return;
+  try {
+    if (TB.has('canUseGyroscope') && !TB.call('canUseGyroscope')) return;
+    TB.call('startGyroscope', {
+      interval: 0.05,
+      xThreshold: 0.02,
+      yThreshold: 0.02,
+      zThreshold: 0.02,
+      onChange(frame) {
+        const now = Date.now();
+        if (now - EAT_GYRO.cool < 1800) { EAT_GYRO.last = frame; return; }
+        if (EAT_GYRO.last) {
+          const d = Math.abs(frame.x - EAT_GYRO.last.x) + Math.abs(frame.y - EAT_GYRO.last.y);
+          if (d > 0.3) {
+            EAT_GYRO.cool = now;
+            EAT_GYRO.last = frame;
+            toast('摇到一道新菜');
+            rollEat();
+            return;
+          }
+        }
+        EAT_GYRO.last = frame;
+      },
+      fail() { EAT_GYRO.on = false; }
+    });
+    EAT_GYRO.on = true;
+  } catch { EAT_GYRO.on = false; }
+}
+
+function stopEatGyro() {
+  if (EAT_GYRO.on && TB.has('stopGyroscope')) {
+    try { TB.call('stopGyroscope'); } catch { /* noop */ }
+  }
+  EAT_GYRO.on = false;
+  EAT_GYRO.last = null;
+}
+
 function eatAfter() {
   const roll = $('#eat-roll');
-  if (roll) roll.onclick = () => {
-    if (EAT_ROLLING) return;
-    const pool = eatPool();
-    if (!pool.length) { toast('没有可选的菜品'); return; }
-    EAT_ROLLING = true;
-    const nameEl = $('#eat-name');
-    const metaEl = $('#eat-meta');
-    let ticks = 0;
-    const timer = setInterval(() => {
-      const x = pool[Math.floor(Math.random() * pool.length)];
-      if (nameEl) nameEl.textContent = x.name;
-      if (metaEl) metaEl.textContent = x.hall + ' · ' + x.zone + ' · ' + x.tag;
-      ticks++;
-      if (ticks >= 12) {
-        clearInterval(timer);
-        EAT_ROLLING = false;
-        EAT_RESULT = pool[Math.floor(Math.random() * pool.length)];
-        if (nameEl) nameEl.textContent = EAT_RESULT.name;
-        if (metaEl) metaEl.textContent = EAT_RESULT.hall + ' · ' + EAT_RESULT.zone + ' · ' + EAT_RESULT.tag;
-        const alt = $('#eat-alt');
-        if (alt) alt.innerHTML = eatAltHtml();
-        bindEatAlt();
-        const history = Store.get(EAT_HISTORY_KEY, []).filter((h) => h.name !== EAT_RESULT.name);
-        history.unshift({ name: EAT_RESULT.name, hall: EAT_RESULT.hall, ts: Date.now() });
-        Store.set(EAT_HISTORY_KEY, history.slice(0, 10));
-        earn(1, '决定吃什么', 'tool', 5);
-        TB.haptic();
-      }
-    }, 70);
-    roll.textContent = '再摇一次';
-  };
+  if (roll) roll.onclick = () => rollEat();
+  if (roll) setTimeout(() => {
+    const r = Router.parse();
+    if (r.name === 'tool' && r.args[0] === 'eat') {
+      try { startEatGyro(); } catch { /* noop */ }
+    }
+  }, 900);
   $$('[data-eat-campus]').forEach((btn) => {
     btn.onclick = () => { EAT_CAMPUS = btn.getAttribute('data-eat-campus'); EAT_RESULT = null; render(); };
   });
@@ -944,7 +994,7 @@ function aboutPage() {
       '<div class="card" style="text-align:center;padding:24px 18px">' +
         '<div style="width:64px;height:64px;border-radius:18px;margin:0 auto;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:28px;font-weight:800">导</div>' +
         '<div style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:10px">青大导航</div>' +
-        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.8.0</div>' +
+        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.10.0</div>' +
         '<div class="small muted" style="margin-top:8px;line-height:1.7">把课表、空教室、校园墙、记账、绩点<br>装进一个贴吧小应用</div>' +
         '<div class="row" style="gap:8px;justify-content:center;margin-top:12px">' +
           '<span class="tag">非官方</span><span class="tag tag-gold">公益开源</span><span class="tag tag-accent">数据本地优先</span>' +

@@ -263,10 +263,13 @@ function meSubmissions() {
       }
       return '<div class="card" style="margin-bottom:9px">' +
         '<div class="row"><span class="tag tag-accent">' + esc(typeName[x.type] || '投稿') + '</span>' +
+        (x.chunkTitle ? '<span class="rev-chunk">' + esc(x.chunkTitle) + '</span>' : '') +
         '<span class="tiny muted">' + esc(x.pageTitle || '') + '</span>' +
         '<span class="tiny muted" style="margin-left:auto">' + timeAgo(x.ts) + '</span></div>' +
         '<div class="small" style="margin-top:6px;white-space:pre-wrap">' + esc(x.text || '') + '</div>' +
-        '<div class="tiny" style="margin-top:6px;color:var(--gold)">已进入待整理区</div>' +
+        '<div class="rev-foot"><span class="tag ' + (x.status === 'accepted' ? 'tag-accent' : '') + '">' +
+          (x.status === 'accepted' ? '已采纳' : '待整理') + '</span>' +
+          '<span class="tiny muted">管理员核实后会更新词条</span></div>' +
       '</div>';
     }).join('') : emptyBox('📮', '还没有投稿。发现错误就告诉我们吧')) +
     '</div>';

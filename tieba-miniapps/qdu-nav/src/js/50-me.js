@@ -54,7 +54,7 @@ function meMainPage() {
       title: '更多', items: [
         { icon: '🏆', name: '贡献排行榜', desc: '和同学一起建设校园', href: '#/rank' },
         { icon: '⚙️', name: '设置', desc: '深色模式 · 字号 · 数据', href: '#/me/settings' },
-        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.8.0 · 数据来源与致谢', href: '#/about' }
+        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.10.0 · 数据来源与致谢', href: '#/about' }
       ]
     }
   ];
@@ -107,7 +107,7 @@ function meMainPage() {
         '<button class="btn btn-sm btn-soft" style="flex:1" id="me-invite">邀请好友</button>' +
         '<button class="btn btn-sm" style="flex:0 0 58px" id="me-about" aria-label="关于">ℹ️</button>' +
       '</div>' +
-      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.8.0<br>' +
+      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.10.0<br>' +
         '数据本地优先 · 云端仅保存你的个人设置与内容</div>' +
     '</div>';
 }
@@ -386,6 +386,9 @@ function meSettingsPage() {
           '<button class="menu-item" style="width:100%;text-align:left;border:0" id="set-export">' +
             '<span class="menu-ico">📤</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:600">导出我的数据</span>' +
             '<span class="tiny muted">复制 JSON，可自行备份</span></span><span class="menu-arrow">›</span></button>' +
+          '<button class="menu-item" style="width:100%;text-align:left;border:0" id="set-import">' +
+            '<span class="menu-ico">📥</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:600">导入我的数据</span>' +
+            '<span class="tiny muted">粘贴备份 JSON，恢复课表与记录</span></span><span class="menu-arrow">›</span></button>' +
           '<button class="menu-item" style="width:100%;text-align:left;border:0" id="set-clear">' +
             '<span class="menu-ico">🧹</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--danger)">清空本机数据</span>' +
             '<span class="tiny muted">课表、收藏、账本、积分等</span></span><span class="menu-arrow">›</span></button>' +
@@ -402,7 +405,7 @@ function meSettingsPage() {
         '· 校园墙内容会公开显示，请勿发布隐私信息。<br>' +
         '· 清空本机数据不会删除已发布的校园墙帖子。' +
       '</div></div>' +
-      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.8.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
+      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.10.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
     '</div>';
 }
 
@@ -454,6 +457,26 @@ function meSettingsAfter() {
     const text = JSON.stringify(State.data, null, 1);
     if (await confirmBox('导出数据', '将把个人数据 JSON 复制到剪贴板，请勿分享给他人。', '复制')) {
       copyText(text);
+    }
+  };
+  const imp = $('#set-import');
+  if (imp) imp.onclick = async () => {
+    const text = await promptBox('导入数据', '粘贴之前导出的 JSON。导入会覆盖本机数据，并在贴吧内同步到云端。', '', '{"v":1,...}', true);
+    if (!text) return;
+    try {
+      const obj = JSON.parse(text);
+      if (!obj || typeof obj !== 'object' || !obj.v) throw new Error('不是有效的备份文件');
+      const ok = await confirmBox('确认导入', '将覆盖本机课表、收藏、账本、积分等数据。确定吗？', '导入');
+      if (!ok) return;
+      State.data = Object.assign({}, DEFAULT_STATE, obj);
+      State.data.noticeRead = obj.noticeRead || {};
+      State.data.recentTools = obj.recentTools || [];
+      State.save();
+      State.applyTheme();
+      toast('导入成功');
+      render();
+    } catch (e) {
+      toast('导入失败：' + (e.message || 'JSON 格式错误'));
     }
   };
   const clear = $('#set-clear');

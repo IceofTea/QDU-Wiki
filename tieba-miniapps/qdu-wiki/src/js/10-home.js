@@ -49,6 +49,7 @@ Pages.home = function () {
   const signed = State.data.lastSign === todayKey();
   const quickCats = CATS.filter((c) => !/^English/.test(c.n || '')).slice(0, 6);
   const hots = hotPages(6);
+  const lastPage = (State.data.history || []).map((id) => PAGE_BY_ID.get(id)).find(Boolean);
 
   const dailyHtml = daily ? (
     '<a class="daily" href="#/page/' + daily.i + '" data-nav="#/page/' + daily.i + '">' +
@@ -76,8 +77,9 @@ Pages.home = function () {
     '<button class="searchbar" data-nav="#/search" style="width:calc(100% - 32px);text-align:left">' +
       ico('search', 17) + '<span>搜宿舍、食堂、选课、医保…</span><span class="kbd">/</span>' +
     '</button>' +
-    '<div class="row" style="justify-content:center;margin-top:9px">' +
+    '<div class="row wrap" style="justify-content:center;margin-top:9px;gap:7px">' +
       '<button class="chip" id="home-shake">🎲 摇一摇，随机翻一页</button>' +
+      (lastPage ? '<button class="chip" data-nav="#/page/' + lastPage.i + '">📖 继续读《' + esc(lastPage.t) + '》</button>' : '') +
     '</div>' +
     '<div class="page">' +
       '<div class="section">' +

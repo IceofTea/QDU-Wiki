@@ -216,5 +216,5 @@
 | 平台 | 入口 |
 | --- | --- |
 | 手机 App 版（iPhone/安卓通用） | 打开 [本站 App 版](https://iceoftea.github.io/QDU-Wiki/app/) → iPhone 可「分享 → 添加到主屏幕」全屏使用 |
-| 微信小程序 | 微信内搜「青大百科」或从导航站跳转（词条随身查，与 Wiki 实时同步） |
+| 贴吧小应用 | 在贴吧 App 内搜索「青大百科」小应用，词条随身查（与本站同源；开发版见仓库 `tieba-miniapps/`） |
 | 青大导航站 | [QDU-Nav](https://iceoftea.github.io/QDU-Nav/) — 课表/空教室/食堂/校历等 36 个校园应用 |

@@ -10,6 +10,7 @@
 | [`prompt/AGENTS.md`](prompt/AGENTS.md) | 本站维护须知（速览版，本入口内容与其一致） |
 | [`prompt/AGENT-GUIDE.md`](prompt/AGENT-GUIDE.md) | Agent 规则总纲（必读） |
 | [`prompt/prompt.md`](prompt/prompt.md) | 社区「提示词工程」提交模板 |
+| [`tieba-miniapps/README.md`](tieba-miniapps/README.md) | 贴吧小应用源码、构建与上传说明 |
 
 更多细节请阅读 [`prompt/AGENT-GUIDE.md`](prompt/AGENT-GUIDE.md)。
 

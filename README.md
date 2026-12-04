@@ -10,6 +10,19 @@
 
 ---
 
+## 📱 贴吧小应用
+
+本站提供百度贴吧「小应用」版本：单文件 H5，保留分类、搜索、词条详情、评论、纠错投稿、笔记、AI 问答等能力，并在贴吧 App 内支持云同步、排行榜与分享。
+
+- 源码与构建：`tieba-miniapps/`
+- 上传说明：[`tieba-miniapps/docs/上传指南.md`](tieba-miniapps/docs/上传指南.md)
+- 开发复盘：[`tieba-miniapps/docs/开发复盘与平台建议.md`](tieba-miniapps/docs/开发复盘与平台建议.md)
+- 构建：`node tieba-miniapps/shared/build.mjs wiki`（产物 `tieba-miniapps/qdu-wiki/dist/QDU-Wiki-Tieba.html`）
+
+> 贴吧小应用为非官方版本，数据与本站同源；上线进度以贴吧开放平台审核结果为准。
+
+---
+
 ## 如何参与维护
 
 这项目用的是 MkDocs，写起来不算麻烦。目前有两种入坑方式：

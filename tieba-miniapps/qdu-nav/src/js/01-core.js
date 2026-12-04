@@ -366,7 +366,10 @@ function myCourseRows() {
 }
 function nextCourseToday() {
   const now = nowMinutes();
-  const list = todayCourses().filter((c) => {
+  const week = teachingWeek();
+  const day = dayIndex();
+  // 只从「我的课表」取下一节；未导入班级时不能拿全校课表冒充
+  const list = myCourseRows().filter((c) => c.d === day && courseActive(c, week)).filter((c) => {
     const t = periodTimes()[c.e - 1];
     return t && minutesOf(t[1]) >= now;
   });

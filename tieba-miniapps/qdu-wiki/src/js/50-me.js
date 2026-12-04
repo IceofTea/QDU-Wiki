@@ -106,7 +106,7 @@ function meHome() {
         '<button class="btn btn-sm" id="me-copy">' + ico('link', 14) + ' 复制链接</button>' +
         (TB.has('closePage') ? '<button class="btn btn-sm" id="me-close">关闭页面</button>' : '') +
       '</div>' +
-      '<div class="tiny muted center" style="padding:22px 0 10px">青大百科贴吧小应用 · v1.1.0<br>内容来自 QDU-Wiki 开源社区</div>' +
+      '<div class="tiny muted center" style="padding:22px 0 10px">青大百科贴吧小应用 · v1.2.0<br>内容来自 QDU-Wiki 开源社区</div>' +
     '</div>'
   );
 }
@@ -460,7 +460,7 @@ function meAbout() {
       '<div class="brand-mark" style="width:56px;height:56px;font-size:28px;margin:0 auto 10px">百</div>' +
       '<div style="font-family:var(--serif);font-size:24px;font-weight:700">青大百科</div>' +
       '<div class="small muted" style="margin-top:3px">青岛大学校园生活百科全书 · 贴吧小应用</div>' +
-      '<div class="tag" style="margin-top:10px">v1.1.0</div>' +
+      '<div class="tag" style="margin-top:10px">v1.2.0</div>' +
     '</div>' +
     '<div class="card" style="margin-top:10px">' +
       '<div style="font-size:13px;font-weight:700;margin-bottom:6px">我们在做什么</div>' +

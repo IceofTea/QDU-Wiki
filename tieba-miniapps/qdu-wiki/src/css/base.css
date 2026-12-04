@@ -126,6 +126,10 @@ body.no-tab #screen { padding-bottom: 24px; }
 }
 body:not(.in-tieba) .topbar { padding-top: 16px; padding-right: 18px; }
 body.no-safe .topbar { padding-top: 16px; }
+/* 端内右上角是贴吧原生控件区：隐藏顶部冗余入口，避免挤压与遮挡（底部 tab 仍有「我的」） */
+body.in-tieba .topbar .avatar,
+body.in-tieba .topbar .icon-btn { display: none; }
+body.in-tieba .brand-sub { display: none; }
 .topbar .brand {
   display: flex;
   align-items: center;
@@ -427,6 +431,9 @@ body.dark .chip.active { color: #10261d; }
   border-bottom: 1px solid transparent;
 }
 body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
+/* 端内只保留返回与收藏，标题让位给右上控件区 */
+body.in-tieba .detail-top .grow,
+body.in-tieba #page-share-top { display: none; }
 .detail-top.scrolled { border-bottom-color: var(--line); }
 .icon-btn {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
@@ -467,6 +474,11 @@ body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
   font-size: 13px; color: var(--brand-ink); line-height: 1.7;
 }
 .callout.quote { background: var(--gold-soft); border-left-color: var(--gold); color: var(--ink-2); }
+.callout.warning, .callout.caution, .callout.important { background: var(--accent-soft); border-left-color: var(--accent); color: var(--ink); }
+.callout.danger { background: #f7e3e0; border-left-color: var(--danger); color: var(--ink); }
+.callout.info { background: #e6eef8; border-left-color: #3b6ea8; color: var(--ink); }
+body.dark .callout.danger { background: #3a1f1f; }
+body.dark .callout.info { background: #1b2633; }
 .callout b { font-weight: 700; }
 .article-actions {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
@@ -488,8 +500,8 @@ body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
 .related-item { display: flex; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 13px; background: var(--paper-2); border: 1px solid var(--line); }
 .related-item .r-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--brand-soft); display: grid; place-items: center; font-size: 15px; flex: 0 0 auto; }
 .related-item .r-main { min-width: 0; flex: 1; }
-.related-item .r-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.related-item .r-meta { font-size: 10px; color: var(--ink-3); }
+.related-item .r-name { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.related-item .r-meta { display: block; font-size: 10px; color: var(--ink-3); margin-top: 2px; }
 
 /* ---------- 评论 ---------- */
 .comments { margin-top: 18px; }
@@ -627,7 +639,7 @@ body.dark .bubble.me { color: #10261d; }
 @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 .ai-input {
   position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom));
-  display: flex; gap: 8px; padding: 10px 16px 12px;
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 12px;
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -636,6 +648,10 @@ body.no-tab .ai-input { bottom: 0; padding-bottom: calc(12px + env(safe-area-ins
 body.no-tab .ai-page { min-height: calc(100vh - 70px); }
 .ai-chips { display: flex; gap: 7px; overflow-x: auto; padding: 4px 16px 10px; }
 .ai-note { font-size: 10px; color: var(--ink-3); text-align: center; padding: 0 16px 10px; }
+.ai-image-bar { flex: 1 1 100%; order: -1; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper-2); }
+.ai-image-bar img { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; flex: 0 0 auto; }
+.ai-input .cam-btn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; background: var(--paper-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 19px; }
+.bubble-img { display: block; max-width: 100%; max-height: 220px; border-radius: 11px; margin-bottom: 7px; object-fit: cover; }
 
 /* ---------- 底部 tab ---------- */
 #tabbar {

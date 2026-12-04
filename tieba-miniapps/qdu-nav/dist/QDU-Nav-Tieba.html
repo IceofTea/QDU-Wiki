@@ -137,6 +137,10 @@ body.no-tab #screen { padding-bottom: 24px; }
 }
 body:not(.in-tieba) .topbar { padding-top: 16px; padding-right: 18px; }
 body.no-safe .topbar { padding-top: 16px; }
+/* 端内右上角是贴吧原生控件区：隐藏顶部冗余入口，避免挤压与遮挡（底部 tab 仍有「我的」） */
+body.in-tieba .topbar .avatar,
+body.in-tieba .topbar .icon-btn { display: none; }
+body.in-tieba .brand-sub { display: none; }
 .topbar .brand {
   display: flex;
   align-items: center;
@@ -434,6 +438,8 @@ body.dark .chip.active { color: #10261d; }
   border-bottom: 1px solid transparent;
 }
 body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
+/* 端内标题让位给右上控件区，返回与右侧操作仍可用 */
+body.in-tieba .detail-top .grow { display: none; }
 .detail-top.scrolled { border-bottom-color: var(--line); }
 .icon-btn {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
@@ -589,7 +595,7 @@ body.dark .bubble.me { color: #10261d; }
 @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 .ai-input {
   position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom));
-  display: flex; gap: 8px; padding: 10px 16px 12px;
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 12px;
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -598,6 +604,10 @@ body.no-tab .ai-input { bottom: 0; padding-bottom: calc(12px + env(safe-area-ins
 body.no-tab .ai-page { min-height: calc(100vh - 70px); }
 .ai-chips { display: flex; gap: 7px; overflow-x: auto; padding: 4px 16px 10px; }
 .ai-note { font-size: 10px; color: var(--ink-3); text-align: center; padding: 0 16px 10px; }
+.ai-image-bar { flex: 1 1 100%; order: -1; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper-2); }
+.ai-image-bar img { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; flex: 0 0 auto; }
+.ai-input .cam-btn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; background: var(--paper-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 19px; }
+.bubble-img { display: block; max-width: 100%; max-height: 220px; border-radius: 11px; margin-bottom: 7px; object-fit: cover; }
 
 /* ---------- 底部 tab ---------- */
 #tabbar {
@@ -763,9 +773,9 @@ body.dark .now-item { background: rgba(255,255,255,.05); }
 .notice-date { width: 42px; flex: 0 0 auto; font-size: 9px; color: var(--ink-3); text-align: center; }
 .notice-date b { display: block; font-size: 16px; color: var(--brand); font-weight: 800; }
 .notice-main { flex: 1; min-width: 0; }
-.notice-title { font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.notice-title { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
 .notice-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); margin-right: 5px; vertical-align: 2px; }
-.notice-src { font-size: 9px; color: var(--ink-3); margin-top: 3px; }
+.notice-src { display: block; font-size: 9px; color: var(--ink-3); margin-top: 3px; }
 
 .quiz-option { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--line); background: var(--paper-2); margin-bottom: 8px; font-size: 13px; line-height: 1.55; }
 .quiz-option.correct { border-color: var(--accent); background: var(--accent-soft); }
@@ -805,6 +815,44 @@ body.dark .now-item { background: rgba(255,255,255,.05); }
 .boot-track i { display: block; width: 42%; height: 100%; border-radius: 3px; background: var(--brand); animation: bootSlide 1.1s ease-in-out infinite; }
 @keyframes bootSlide { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
 @media (prefers-reduced-motion: reduce) { .boot-track i { animation: none; width: 100%; opacity: .5; } }
+
+/* ---------- 食堂拥挤度众包 ---------- */
+.crowd-line { display: flex; align-items: center; gap: 6px; margin-top: 9px; padding: 7px 9px; border-radius: 9px; background: var(--paper-3); font-size: 11px; color: var(--ink-2); }
+.crowd-line b { color: var(--ink); }
+.crowd-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: var(--ink-3); }
+.crowd-dot.lv1 { background: #2f9e6e; }
+.crowd-dot.lv2 { background: #d9a23a; }
+.crowd-dot.lv3 { background: #d45a4a; }
+.crowd-dot.idle { background: var(--line-strong); }
+.crowd-vote { display: flex; gap: 6px; margin-top: 8px; }
+.crowd-btn { flex: 1; padding: 9px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-2); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.crowd-btn:active { transform: scale(.97); }
+.crowd-btn.lv1 { border-color: #bfe3d2; background: #eef8f3; color: #1d6b4c; }
+.crowd-btn.lv2 { border-color: #f0dcae; background: #fdf6e6; color: #8a6418; }
+.crowd-btn.lv3 { border-color: #f0c6bf; background: #fdf0ee; color: #a33a2c; }
+.crowd-bars { display: flex; height: 7px; border-radius: 4px; overflow: hidden; background: var(--paper-3); margin-top: 10px; }
+.crowd-bars i { display: block; height: 100%; }
+.crowd-bars .lv1 { background: #2f9e6e; }
+.crowd-bars .lv2 { background: #d9a23a; }
+.crowd-bars .lv3 { background: #d45a4a; }
+body.dark .crowd-btn.lv1 { background: #173228; color: #9fd8bf; }
+body.dark .crowd-btn.lv2 { background: #332a17; color: #e5c987; }
+body.dark .crowd-btn.lv3 { background: #351d1a; color: #e5a49a; }
+
+/* ---------- 通知收藏 ---------- */
+.notice-star { flex: 0 0 auto; padding: 4px 2px; font-size: 16px; line-height: 1; color: var(--ink-3); }
+.notice-star.on { color: var(--gold); }
+
+/* ---------- 课程体验众包 ---------- */
+.rate-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rate-tag { padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper-2); font-size: 11px; color: var(--ink-2); }
+.rate-tag.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); font-weight: 700; }
+.rate-bars { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--paper-3); margin-top: 8px; }
+.rate-bars i { display: block; height: 100%; }
+.rate-bars .rt1 { background: #2f9e6e; }
+.rate-bars .rt2 { background: #3b82c4; }
+.rate-bars .rt3 { background: #d9a23a; }
+.rate-bars .rt4 { background: #8b5cf6; }
 
   </style>
 </head>
@@ -1195,7 +1243,10 @@ function myCourseRows() {
 }
 function nextCourseToday() {
   const now = nowMinutes();
-  const list = todayCourses().filter((c) => {
+  const week = teachingWeek();
+  const day = dayIndex();
+  // 只从「我的课表」取下一节；未导入班级时不能拿全校课表冒充
+  const list = myCourseRows().filter((c) => c.d === day && courseActive(c, week)).filter((c) => {
     const t = periodTimes()[c.e - 1];
     return t && minutesOf(t[1]) >= now;
   });
@@ -1514,7 +1565,7 @@ const WALL_PARTS = [
   { id: 'rant', name: '吐槽', icon: '🗯️' },
   { id: 'chat', name: '闲聊', icon: '💬' }
 ];
-const WALL_EXCLUDE = 'not.in.(wiki-thread,wiki-submission,wiki-test,wiki-report)';
+const WALL_EXCLUDE = 'not.in.(wiki-thread,wiki-submission,wiki-test,wiki-report,nav-crowd,nav-course-rate)';
 
 const Wall = {
   cache: {},
@@ -1630,6 +1681,206 @@ const Wall = {
     return Array.isArray(rows) ? rows : [];
   }
 };
+
+/* ---------- 食堂拥挤度众包（复用 wall_posts，30 分钟窗口） ---------- */
+const Crowd = {
+  cache: null,
+  cacheAt: 0,
+  WINDOW_MS: 30 * 60 * 1000,
+  async stats(force) {
+    if (!force && this.cache && Date.now() - this.cacheAt < 60000) return this.cache;
+    try {
+      const since = new Date(Date.now() - this.WINDOW_MS).toISOString();
+      const rows = await sbFetch('wall_posts?tag=eq.nav-crowd&created_at=gte.' +
+        encodeURIComponent(since) + '&select=title,content,created_at&limit=1000', { timeout: 12000 });
+      const map = {};
+      for (const r of (Array.isArray(rows) ? rows : [])) {
+        let canteen = r.title || '';
+        let level = 0;
+        try { const o = JSON.parse(r.content || '{}'); canteen = o.canteen || canteen; level = Number(o.level) || 0; } catch { /* 旧数据忽略 */ }
+        if (!canteen || level < 1 || level > 3) continue;
+        const m = map[canteen] || (map[canteen] = { levels: [0, 0, 0, 0], total: 0, last: r.created_at });
+        m.levels[level]++;
+        m.total++;
+        if (r.created_at > m.last) m.last = r.created_at;
+      }
+      this.cache = map; this.cacheAt = Date.now();
+      return map;
+    } catch { return this.cache || {}; }
+  },
+  /** 返回 {ok, tooSoon, level}；本地 30 分钟防重，失败也保留本机记录 */
+  async report(canteen, level) {
+    const key = 'qdu_nav_crowd_' + canteen;
+    try {
+      const last = JSON.parse(Store.str(key, '') || '{}');
+      if (last.ts && Date.now() - last.ts < this.WINDOW_MS) return { tooSoon: true, level: last.level || 0 };
+    } catch { /* 无记录 */ }
+    Store.setStr(key, JSON.stringify({ ts: Date.now(), level: level }));
+    try {
+      await sbFetch('wall_posts', {
+        method: 'POST',
+        body: {
+          title: String(canteen).slice(0, 60),
+          content: JSON.stringify({ canteen: canteen, level: level }),
+          tag: 'nav-crowd',
+          ptype: 'crowd',
+          author: '匿名同学',
+          anonymous: true,
+          resource: { canteen: canteen, level: level }
+        },
+        timeout: 12000
+      });
+      this.cache = null;
+      const n = earn(1, '食堂众包', 'crowd', 5);
+      if (n) addPointsToast(n, '食堂众包');
+      return { ok: true, level: level };
+    } catch {
+      return { ok: false, level: level };
+    }
+  },
+  label(level) { return level === 1 ? '人少' : level === 3 ? '爆满' : '一般'; },
+  /** 平均拥挤度：1 人少 / 2 一般 / 3 爆满 */
+  avg(stat) {
+    if (!stat || !stat.total) return 0;
+    return (stat.levels[1] + stat.levels[2] * 2 + stat.levels[3] * 3) / stat.total;
+  },
+  levelOf(stat) {
+    const a = this.avg(stat);
+    if (!a) return 0;
+    return a < 1.55 ? 1 : a < 2.35 ? 2 : 3;
+  }
+};
+
+/* ---------- 课程体验众包（标签投票，复用 wall_posts） ---------- */
+const CourseRate = {
+  cache: null,
+  cacheAt: 0,
+  WINDOW_MS: 180 * 86400000,
+  TAGS: [
+    { id: 1, label: '给分好', icon: '🎁' },
+    { id: 2, label: '作业适中', icon: '📝' },
+    { id: 3, label: '点名少', icon: '🙋' },
+    { id: 4, label: '干货多', icon: '📚' }
+  ],
+  key(c) { return String(c.c || '') + '|' + String(c.t || ''); },
+  myTags(c) {
+    try {
+      const o = JSON.parse(Store.str('qdu_nav_rate_' + this.key(c), '') || '{}');
+      return Array.isArray(o.tags) ? o.tags : [];
+    } catch { return []; }
+  },
+  async stats(force) {
+    if (!force && this.cache && Date.now() - this.cacheAt < 60000) return this.cache;
+    try {
+      const since = new Date(Date.now() - this.WINDOW_MS).toISOString();
+      const rows = await sbFetch('wall_posts?tag=eq.nav-course-rate&created_at=gte.' +
+        encodeURIComponent(since) + '&select=title,content,created_at&limit=1000', { timeout: 12000 });
+      const map = {};
+      for (const r of (Array.isArray(rows) ? rows : [])) {
+        let key = r.title || '';
+        let tags = [];
+        try {
+          const o = JSON.parse(r.content || '{}');
+          key = (o.course || '') + '|' + (o.teacher || '');
+          tags = Array.isArray(o.tags) ? o.tags : [];
+        } catch { /* 旧数据忽略 */ }
+        if (!key || key === '|' || !tags.length) continue;
+        const m = map[key] || (map[key] = { counts: [0, 0, 0, 0, 0], total: 0, last: r.created_at });
+        for (const t of tags) if (t >= 1 && t <= 4) m.counts[t]++;
+        m.total++;
+        if (r.created_at > m.last) m.last = r.created_at;
+      }
+      this.cache = map; this.cacheAt = Date.now();
+      return map;
+    } catch { return this.cache || {}; }
+  },
+  async report(c, tags) {
+    const key = this.key(c);
+    const localKey = 'qdu_nav_rate_' + key;
+    try {
+      const last = JSON.parse(Store.str(localKey, '') || '{}');
+      if (last.ts && Date.now() - last.ts < 30 * 86400000) return { tooSoon: true };
+    } catch { /* 无记录 */ }
+    const clean = Array.from(new Set((tags || []).filter((t) => t >= 1 && t <= 4)));
+    if (!clean.length) return { empty: true };
+    Store.setStr(localKey, JSON.stringify({ ts: Date.now(), tags: clean }));
+    try {
+      await sbFetch('wall_posts', {
+        method: 'POST',
+        body: {
+          title: key.slice(0, 60),
+          content: JSON.stringify({ course: c.c || '', teacher: c.t || '', tags: clean }),
+          tag: 'nav-course-rate',
+          ptype: 'rate',
+          author: '匿名同学',
+          anonymous: true,
+          resource: { course: c.c || '', teacher: c.t || '', tags: clean }
+        },
+        timeout: 12000
+      });
+      // 本地先并入缓存，避免等全量刷新
+      this.cache = this.cache || {};
+      const m = this.cache[key] || (this.cache[key] = { counts: [0, 0, 0, 0, 0], total: 0, last: new Date().toISOString() });
+      for (const t of clean) m.counts[t]++;
+      m.total++;
+      this.cacheAt = Date.now();
+      const n = earn(2, '课程评价', 'rate', 5);
+      if (n) addPointsToast(n, '课程评价');
+      return { ok: true };
+    } catch {
+      return { ok: false };
+    }
+  }
+};
+
+function courseRateHtml(c, stat) {
+  const counts = stat ? stat.counts : [0, 0, 0, 0, 0];
+  const total = stat ? stat.total : 0;
+  const mine = CourseRate.myTags(c);
+  const pct = (n) => total ? Math.round(n * 100 / total) : 0;
+  return '<div class="field-label" style="margin-top:14px">上过这门课？随手评价' +
+    '<span class="tiny muted">（匿名 · 近 180 天 ' + total + ' 人）</span></div>' +
+    '<div class="rate-tags">' + CourseRate.TAGS.map((t) =>
+      '<button class="rate-tag' + (mine.indexOf(t.id) >= 0 ? ' on' : '') + '" data-rate-tag="' + t.id + '">' +
+      t.icon + ' ' + t.label + (total ? ' · ' + pct(counts[t.id]) + '%' : '') + '</button>').join('') +
+    '</div>' +
+    (total ? '<div class="rate-bars">' + CourseRate.TAGS.map((t) =>
+      '<i class="rt' + t.id + '" style="width:' + pct(counts[t.id]) + '%" title="' + t.label + '"></i>').join('') + '</div>' : '') +
+    '<button class="btn btn-sm btn-primary" id="rate-submit" style="margin-top:9px"' +
+      (mine.length ? ' disabled' : '') + '>' + (mine.length ? '30 天内已评价，感谢分享' : '提交评价（可多选）') + '</button>' +
+    '<div class="tiny muted" style="margin-top:5px">评价只代表同学个人体验，供选课参考，不代表学校立场</div>';
+}
+
+function crowdLineHtml(canteen, stat) {
+  const level = Crowd.levelOf(stat);
+  if (!level) {
+    return '<div class="crowd-line" data-crowd-line="' + escAttr(canteen) + '">' +
+      '<span class="crowd-dot idle"></span>此刻暂无上报 · <b>点详情说说人多吗</b></div>';
+  }
+  return '<div class="crowd-line" data-crowd-line="' + escAttr(canteen) + '">' +
+    '<span class="crowd-dot lv' + level + '"></span>此刻 <b>' + Crowd.label(level) + '</b>' +
+    ' · ' + stat.total + ' 人上报</div>';
+}
+
+function crowdBarsHtml(stat) {
+  if (!stat || !stat.total) return '<div class="tiny muted">最近 30 分钟还没有人上报，来做第一个吧</div>';
+  const total = stat.total;
+  const pct = (n) => Math.round(n * 100 / total);
+  return '<div class="crowd-bars">' +
+    '<i class="lv1" style="width:' + pct(stat.levels[1]) + '%"></i>' +
+    '<i class="lv2" style="width:' + pct(stat.levels[2]) + '%"></i>' +
+    '<i class="lv3" style="width:' + pct(stat.levels[3]) + '%"></i></div>' +
+    '<div class="tiny muted" style="margin-top:4px">人少 ' + stat.levels[1] + ' · 一般 ' + stat.levels[2] +
+    ' · 爆满 ' + stat.levels[3] + ' · 共 ' + total + ' 人（30 分钟内）</div>';
+}
+
+function crowdVoteHtml(canteen, stat) {
+  return '<div class="crowd-vote">' +
+    '<button class="crowd-btn lv1" data-crowd-vote="1" data-crowd-name="' + escAttr(canteen) + '">🟢 人少</button>' +
+    '<button class="crowd-btn lv2" data-crowd-vote="2" data-crowd-name="' + escAttr(canteen) + '">🟡 一般</button>' +
+    '<button class="crowd-btn lv3" data-crowd-vote="3" data-crowd-name="' + escAttr(canteen) + '">🔴 爆满</button>' +
+    '</div>' + crowdBarsHtml(stat);
+}
 
 function hotScore(p) {
   const ageH = (Date.now() - new Date(p.created_at || Date.now()).getTime()) / 3600000;
@@ -2918,7 +3169,8 @@ function openCourseModal(c) {
     '<div class="row" style="justify-content:space-between;font-size:13px;padding:5px 0"><span class="muted">周次</span><b>' + esc(c.w || '—') + '</b></div>' +
     '<div class="row" style="justify-content:space-between;font-size:13px;padding:5px 0"><span class="muted">课程类型</span><b>' + esc(c.cat || c.kind || '—') + '</b></div>' +
     (courseConflicts(c).length ? '<div class="divider"></div><div class="tiny" style="color:var(--danger);line-height:1.7">⚠️ 与我的课表冲突：' +
-      courseConflicts(c).slice(0, 3).map((x) => '《' + esc(x.c.c) + '》第 ' + x.week + ' 周').join('、') + '</div>' : '');
+      courseConflicts(c).slice(0, 3).map((x) => '《' + esc(x.c.c) + '》第 ' + x.week + ' 周').join('、') + '</div>' : '') +
+    '<div id="course-rate">' + courseRateHtml(c, null) + '</div>';
   openModal(modalShell('课程详情', body,
     '<button class="btn" id="cm-room">查看教室</button>' +
     '<button class="btn" id="cm-fav">' + (State.isFav('course:' + c.i) ? '已收藏' : '收藏') + '</button>' +
@@ -2936,6 +3188,35 @@ function openCourseModal(c) {
         fav.textContent = on ? '已收藏' : '收藏';
         toast(on ? '已收藏，可在「我的」查看' : '已取消收藏');
       };
+      const rateBox = card.querySelector('#course-rate');
+      if (rateBox) {
+        let picked = CourseRate.myTags(c).slice();
+        const renderRate = (stat) => {
+          rateBox.innerHTML = courseRateHtml(c, stat);
+          $$('[data-rate-tag]', rateBox).forEach((btn) => {
+            const id = Number(btn.getAttribute('data-rate-tag'));
+            btn.classList.toggle('on', picked.indexOf(id) >= 0);
+            btn.onclick = () => {
+              const i = picked.indexOf(id);
+              if (i >= 0) picked.splice(i, 1); else picked.push(id);
+              btn.classList.toggle('on', picked.indexOf(id) >= 0);
+            };
+          });
+          const submit = rateBox.querySelector('#rate-submit');
+          if (submit) submit.onclick = async () => {
+            if (!picked.length) { toast('先选一个标签吧'); return; }
+            submit.disabled = true;
+            const res = await CourseRate.report(c, picked);
+            if (res.tooSoon) { toast('这门课 30 天内已经评价过啦'); renderRate(stat); return; }
+            if (res.empty) { toast('先选一个标签吧'); submit.disabled = false; return; }
+            toast(res.ok ? '评价已提交，谢谢分享' : '网络不佳，评价已先记在本机');
+            const fresh = await CourseRate.stats(true);
+            renderRate(fresh[CourseRate.key(c)] || null);
+          };
+        };
+        renderRate(null);
+        CourseRate.stats().then((stats) => renderRate(stats[CourseRate.key(c)] || null));
+      }
     }
   });
 }
@@ -3908,6 +4189,7 @@ Pages.tools.after = function () {
 /* ---------- 通知 ---------- */
 let NOTICE_Q = '';
 let NOTICE_YEAR = 'all';
+let NOTICE_STAR_ONLY = false;
 
 function noticeKey(n) {
   return String(n.d || '') + '|' + String(n.t || '').slice(0, 30);
@@ -3953,6 +4235,7 @@ Pages.notices = function () {
       '<div class="chips" style="margin-top:10px">' +
         '<button class="chip ' + (NOTICE_YEAR === 'all' ? 'active' : '') + '" data-notice-year="all">全部</button>' +
         years.map((y) => '<button class="chip ' + (NOTICE_YEAR === y ? 'active' : '') + '" data-notice-year="' + y + '">' + y + ' 年</button>').join('') +
+        '<button class="chip ' + (NOTICE_STAR_ONLY ? 'active' : '') + '" data-notice-star-only="1">⭐ 收藏</button>' +
       '</div>' +
       '<div class="tiny muted" style="padding:8px 2px">共 ' + list.length + ' 条 · 数据来自青岛大学教务处</div>' +
       '<div class="card card-flat" id="notice-list" style="padding:2px 14px">' + noticeListHtml(list) + '</div>' +
@@ -3962,23 +4245,28 @@ Pages.notices = function () {
 
 function noticeFiltered() {
   const q = NOTICE_Q.trim().toLowerCase();
+  const stars = State.data.noticeStar || {};
   return NOTICES.filter((n) => {
     if (NOTICE_YEAR !== 'all' && String(n.d || '').slice(0, 4) !== NOTICE_YEAR) return false;
+    if (NOTICE_STAR_ONLY && !stars[noticeKey(n)]) return false;
     if (q && String(n.t || '').toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
 }
 
 function noticeListHtml(list) {
-  if (!list.length) return emptyBox('📭', '没有找到相关通知');
+  if (!list.length) return emptyBox('📭', NOTICE_STAR_ONLY ? '还没有收藏的通知' : '没有找到相关通知');
+  const stars = State.data.noticeStar || {};
   return list.map((n, i) => {
     const d = String(n.d || '');
     const days = noticeDaysAgo(n);
     const unread = days >= 0 && days <= 30 && !(State.data.noticeRead || {})[noticeKey(n)];
+    const starred = !!stars[noticeKey(n)];
     return '<button class="notice-item" style="width:100%;text-align:left" data-notice="' + i + '">' +
       '<span class="notice-date"><b>' + esc(d.slice(8, 10) || '·') + '</b>' + esc(d.slice(5, 7) || '—') + '月</span>' +
       '<span class="notice-main"><span class="notice-title">' + (unread ? '<i class="notice-dot"></i>' : '') + esc(n.t) + '</span>' +
       '<span class="notice-src">' + esc(d) + ' · 教务处</span></span>' +
+      '<span class="notice-star' + (starred ? ' on' : '') + '" data-notice-star="' + i + '" role="button" aria-label="' + (starred ? '取消收藏' : '收藏') + '">' + (starred ? '★' : '☆') + '</span>' +
       '<span class="menu-arrow">›</span></button>';
   }).join('');
 }
@@ -3999,6 +4287,8 @@ Pages.notices.after = function () {
   $$('[data-notice-year]').forEach((btn) => {
     btn.onclick = () => { NOTICE_YEAR = btn.getAttribute('data-notice-year'); render(); };
   });
+  const starOnly = $('[data-notice-star-only]');
+  if (starOnly) starOnly.onclick = () => { NOTICE_STAR_ONLY = !NOTICE_STAR_ONLY; render(); };
   const readAll = $('#notice-read-all');
   if (readAll) readAll.onclick = () => {
     State.data.noticeRead = State.data.noticeRead || {};
@@ -4015,6 +4305,21 @@ function bindNoticeItems() {
     btn.onclick = () => {
       const n = noticeFiltered()[Number(btn.getAttribute('data-notice'))];
       if (n) openNotice(n, btn);
+    };
+  });
+  $$('[data-notice-star]').forEach((el) => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const n = noticeFiltered()[Number(el.getAttribute('data-notice-star'))];
+      if (!n) return;
+      const key = noticeKey(n);
+      State.data.noticeStar = State.data.noticeStar || {};
+      if (State.data.noticeStar[key]) delete State.data.noticeStar[key];
+      else State.data.noticeStar[key] = 1;
+      State.save();
+      render();
+      toast(State.data.noticeStar[key] ? '已收藏通知' : '已取消收藏');
     };
   });
 }
@@ -5106,6 +5411,7 @@ function canteenPage() {
             (c.foods || []).slice(0, 7).map((f) => '<span class="chip" style="font-size:10px">' + esc(f) + '</span>').join('') +
             ((c.foods || []).length > 7 ? '<span class="chip" style="font-size:10px">+' + ((c.foods || []).length - 7) + '</span>' : '') +
           '</div>' +
+          crowdLineHtml(c.name, null) +
           '<div class="row" style="gap:8px;margin-top:10px">' +
             '<button class="btn btn-sm btn-soft" style="flex:1" data-canteen-detail="' + escAttr(c.name) + '">查看详情</button>' +
             '<button class="btn btn-sm" style="flex:1" data-canteen-map="' + escAttr(c.name) + '">地图导航</button>' +
@@ -5116,7 +5422,28 @@ function canteenPage() {
     '</div>';
 }
 
+function bindCrowdVote(root, canteen, refresh) {
+  $$('[data-crowd-vote]', root).forEach((btn) => {
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      const level = Number(btn.getAttribute('data-crowd-vote'));
+      btn.disabled = true;
+      const res = await Crowd.report(canteen, level);
+      if (res.tooSoon) { toast('你刚上报过，30 分钟后再来'); btn.disabled = false; return; }
+      toast(res.ok ? '已记录：' + Crowd.label(level) + '，谢谢分享' : '网络不佳，已先记在本机');
+      await refresh(true);
+    };
+  });
+}
+
 function canteenAfter() {
+  // 众包拥挤度：先渲染占位，再异步补真实数据（不阻塞首屏）
+  Crowd.stats().then((map) => {
+    $$('[data-crowd-line]').forEach((el) => {
+      const name = el.getAttribute('data-crowd-line');
+      if (name) el.outerHTML = crowdLineHtml(name, map[name]);
+    });
+  });
   $$('[data-canteen-campus]').forEach((btn) => {
     btn.onclick = () => { CANTEEN_CAMPUS = btn.getAttribute('data-canteen-campus'); CANTEEN_AREA = 'all'; render(); };
   });
@@ -5136,7 +5463,9 @@ function canteenAfter() {
         '<div class="small muted" style="margin-top:10px;line-height:1.8">' + esc(c.note || '') + '</div>' +
         '<div class="field-label" style="margin-top:12px">招牌菜品</div>' +
         '<div class="hotwords">' + (c.foods || []).map((f) => '<span class="chip">' + esc(f) + '</span>').join('') + '</div>' +
-        '<div class="tiny muted" style="margin-top:12px">营业时间：' + (c.type === 'flavor' ? '6:30–21:30' : '6:30–8:30 / 10:30–13:00 / 16:30–18:30') + '</div>';
+        '<div class="tiny muted" style="margin-top:12px">营业时间：' + (c.type === 'flavor' ? '6:30–21:30' : '6:30–8:30 / 10:30–13:00 / 16:30–18:30') + '</div>' +
+        '<div class="field-label" style="margin-top:14px">现在人多吗？<span class="tiny muted">（30 分钟内同学众包）</span></div>' +
+        '<div id="crowd-box">' + crowdVoteHtml(c.name, null) + '</div>';
       openModal(modalShell('食堂详情', body,
         '<button class="btn" id="cn-copy">复制名称</button>' +
         '<button class="btn btn-primary" id="cn-map">地图导航</button>'
@@ -5146,6 +5475,22 @@ function canteenAfter() {
           if (copy) copy.onclick = () => copyText(c.name);
           const map = card.querySelector('#cn-map');
           if (map) map.onclick = () => openExternal('https://map.baidu.com/search/' + encodeURIComponent('青岛大学 ' + c.name));
+          const box = card.querySelector('#crowd-box');
+          const refresh = async (force) => {
+            const stats = await Crowd.stats(force);
+            if (box) {
+              box.innerHTML = crowdVoteHtml(c.name, stats[c.name]);
+              bindCrowdVote(card, c.name, refresh);
+            }
+            const line = document.querySelector('[data-crowd-line="' + (window.CSS && CSS.escape ? CSS.escape(c.name) : c.name.replace(/"/g, '\\"')) + '"]');
+            if (line) line.outerHTML = crowdLineHtml(c.name, stats[c.name]);
+          };
+          bindCrowdVote(card, c.name, refresh);
+          Crowd.stats().then((stats) => {
+            if (!box) return;
+            box.innerHTML = crowdVoteHtml(c.name, stats[c.name]);
+            bindCrowdVote(card, c.name, refresh);
+          });
         }
       });
     };
@@ -5624,7 +5969,7 @@ function aboutPage() {
       '<div class="card" style="text-align:center;padding:24px 18px">' +
         '<div style="width:64px;height:64px;border-radius:18px;margin:0 auto;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:28px;font-weight:800">导</div>' +
         '<div style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:10px">青大导航</div>' +
-        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.11.0</div>' +
+        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.12.0</div>' +
         '<div class="small muted" style="margin-top:8px;line-height:1.7">把课表、空教室、校园墙、记账、绩点<br>装进一个贴吧小应用</div>' +
         '<div class="row" style="gap:8px;justify-content:center;margin-top:12px">' +
           '<span class="tag">非官方</span><span class="tag tag-gold">公益开源</span><span class="tag tag-accent">数据本地优先</span>' +
@@ -5670,6 +6015,7 @@ function aboutPage() {
           '<button class="menu-item" style="width:100%;text-align:left" data-open="https://github.com/iceoftea/QDU-Wiki"><span class="menu-ico">📖</span><span style="flex:1">QDU-Wiki 百科</span><span class="menu-arrow">↗</span></button>' +
           '<button class="menu-item" style="width:100%;text-align:left" data-open="https://tieba.baidu.com/f?kw=%E9%9D%92%E5%B2%9B%E5%A4%A7%E5%AD%A6"><span class="menu-ico">💬</span><span style="flex:1">去青大贴吧反馈</span><span class="menu-arrow">↗</span></button>' +
           '<button class="menu-item" style="width:100%;text-align:left" id="about-copy"><span class="menu-ico">🔗</span><span style="flex:1">复制应用链接</span><span class="menu-arrow">›</span></button>' +
+          (TB.has('closePage') ? '<button class="menu-item" style="width:100%;text-align:left" id="about-close"><span class="menu-ico">👋</span><span style="flex:1">关闭小应用，返回贴吧</span><span class="menu-arrow">›</span></button>' : '') +
         '</div></div>' +
       '<div class="tiny muted center" style="padding:22px 0 12px">Made with ❤️ by QDU students<br>数据每日更新 · 课程 ' + fmtNum(DATA.stats.courses) + ' 条</div>' +
     '</div>';
@@ -5681,6 +6027,8 @@ function aboutAfter() {
   });
   const copy = $('#about-copy');
   if (copy) copy.onclick = () => copyText('https://iceoftea.github.io/QDU-Nav/');
+  const close = $('#about-close');
+  if (close) close.onclick = () => TB.call('closePage');
 }
 
 /* ---------- 页面注册 ---------- */
@@ -5750,7 +6098,7 @@ function meMainPage() {
       title: '更多', items: [
         { icon: '🏆', name: '贡献排行榜', desc: '和同学一起建设校园', href: '#/rank' },
         { icon: '⚙️', name: '设置', desc: '深色模式 · 字号 · 数据', href: '#/me/settings' },
-        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.11.0 · 数据来源与致谢', href: '#/about' }
+        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.12.0 · 数据来源与致谢', href: '#/about' }
       ]
     }
   ];
@@ -5809,7 +6157,7 @@ function meMainPage() {
         '<button class="btn btn-sm btn-soft" style="flex:1" id="me-invite">邀请好友</button>' +
         '<button class="btn btn-sm" style="flex:0 0 58px" id="me-about" aria-label="关于">ℹ️</button>' +
       '</div>' +
-      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.11.0<br>' +
+      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.12.0<br>' +
         '数据本地优先 · 云端仅保存你的个人设置与内容</div>' +
     '</div>';
 }
@@ -6143,7 +6491,7 @@ function meSettingsPage() {
         '· 校园墙内容会公开显示，请勿发布隐私信息。<br>' +
         '· 清空本机数据不会删除已发布的校园墙帖子。' +
       '</div></div>' +
-      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.11.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
+      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.12.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
     '</div>';
 }
 
@@ -6235,7 +6583,49 @@ function meSettingsAfter() {
 
 let AI_SENDING = false;
 let AI_TYPING = false;
+let AI_IMAGE = null;
 const AI_COUNT_KEY = 'qdu_nav_ai_count_v1';
+
+function aiImagePrompt(q) {
+  return '你是青岛大学学生自制的「青大导航」贴吧小应用助手。请先准确描述图片内容，再结合青岛大学校园场景回答用户的问题。' +
+    '如果图片是课程表、教室门牌、通知、食堂菜单或校园设施，请给出可操作的步骤或建议；看不清的地方要说明，不要编造。' +
+    '用中文回答，控制在 200 字以内。\n\n【用户问题】' + q;
+}
+
+function readImageFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || '')) { reject(new Error('请选择图片文件')); return; }
+    if (file.size > 12 * 1024 * 1024) { reject(new Error('图片太大，请选择 12MB 以内的图片')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('图片格式不支持'));
+      img.onload = () => {
+        const draw = (maxSide) => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          return canvas;
+        };
+        const main = draw(1024);
+        let quality = 0.82;
+        let data = main.toDataURL('image/jpeg', quality);
+        while (data.length * 0.75 > 900 * 1024 && quality > 0.42) {
+          quality -= 0.08;
+          data = main.toDataURL('image/jpeg', quality);
+        }
+        const thumb = draw(180).toDataURL('image/jpeg', 0.7);
+        resolve({ data: data, thumb: thumb });
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function aiWelcome() {
   return {
@@ -6264,8 +6654,15 @@ Pages.ai = function (route) {
       ['今天有什么课', '下一节课在哪', '找空教室', '放假倒计时', '今天吃什么', '怎么转专业', '校园卡丢了怎么办'].map((q) =>
         '<button class="chip" data-ai-chip="' + escAttr(q) + '">' + esc(q) + '</button>').join('') +
     '</div>' +
-    '<div class="ai-input" style="flex:0 0 auto;padding:6px 12px 10px;display:flex;gap:8px;align-items:center">' +
-      '<input class="input" id="ai-input" placeholder="问点什么…" maxlength="200" value="' + escAttr(preset) + '" autocomplete="off">' +
+    '<div class="ai-input" style="flex:0 0 auto;padding:6px 12px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+      '<div class="ai-image-bar" id="ai-image-bar" style="display:none">' +
+        '<img id="ai-image-preview" alt="待发送图片">' +
+        '<span class="tiny muted" style="flex:1">已选择图片，可补充问题或直接发送</span>' +
+        '<button class="icon-btn" id="ai-image-clear" aria-label="移除图片">✕</button>' +
+      '</div>' +
+      '<button class="cam-btn" id="ai-cam" aria-label="拍照问">📷</button>' +
+      '<input type="file" accept="image/*" capture="environment" id="ai-file" hidden>' +
+      '<input class="input" id="ai-input" placeholder="问点什么，或拍照问…" maxlength="200" value="' + escAttr(preset) + '" autocomplete="off">' +
       '<button class="btn btn-primary btn-icon" id="ai-send" aria-label="发送">' + ico('send', 17) + '</button>' +
     '</div>' +
     '<div class="ai-note">回答由 AI 生成，校园数据仅供参考<br>每日 AI 问答上限 100 次</div>' +
@@ -6282,7 +6679,8 @@ function aiMsgsHtml() {
 
 function aiBubbleHtml(m) {
   if (m.role === 'me') {
-    return '<div style="display:flex;justify-content:flex-end"><div class="bubble me">' + esc(m.text) + '</div></div>';
+    return '<div style="display:flex;justify-content:flex-end"><div class="bubble me">' +
+      (m.hasImage ? '📷 ' : '') + esc(m.text) + '</div></div>';
   }
   const links = (m.links || []).map((l) => l.href
     ? '<button class="chip" data-nav="' + escAttr(l.href) + '" style="font-size:11px">' + esc(l.label) + '</button>'
@@ -6320,12 +6718,24 @@ Pages.ai.after = function (route) {
   aiScrollBottom();
   const input = $('#ai-input');
   const send = $('#ai-send');
+  const imageBar = $('#ai-image-bar');
+  const imagePreview = $('#ai-image-preview');
+  const renderImageBar = () => {
+    if (!imageBar || !imagePreview) return;
+    imageBar.style.display = AI_IMAGE ? 'flex' : 'none';
+    if (AI_IMAGE) imagePreview.src = AI_IMAGE.thumb;
+  };
+  renderImageBar();
   const submit = () => {
-    if (!input) return;
-    const q = (input.value || '').trim();
-    if (!q) { input.focus(); return; }
-    input.value = '';
-    aiSend(q);
+    if (AI_SENDING) return;
+    const typed = input ? (input.value || '').trim() : '';
+    const q = typed || (AI_IMAGE ? '请看看这张图片，结合青大校园告诉我该怎么做。' : '');
+    if (!q) { if (input) input.focus(); return; }
+    const image = AI_IMAGE;
+    AI_IMAGE = null;
+    renderImageBar();
+    if (input) input.value = '';
+    aiSend(q, image);
   };
   if (send) send.onclick = submit;
   if (input) {
@@ -6339,6 +6749,21 @@ Pages.ai.after = function (route) {
       setTimeout(() => { try { input.focus(); } catch { /* noop */ } }, 240);
     }
   }
+  const cam = $('#ai-cam');
+  const file = $('#ai-file');
+  if (cam && file) cam.onclick = () => file.click();
+  if (file) file.onchange = async () => {
+    const f = file.files && file.files[0];
+    file.value = '';
+    if (!f) return;
+    try {
+      AI_IMAGE = await readImageFile(f);
+      renderImageBar();
+      if (input) input.focus();
+    } catch (e) { toast(e.message || '图片处理失败'); }
+  };
+  const clearImg = $('#ai-image-clear');
+  if (clearImg) clearImg.onclick = () => { AI_IMAGE = null; renderImageBar(); };
   const clear = $('#ai-clear');
   if (clear) clear.onclick = async () => {
     if (await confirmBox('清空对话', '将删除本机保存的聊天记录。', '清空')) {
@@ -6349,12 +6774,12 @@ Pages.ai.after = function (route) {
   };
 };
 
-async function aiSend(q) {
+async function aiSend(q, image) {
   if (AI_SENDING) return;
   q = String(q || '').trim();
   if (!q) return;
   AI_SENDING = true;
-  State.data.chat = (State.data.chat || []).concat([{ id: uid(), role: 'me', text: q, ts: Date.now() }]).slice(-40);
+  State.data.chat = (State.data.chat || []).concat([{ id: uid(), role: 'me', text: q, hasImage: !!image, ts: Date.now() }]).slice(-40);
   State.save();
   AI_TYPING = true;
   aiRedraw();
@@ -6362,7 +6787,7 @@ async function aiSend(q) {
     AI_TYPING = false;
     aiRedraw();
   };
-  const local = aiLocalAnswer(q);
+  const local = image ? null : aiLocalAnswer(q);
   if (local) {
     await sleep(360);
     State.data.chat = (State.data.chat || []).concat([{
@@ -6377,8 +6802,10 @@ async function aiSend(q) {
     await sleep(260);
     State.data.chat = (State.data.chat || []).concat([{
       id: uid(), role: 'ai',
-      text: '这个问题我暂时没有把握。可以试试问我「今天有什么课」「哪里有空的教室」「还有多久放假」，或者去校园墙问问同学。\n在贴吧 App 内打开，可以使用完整的 AI 问答能力。',
-      links: [{ label: '去校园墙', href: '#/wall' }, { label: '常见问题', href: '#/tool/faq' }],
+      text: image
+        ? '拍照问需要在贴吧 App 内使用（平台 AI 图片理解能力）。\n你可以先用文字描述图片里的内容，比如「这张课程表周三有什么课」。'
+        : '这个问题我暂时没有把握。可以试试问我「今天有什么课」「哪里有空的教室」「还有多久放假」，或者去校园墙问问同学。\n在贴吧 App 内打开，可以使用完整的 AI 问答能力。',
+      links: image ? [] : [{ label: '去校园墙', href: '#/wall' }, { label: '常见问题', href: '#/tool/faq' }],
       ts: Date.now()
     }]).slice(-40);
     State.save();
@@ -6401,8 +6828,11 @@ async function aiSend(q) {
   }
   try {
     const context = aiContext();
-    const prompt = '你是青岛大学学生自制的「青大导航」贴吧小应用助手。请用简洁中文回答，控制在 160 字以内，不要编造不确定的信息；涉及课程、通知、校历等以学校官方为准。\n\n【当前信息】' + context + '\n\n【用户问题】' + q;
-    const res = await TB.callAsync('generateText', { content: prompt });
+    const textPrompt = '你是青岛大学学生自制的「青大导航」贴吧小应用助手。请用简洁中文回答，控制在 160 字以内，不要编造不确定的信息；涉及课程、通知、校历等以学校官方为准。\n\n【当前信息】' + context + '\n\n【用户问题】' + q;
+    const payload = image
+      ? { content: aiImagePrompt(q), image_data: image.data }
+      : { content: textPrompt };
+    const res = await TB.callAsync('generateText', payload);
     const text = (res && (res.result || res.text)) || '抱歉，我这次没有组织好答案，请再问一次。';
     count.n++;
     Store.set(AI_COUNT_KEY, count);

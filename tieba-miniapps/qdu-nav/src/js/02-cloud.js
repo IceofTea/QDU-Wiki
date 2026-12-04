@@ -189,7 +189,7 @@ const WALL_PARTS = [
   { id: 'rant', name: '吐槽', icon: '🗯️' },
   { id: 'chat', name: '闲聊', icon: '💬' }
 ];
-const WALL_EXCLUDE = 'not.in.(wiki-thread,wiki-submission,wiki-test,wiki-report)';
+const WALL_EXCLUDE = 'not.in.(wiki-thread,wiki-submission,wiki-test,wiki-report,nav-crowd,nav-course-rate)';
 
 const Wall = {
   cache: {},
@@ -305,6 +305,206 @@ const Wall = {
     return Array.isArray(rows) ? rows : [];
   }
 };
+
+/* ---------- 食堂拥挤度众包（复用 wall_posts，30 分钟窗口） ---------- */
+const Crowd = {
+  cache: null,
+  cacheAt: 0,
+  WINDOW_MS: 30 * 60 * 1000,
+  async stats(force) {
+    if (!force && this.cache && Date.now() - this.cacheAt < 60000) return this.cache;
+    try {
+      const since = new Date(Date.now() - this.WINDOW_MS).toISOString();
+      const rows = await sbFetch('wall_posts?tag=eq.nav-crowd&created_at=gte.' +
+        encodeURIComponent(since) + '&select=title,content,created_at&limit=1000', { timeout: 12000 });
+      const map = {};
+      for (const r of (Array.isArray(rows) ? rows : [])) {
+        let canteen = r.title || '';
+        let level = 0;
+        try { const o = JSON.parse(r.content || '{}'); canteen = o.canteen || canteen; level = Number(o.level) || 0; } catch { /* 旧数据忽略 */ }
+        if (!canteen || level < 1 || level > 3) continue;
+        const m = map[canteen] || (map[canteen] = { levels: [0, 0, 0, 0], total: 0, last: r.created_at });
+        m.levels[level]++;
+        m.total++;
+        if (r.created_at > m.last) m.last = r.created_at;
+      }
+      this.cache = map; this.cacheAt = Date.now();
+      return map;
+    } catch { return this.cache || {}; }
+  },
+  /** 返回 {ok, tooSoon, level}；本地 30 分钟防重，失败也保留本机记录 */
+  async report(canteen, level) {
+    const key = 'qdu_nav_crowd_' + canteen;
+    try {
+      const last = JSON.parse(Store.str(key, '') || '{}');
+      if (last.ts && Date.now() - last.ts < this.WINDOW_MS) return { tooSoon: true, level: last.level || 0 };
+    } catch { /* 无记录 */ }
+    Store.setStr(key, JSON.stringify({ ts: Date.now(), level: level }));
+    try {
+      await sbFetch('wall_posts', {
+        method: 'POST',
+        body: {
+          title: String(canteen).slice(0, 60),
+          content: JSON.stringify({ canteen: canteen, level: level }),
+          tag: 'nav-crowd',
+          ptype: 'crowd',
+          author: '匿名同学',
+          anonymous: true,
+          resource: { canteen: canteen, level: level }
+        },
+        timeout: 12000
+      });
+      this.cache = null;
+      const n = earn(1, '食堂众包', 'crowd', 5);
+      if (n) addPointsToast(n, '食堂众包');
+      return { ok: true, level: level };
+    } catch {
+      return { ok: false, level: level };
+    }
+  },
+  label(level) { return level === 1 ? '人少' : level === 3 ? '爆满' : '一般'; },
+  /** 平均拥挤度：1 人少 / 2 一般 / 3 爆满 */
+  avg(stat) {
+    if (!stat || !stat.total) return 0;
+    return (stat.levels[1] + stat.levels[2] * 2 + stat.levels[3] * 3) / stat.total;
+  },
+  levelOf(stat) {
+    const a = this.avg(stat);
+    if (!a) return 0;
+    return a < 1.55 ? 1 : a < 2.35 ? 2 : 3;
+  }
+};
+
+/* ---------- 课程体验众包（标签投票，复用 wall_posts） ---------- */
+const CourseRate = {
+  cache: null,
+  cacheAt: 0,
+  WINDOW_MS: 180 * 86400000,
+  TAGS: [
+    { id: 1, label: '给分好', icon: '🎁' },
+    { id: 2, label: '作业适中', icon: '📝' },
+    { id: 3, label: '点名少', icon: '🙋' },
+    { id: 4, label: '干货多', icon: '📚' }
+  ],
+  key(c) { return String(c.c || '') + '|' + String(c.t || ''); },
+  myTags(c) {
+    try {
+      const o = JSON.parse(Store.str('qdu_nav_rate_' + this.key(c), '') || '{}');
+      return Array.isArray(o.tags) ? o.tags : [];
+    } catch { return []; }
+  },
+  async stats(force) {
+    if (!force && this.cache && Date.now() - this.cacheAt < 60000) return this.cache;
+    try {
+      const since = new Date(Date.now() - this.WINDOW_MS).toISOString();
+      const rows = await sbFetch('wall_posts?tag=eq.nav-course-rate&created_at=gte.' +
+        encodeURIComponent(since) + '&select=title,content,created_at&limit=1000', { timeout: 12000 });
+      const map = {};
+      for (const r of (Array.isArray(rows) ? rows : [])) {
+        let key = r.title || '';
+        let tags = [];
+        try {
+          const o = JSON.parse(r.content || '{}');
+          key = (o.course || '') + '|' + (o.teacher || '');
+          tags = Array.isArray(o.tags) ? o.tags : [];
+        } catch { /* 旧数据忽略 */ }
+        if (!key || key === '|' || !tags.length) continue;
+        const m = map[key] || (map[key] = { counts: [0, 0, 0, 0, 0], total: 0, last: r.created_at });
+        for (const t of tags) if (t >= 1 && t <= 4) m.counts[t]++;
+        m.total++;
+        if (r.created_at > m.last) m.last = r.created_at;
+      }
+      this.cache = map; this.cacheAt = Date.now();
+      return map;
+    } catch { return this.cache || {}; }
+  },
+  async report(c, tags) {
+    const key = this.key(c);
+    const localKey = 'qdu_nav_rate_' + key;
+    try {
+      const last = JSON.parse(Store.str(localKey, '') || '{}');
+      if (last.ts && Date.now() - last.ts < 30 * 86400000) return { tooSoon: true };
+    } catch { /* 无记录 */ }
+    const clean = Array.from(new Set((tags || []).filter((t) => t >= 1 && t <= 4)));
+    if (!clean.length) return { empty: true };
+    Store.setStr(localKey, JSON.stringify({ ts: Date.now(), tags: clean }));
+    try {
+      await sbFetch('wall_posts', {
+        method: 'POST',
+        body: {
+          title: key.slice(0, 60),
+          content: JSON.stringify({ course: c.c || '', teacher: c.t || '', tags: clean }),
+          tag: 'nav-course-rate',
+          ptype: 'rate',
+          author: '匿名同学',
+          anonymous: true,
+          resource: { course: c.c || '', teacher: c.t || '', tags: clean }
+        },
+        timeout: 12000
+      });
+      // 本地先并入缓存，避免等全量刷新
+      this.cache = this.cache || {};
+      const m = this.cache[key] || (this.cache[key] = { counts: [0, 0, 0, 0, 0], total: 0, last: new Date().toISOString() });
+      for (const t of clean) m.counts[t]++;
+      m.total++;
+      this.cacheAt = Date.now();
+      const n = earn(2, '课程评价', 'rate', 5);
+      if (n) addPointsToast(n, '课程评价');
+      return { ok: true };
+    } catch {
+      return { ok: false };
+    }
+  }
+};
+
+function courseRateHtml(c, stat) {
+  const counts = stat ? stat.counts : [0, 0, 0, 0, 0];
+  const total = stat ? stat.total : 0;
+  const mine = CourseRate.myTags(c);
+  const pct = (n) => total ? Math.round(n * 100 / total) : 0;
+  return '<div class="field-label" style="margin-top:14px">上过这门课？随手评价' +
+    '<span class="tiny muted">（匿名 · 近 180 天 ' + total + ' 人）</span></div>' +
+    '<div class="rate-tags">' + CourseRate.TAGS.map((t) =>
+      '<button class="rate-tag' + (mine.indexOf(t.id) >= 0 ? ' on' : '') + '" data-rate-tag="' + t.id + '">' +
+      t.icon + ' ' + t.label + (total ? ' · ' + pct(counts[t.id]) + '%' : '') + '</button>').join('') +
+    '</div>' +
+    (total ? '<div class="rate-bars">' + CourseRate.TAGS.map((t) =>
+      '<i class="rt' + t.id + '" style="width:' + pct(counts[t.id]) + '%" title="' + t.label + '"></i>').join('') + '</div>' : '') +
+    '<button class="btn btn-sm btn-primary" id="rate-submit" style="margin-top:9px"' +
+      (mine.length ? ' disabled' : '') + '>' + (mine.length ? '30 天内已评价，感谢分享' : '提交评价（可多选）') + '</button>' +
+    '<div class="tiny muted" style="margin-top:5px">评价只代表同学个人体验，供选课参考，不代表学校立场</div>';
+}
+
+function crowdLineHtml(canteen, stat) {
+  const level = Crowd.levelOf(stat);
+  if (!level) {
+    return '<div class="crowd-line" data-crowd-line="' + escAttr(canteen) + '">' +
+      '<span class="crowd-dot idle"></span>此刻暂无上报 · <b>点详情说说人多吗</b></div>';
+  }
+  return '<div class="crowd-line" data-crowd-line="' + escAttr(canteen) + '">' +
+    '<span class="crowd-dot lv' + level + '"></span>此刻 <b>' + Crowd.label(level) + '</b>' +
+    ' · ' + stat.total + ' 人上报</div>';
+}
+
+function crowdBarsHtml(stat) {
+  if (!stat || !stat.total) return '<div class="tiny muted">最近 30 分钟还没有人上报，来做第一个吧</div>';
+  const total = stat.total;
+  const pct = (n) => Math.round(n * 100 / total);
+  return '<div class="crowd-bars">' +
+    '<i class="lv1" style="width:' + pct(stat.levels[1]) + '%"></i>' +
+    '<i class="lv2" style="width:' + pct(stat.levels[2]) + '%"></i>' +
+    '<i class="lv3" style="width:' + pct(stat.levels[3]) + '%"></i></div>' +
+    '<div class="tiny muted" style="margin-top:4px">人少 ' + stat.levels[1] + ' · 一般 ' + stat.levels[2] +
+    ' · 爆满 ' + stat.levels[3] + ' · 共 ' + total + ' 人（30 分钟内）</div>';
+}
+
+function crowdVoteHtml(canteen, stat) {
+  return '<div class="crowd-vote">' +
+    '<button class="crowd-btn lv1" data-crowd-vote="1" data-crowd-name="' + escAttr(canteen) + '">🟢 人少</button>' +
+    '<button class="crowd-btn lv2" data-crowd-vote="2" data-crowd-name="' + escAttr(canteen) + '">🟡 一般</button>' +
+    '<button class="crowd-btn lv3" data-crowd-vote="3" data-crowd-name="' + escAttr(canteen) + '">🔴 爆满</button>' +
+    '</div>' + crowdBarsHtml(stat);
+}
 
 function hotScore(p) {
   const ageH = (Date.now() - new Date(p.created_at || Date.now()).getTime()) / 3600000;

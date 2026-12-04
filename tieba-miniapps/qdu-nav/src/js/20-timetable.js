@@ -559,7 +559,8 @@ function openCourseModal(c) {
     '<div class="row" style="justify-content:space-between;font-size:13px;padding:5px 0"><span class="muted">周次</span><b>' + esc(c.w || '—') + '</b></div>' +
     '<div class="row" style="justify-content:space-between;font-size:13px;padding:5px 0"><span class="muted">课程类型</span><b>' + esc(c.cat || c.kind || '—') + '</b></div>' +
     (courseConflicts(c).length ? '<div class="divider"></div><div class="tiny" style="color:var(--danger);line-height:1.7">⚠️ 与我的课表冲突：' +
-      courseConflicts(c).slice(0, 3).map((x) => '《' + esc(x.c.c) + '》第 ' + x.week + ' 周').join('、') + '</div>' : '');
+      courseConflicts(c).slice(0, 3).map((x) => '《' + esc(x.c.c) + '》第 ' + x.week + ' 周').join('、') + '</div>' : '') +
+    '<div id="course-rate">' + courseRateHtml(c, null) + '</div>';
   openModal(modalShell('课程详情', body,
     '<button class="btn" id="cm-room">查看教室</button>' +
     '<button class="btn" id="cm-fav">' + (State.isFav('course:' + c.i) ? '已收藏' : '收藏') + '</button>' +
@@ -577,6 +578,35 @@ function openCourseModal(c) {
         fav.textContent = on ? '已收藏' : '收藏';
         toast(on ? '已收藏，可在「我的」查看' : '已取消收藏');
       };
+      const rateBox = card.querySelector('#course-rate');
+      if (rateBox) {
+        let picked = CourseRate.myTags(c).slice();
+        const renderRate = (stat) => {
+          rateBox.innerHTML = courseRateHtml(c, stat);
+          $$('[data-rate-tag]', rateBox).forEach((btn) => {
+            const id = Number(btn.getAttribute('data-rate-tag'));
+            btn.classList.toggle('on', picked.indexOf(id) >= 0);
+            btn.onclick = () => {
+              const i = picked.indexOf(id);
+              if (i >= 0) picked.splice(i, 1); else picked.push(id);
+              btn.classList.toggle('on', picked.indexOf(id) >= 0);
+            };
+          });
+          const submit = rateBox.querySelector('#rate-submit');
+          if (submit) submit.onclick = async () => {
+            if (!picked.length) { toast('先选一个标签吧'); return; }
+            submit.disabled = true;
+            const res = await CourseRate.report(c, picked);
+            if (res.tooSoon) { toast('这门课 30 天内已经评价过啦'); renderRate(stat); return; }
+            if (res.empty) { toast('先选一个标签吧'); submit.disabled = false; return; }
+            toast(res.ok ? '评价已提交，谢谢分享' : '网络不佳，评价已先记在本机');
+            const fresh = await CourseRate.stats(true);
+            renderRate(fresh[CourseRate.key(c)] || null);
+          };
+        };
+        renderRate(null);
+        CourseRate.stats().then((stats) => renderRate(stats[CourseRate.key(c)] || null));
+      }
     }
   });
 }

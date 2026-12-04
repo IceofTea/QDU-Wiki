@@ -137,6 +137,10 @@ body.no-tab #screen { padding-bottom: 24px; }
 }
 body:not(.in-tieba) .topbar { padding-top: 16px; padding-right: 18px; }
 body.no-safe .topbar { padding-top: 16px; }
+/* 端内右上角是贴吧原生控件区：隐藏顶部冗余入口，避免挤压与遮挡（底部 tab 仍有「我的」） */
+body.in-tieba .topbar .avatar,
+body.in-tieba .topbar .icon-btn { display: none; }
+body.in-tieba .brand-sub { display: none; }
 .topbar .brand {
   display: flex;
   align-items: center;
@@ -438,6 +442,9 @@ body.dark .chip.active { color: #10261d; }
   border-bottom: 1px solid transparent;
 }
 body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
+/* 端内只保留返回与收藏，标题让位给右上控件区 */
+body.in-tieba .detail-top .grow,
+body.in-tieba #page-share-top { display: none; }
 .detail-top.scrolled { border-bottom-color: var(--line); }
 .icon-btn {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
@@ -478,6 +485,11 @@ body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
   font-size: 13px; color: var(--brand-ink); line-height: 1.7;
 }
 .callout.quote { background: var(--gold-soft); border-left-color: var(--gold); color: var(--ink-2); }
+.callout.warning, .callout.caution, .callout.important { background: var(--accent-soft); border-left-color: var(--accent); color: var(--ink); }
+.callout.danger { background: #f7e3e0; border-left-color: var(--danger); color: var(--ink); }
+.callout.info { background: #e6eef8; border-left-color: #3b6ea8; color: var(--ink); }
+body.dark .callout.danger { background: #3a1f1f; }
+body.dark .callout.info { background: #1b2633; }
 .callout b { font-weight: 700; }
 .article-actions {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
@@ -499,8 +511,8 @@ body:not(.in-tieba) .detail-top { padding-top: 10px; padding-right: 14px; }
 .related-item { display: flex; gap: 10px; align-items: center; padding: 11px 13px; border-radius: 13px; background: var(--paper-2); border: 1px solid var(--line); }
 .related-item .r-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--brand-soft); display: grid; place-items: center; font-size: 15px; flex: 0 0 auto; }
 .related-item .r-main { min-width: 0; flex: 1; }
-.related-item .r-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.related-item .r-meta { font-size: 10px; color: var(--ink-3); }
+.related-item .r-name { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.related-item .r-meta { display: block; font-size: 10px; color: var(--ink-3); margin-top: 2px; }
 
 /* ---------- 评论 ---------- */
 .comments { margin-top: 18px; }
@@ -638,7 +650,7 @@ body.dark .bubble.me { color: #10261d; }
 @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 .ai-input {
   position: sticky; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom));
-  display: flex; gap: 8px; padding: 10px 16px 12px;
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 12px;
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -647,6 +659,10 @@ body.no-tab .ai-input { bottom: 0; padding-bottom: calc(12px + env(safe-area-ins
 body.no-tab .ai-page { min-height: calc(100vh - 70px); }
 .ai-chips { display: flex; gap: 7px; overflow-x: auto; padding: 4px 16px 10px; }
 .ai-note { font-size: 10px; color: var(--ink-3); text-align: center; padding: 0 16px 10px; }
+.ai-image-bar { flex: 1 1 100%; order: -1; display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper-2); }
+.ai-image-bar img { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; flex: 0 0 auto; }
+.ai-input .cam-btn { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; background: var(--paper-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 19px; }
+.bubble-img { display: block; max-width: 100%; max-height: 220px; border-radius: 11px; margin-bottom: 7px; object-fit: cover; }
 
 /* ---------- 底部 tab ---------- */
 #tabbar {
@@ -1095,6 +1111,51 @@ function parseTableText(text) {
   return { before, html, after: tail };
 }
 
+const CALLOUT_LABEL = { note: '提示', tip: '小贴士', warning: '注意', quote: '原文', info: '说明', danger: '重要', caution: '当心', important: '重点' };
+const CALLOUT_RE = /!!!\s*(note|tip|warning|quote|info|danger|caution|important)\s*(?:"([^"]*)")?\s*/g;
+
+/** 压平后的 kb 文本里提示块常与正文挤在同一行；按句末切出提示正文，剩余内容还原为普通段落 */
+function calloutCut(body) {
+  const re = /[。！？!?](?:\s|$)|\.\s+(?=[A-Z0-9“"(])/g;
+  let m, last = 0;
+  while ((m = re.exec(body))) {
+    const end = m.index + m[0].length;
+    if (end >= 12) return end;
+    last = end;
+  }
+  return last || 0;
+}
+
+function splitCalloutParts(line) {
+  const marks = [];
+  let m;
+  CALLOUT_RE.lastIndex = 0;
+  while ((m = CALLOUT_RE.exec(line))) {
+    marks.push({ kind: m[1], title: m[2] || '', start: m.index, bodyStart: CALLOUT_RE.lastIndex });
+  }
+  if (!marks.length) return null;
+  const parts = [];
+  if (marks[0].start > 0) parts.push({ type: 'text', text: line.slice(0, marks[0].start) });
+  for (let i = 0; i < marks.length; i++) {
+    const mk = marks[i];
+    const end = i + 1 < marks.length ? marks[i + 1].start : line.length;
+    let body = line.slice(mk.bodyStart, end).trim();
+    let rest = '';
+    if (i === marks.length - 1 && body && !/^[-*]\s/.test(body)) {
+      const cut = calloutCut(body);
+      if (cut > 0 && cut < body.length) { rest = body.slice(cut).trim(); body = body.slice(0, cut).trim(); }
+    }
+    parts.push({ type: 'callout', kind: mk.kind, title: mk.title, body });
+    if (rest) parts.push({ type: 'text', text: rest });
+  }
+  return parts;
+}
+
+function calloutHtml(kind, title, body) {
+  return '<div class="callout ' + kind + '"><b>' + esc(title || CALLOUT_LABEL[kind] || '提示') + '</b>' +
+    (body ? '<br>' + mdInline(body) : '') + '</div>';
+}
+
 function mdBlock(text) {
   const lines = String(text || '').split(/\n/);
   let html = '';
@@ -1123,14 +1184,16 @@ function mdBlock(text) {
     const line = lines[li].replace(/\s+$/, '');
     if (!line.trim()) { flushPara(); flushList(); continue; }
 
-    const callout = line.match(/^!!!\s+(note|tip|warning|quote)\s*(?:"([^"]*)")?\s*(.*)$/);
-    if (callout) {
-      flushPara(); flushList();
-      const kind = callout[1];
-      const title = callout[2] || ({ note: '提示', tip: '小贴士', warning: '注意', quote: '原文' })[kind];
-      const body = callout[3] || '';
-      html += '<div class="callout ' + (kind === 'quote' ? 'quote' : '') + '"><b>' + esc(title) + '</b>' + (body ? '<br>' + mdInline(body) : '') + '</div>';
-      continue;
+    if (line.indexOf('!!!') >= 0) {
+      const parts = splitCalloutParts(line);
+      if (parts) {
+        flushPara(); flushList();
+        for (const p of parts) {
+          if (p.type === 'callout') html += calloutHtml(p.kind, p.title, p.body);
+          else if (p.text.trim()) html += mdBlock(p.text);
+        }
+        continue;
+      }
     }
 
     // 表格块：连续以 | 开头的行合并后再解析（支持标准多行表格）
@@ -1183,6 +1246,8 @@ function plainText(s) {
   return String(s || '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/!!!\s*(note|tip|warning|quote|info|danger|caution|important)\s*(?:"[^"]*")?/g, ' ')
+    .replace(/\s*:?-{3,}:?\s*/g, ' ')
     .replace(/[#>*`|]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -3851,7 +3916,7 @@ function meHome() {
         '<button class="btn btn-sm" id="me-copy">' + ico('link', 14) + ' 复制链接</button>' +
         (TB.has('closePage') ? '<button class="btn btn-sm" id="me-close">关闭页面</button>' : '') +
       '</div>' +
-      '<div class="tiny muted center" style="padding:22px 0 10px">青大百科贴吧小应用 · v1.1.0<br>内容来自 QDU-Wiki 开源社区</div>' +
+      '<div class="tiny muted center" style="padding:22px 0 10px">青大百科贴吧小应用 · v1.2.0<br>内容来自 QDU-Wiki 开源社区</div>' +
     '</div>'
   );
 }
@@ -4205,7 +4270,7 @@ function meAbout() {
       '<div class="brand-mark" style="width:56px;height:56px;font-size:28px;margin:0 auto 10px">百</div>' +
       '<div style="font-family:var(--serif);font-size:24px;font-weight:700">青大百科</div>' +
       '<div class="small muted" style="margin-top:3px">青岛大学校园生活百科全书 · 贴吧小应用</div>' +
-      '<div class="tag" style="margin-top:10px">v1.1.0</div>' +
+      '<div class="tag" style="margin-top:10px">v1.2.0</div>' +
     '</div>' +
     '<div class="card" style="margin-top:10px">' +
       '<div style="font-size:13px;font-weight:700;margin-bottom:6px">我们在做什么</div>' +
@@ -4251,6 +4316,7 @@ const AI_CHAT_KEY = 'qdu_wiki_ai_chat_v1';
 const AI = {
   messages: [],
   busy: false,
+  image: null,
   load() {
     try {
       const arr = Store.get(AI_CHAT_KEY, []);
@@ -4300,8 +4366,48 @@ function aiBuildPrompt(q, results) {
     '\n\n【回答要求】先给结论，再给必要细节；如果引用了资料，请在句末标注 [1][2]。';
 }
 
-function aiLocalAnswer(q, results) {
-  if (!results.length) {
+function aiBuildImagePrompt(q) {
+  return '你是「青大百科」的校园问答助手，服务青岛大学学生。请先准确描述图片内容，再结合青岛大学校园场景回答用户的问题。' +
+    '如果图片是教材、通知、选课界面、食堂菜单或校园设施，请给出可操作的步骤或建议；看不清的地方要说明，不要编造。' +
+    '用中文回答，简洁分点，最多 300 字。\n\n【用户问题】' + q;
+}
+
+function readImageFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || '')) { reject(new Error('请选择图片文件')); return; }
+    if (file.size > 12 * 1024 * 1024) { reject(new Error('图片太大，请选择 12MB 以内的图片')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('图片格式不支持'));
+      img.onload = () => {
+        const draw = (maxSide) => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          return canvas;
+        };
+        const main = draw(1024);
+        let quality = 0.82;
+        let data = main.toDataURL('image/jpeg', quality);
+        while (data.length * 0.75 > 900 * 1024 && quality > 0.42) {
+          quality -= 0.08;
+          data = main.toDataURL('image/jpeg', quality);
+        }
+        const thumb = draw(180).toDataURL('image/jpeg', 0.7);
+        resolve({ data: data, thumb: thumb });
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function aiLocalAnswer(q, results) {  if (!results.length) {
     return '百科里暂时没有找到与「' + q + '」直接相关的内容。\n\n你可以：\n· 换一个更具体的关键词（如“宿舍 熄灯”“医保 报销”）\n· 去分类页按主题浏览\n· 在词条页发起讨论，让同学们补充';
   }
   const parts = results.slice(0, 3).map((r, i) => {
@@ -4331,7 +4437,14 @@ Pages.ai = function (route) {
       '<div class="ai-chips" id="ai-chips">' + chips.map((c) =>
         '<button class="chip" data-ai-chip="' + escAttr(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
       '<div class="ai-input">' +
-        '<input class="input" id="ai-input" placeholder="问一个校园问题…" maxlength="300" enterkeyhint="send">' +
+        '<div class="ai-image-bar" id="ai-image-bar" style="display:none">' +
+          '<img id="ai-image-preview" alt="待发送图片">' +
+          '<span class="tiny muted" style="flex:1">已选择图片，可补充问题或直接发送</span>' +
+          '<button class="icon-btn" id="ai-image-clear" aria-label="移除图片">✕</button>' +
+        '</div>' +
+        '<button class="cam-btn" id="ai-cam" aria-label="拍照问">📷</button>' +
+        '<input type="file" accept="image/*" capture="environment" id="ai-file" hidden>' +
+        '<input class="input" id="ai-input" placeholder="问一个校园问题，或拍照问…" maxlength="300" enterkeyhint="send">' +
         '<button class="btn btn-primary btn-icon" id="ai-send" aria-label="发送">' + ico('send', 18) + '</button>' +
       '</div>' +
       '<div class="ai-note">AI 生成内容仅供参考 · 今日已用 ' + used + '/100 次 · 重要信息以学校官网为准</div>' +
@@ -4341,7 +4454,8 @@ Pages.ai = function (route) {
 
 function aiBubble(m) {
   if (m.role === 'me') {
-    return '<div class="bubble me">' + esc(m.text) + '</div>';
+    const img = m.image ? '<img class="bubble-img" src="' + escAttr(m.image) + '" alt="图片">' : '';
+    return '<div class="bubble me">' + img + esc(m.text) + '</div>';
   }
   const src = (m.src || []).length ? (
     '<div class="src-list">' + m.src.map((s) =>
@@ -4355,6 +4469,14 @@ Pages.ai.after = function (route) {
   const input = $('#ai-input');
   const send = $('#ai-send');
   const ctxPage = aiContextPage(route);
+  const imageBar = $('#ai-image-bar');
+  const imagePreview = $('#ai-image-preview');
+  const renderImageBar = () => {
+    if (!imageBar || !imagePreview) return;
+    imageBar.style.display = AI.image ? 'flex' : 'none';
+    if (AI.image) imagePreview.src = AI.image.thumb;
+  };
+  renderImageBar();
   const scrollBottom = () => {
     const box = $('#ai-msgs');
     if (box) box.scrollTop = box.scrollHeight;
@@ -4364,12 +4486,31 @@ Pages.ai.after = function (route) {
 
   const doSend = async () => {
     if (!input || AI.busy) return;
-    const q = input.value.trim();
+    const typed = input.value.trim();
+    const q = typed || (AI.image ? '请描述这张图片，并结合青大校园给出建议。' : '');
     if (!q) return;
+    const image = AI.image;
     input.value = '';
-    await askAI(q, ctxPage);
+    AI.image = null;
+    renderImageBar();
+    await askAI(q, ctxPage, image);
   };
   if (send) send.onclick = doSend;
+  const cam = $('#ai-cam');
+  const file = $('#ai-file');
+  if (cam && file) cam.onclick = () => file.click();
+  if (file) file.onchange = async () => {
+    const f = file.files && file.files[0];
+    file.value = '';
+    if (!f) return;
+    try {
+      AI.image = await readImageFile(f);
+      renderImageBar();
+      if (input) input.focus();
+    } catch (e) { toast(e.message || '图片处理失败'); }
+  };
+  const clearImg = $('#ai-image-clear');
+  if (clearImg) clearImg.onclick = () => { AI.image = null; renderImageBar(); };
   if (input) {
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); doSend(); }
@@ -4390,11 +4531,11 @@ Pages.ai.after = function (route) {
   if (clearPage) clearPage.onclick = () => Router.go('#/ai');
 };
 
-async function askAI(q, ctxPage) {
+async function askAI(q, ctxPage, image) {
   if (AI.busy) return;
   AI.busy = true;
   const results = aiSourcesFor(q, ctxPage);
-  AI.messages.push({ role: 'me', text: q, ts: Date.now() });
+  AI.messages.push({ role: 'me', text: q, image: image ? image.thumb : '', ts: Date.now() });
   const typing = { role: 'ai', text: '__TYPING__', ts: Date.now() };
   AI.messages.push(typing);
   AI.save();
@@ -4413,7 +4554,10 @@ async function askAI(q, ctxPage) {
   try {
     if (!TB.has('generateText')) throw new Error('端外无 AI 能力');
     if (used >= 100) throw new Error('今日模型生成次数已用完');
-    const res = await TB.callAsync('generateText', { content: aiBuildPrompt(q, results) });
+    const payload = image
+      ? { content: aiBuildImagePrompt(q), image_data: image.data }
+      : { content: aiBuildPrompt(q, results) };
+    const res = await TB.callAsync('generateText', payload);
     answer = (res && res.result) || '';
     if (!answer) throw new Error('AI 返回为空');
     usedAI = true;
@@ -4423,7 +4567,9 @@ async function askAI(q, ctxPage) {
     if (n) { /* 静默 */ }
     State.save();
   } catch (e) {
-    answer = aiLocalAnswer(q, results);
+    answer = image
+      ? '图片理解需要在贴吧 App 内使用（平台能力）。\n\n你仍然可以：\n· 用文字描述图片里的内容再问我\n· 去词条页查看相关百科资料'
+      : aiLocalAnswer(q, results);
     if (e && e.message && /次数/.test(e.message)) {
       answer = '今天的 AI 生成次数已用完（平台限制 100 次/天）。\n\n' + answer;
     }

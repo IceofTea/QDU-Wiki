@@ -476,6 +476,7 @@ function canteenPage() {
             (c.foods || []).slice(0, 7).map((f) => '<span class="chip" style="font-size:10px">' + esc(f) + '</span>').join('') +
             ((c.foods || []).length > 7 ? '<span class="chip" style="font-size:10px">+' + ((c.foods || []).length - 7) + '</span>' : '') +
           '</div>' +
+          crowdLineHtml(c.name, null) +
           '<div class="row" style="gap:8px;margin-top:10px">' +
             '<button class="btn btn-sm btn-soft" style="flex:1" data-canteen-detail="' + escAttr(c.name) + '">查看详情</button>' +
             '<button class="btn btn-sm" style="flex:1" data-canteen-map="' + escAttr(c.name) + '">地图导航</button>' +
@@ -486,7 +487,28 @@ function canteenPage() {
     '</div>';
 }
 
+function bindCrowdVote(root, canteen, refresh) {
+  $$('[data-crowd-vote]', root).forEach((btn) => {
+    btn.onclick = async () => {
+      if (btn.disabled) return;
+      const level = Number(btn.getAttribute('data-crowd-vote'));
+      btn.disabled = true;
+      const res = await Crowd.report(canteen, level);
+      if (res.tooSoon) { toast('你刚上报过，30 分钟后再来'); btn.disabled = false; return; }
+      toast(res.ok ? '已记录：' + Crowd.label(level) + '，谢谢分享' : '网络不佳，已先记在本机');
+      await refresh(true);
+    };
+  });
+}
+
 function canteenAfter() {
+  // 众包拥挤度：先渲染占位，再异步补真实数据（不阻塞首屏）
+  Crowd.stats().then((map) => {
+    $$('[data-crowd-line]').forEach((el) => {
+      const name = el.getAttribute('data-crowd-line');
+      if (name) el.outerHTML = crowdLineHtml(name, map[name]);
+    });
+  });
   $$('[data-canteen-campus]').forEach((btn) => {
     btn.onclick = () => { CANTEEN_CAMPUS = btn.getAttribute('data-canteen-campus'); CANTEEN_AREA = 'all'; render(); };
   });
@@ -506,7 +528,9 @@ function canteenAfter() {
         '<div class="small muted" style="margin-top:10px;line-height:1.8">' + esc(c.note || '') + '</div>' +
         '<div class="field-label" style="margin-top:12px">招牌菜品</div>' +
         '<div class="hotwords">' + (c.foods || []).map((f) => '<span class="chip">' + esc(f) + '</span>').join('') + '</div>' +
-        '<div class="tiny muted" style="margin-top:12px">营业时间：' + (c.type === 'flavor' ? '6:30–21:30' : '6:30–8:30 / 10:30–13:00 / 16:30–18:30') + '</div>';
+        '<div class="tiny muted" style="margin-top:12px">营业时间：' + (c.type === 'flavor' ? '6:30–21:30' : '6:30–8:30 / 10:30–13:00 / 16:30–18:30') + '</div>' +
+        '<div class="field-label" style="margin-top:14px">现在人多吗？<span class="tiny muted">（30 分钟内同学众包）</span></div>' +
+        '<div id="crowd-box">' + crowdVoteHtml(c.name, null) + '</div>';
       openModal(modalShell('食堂详情', body,
         '<button class="btn" id="cn-copy">复制名称</button>' +
         '<button class="btn btn-primary" id="cn-map">地图导航</button>'
@@ -516,6 +540,22 @@ function canteenAfter() {
           if (copy) copy.onclick = () => copyText(c.name);
           const map = card.querySelector('#cn-map');
           if (map) map.onclick = () => openExternal('https://map.baidu.com/search/' + encodeURIComponent('青岛大学 ' + c.name));
+          const box = card.querySelector('#crowd-box');
+          const refresh = async (force) => {
+            const stats = await Crowd.stats(force);
+            if (box) {
+              box.innerHTML = crowdVoteHtml(c.name, stats[c.name]);
+              bindCrowdVote(card, c.name, refresh);
+            }
+            const line = document.querySelector('[data-crowd-line="' + (window.CSS && CSS.escape ? CSS.escape(c.name) : c.name.replace(/"/g, '\\"')) + '"]');
+            if (line) line.outerHTML = crowdLineHtml(c.name, stats[c.name]);
+          };
+          bindCrowdVote(card, c.name, refresh);
+          Crowd.stats().then((stats) => {
+            if (!box) return;
+            box.innerHTML = crowdVoteHtml(c.name, stats[c.name]);
+            bindCrowdVote(card, c.name, refresh);
+          });
         }
       });
     };
@@ -994,7 +1034,7 @@ function aboutPage() {
       '<div class="card" style="text-align:center;padding:24px 18px">' +
         '<div style="width:64px;height:64px;border-radius:18px;margin:0 auto;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:28px;font-weight:800">导</div>' +
         '<div style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:10px">青大导航</div>' +
-        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.11.0</div>' +
+        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.12.0</div>' +
         '<div class="small muted" style="margin-top:8px;line-height:1.7">把课表、空教室、校园墙、记账、绩点<br>装进一个贴吧小应用</div>' +
         '<div class="row" style="gap:8px;justify-content:center;margin-top:12px">' +
           '<span class="tag">非官方</span><span class="tag tag-gold">公益开源</span><span class="tag tag-accent">数据本地优先</span>' +
@@ -1040,6 +1080,7 @@ function aboutPage() {
           '<button class="menu-item" style="width:100%;text-align:left" data-open="https://github.com/iceoftea/QDU-Wiki"><span class="menu-ico">📖</span><span style="flex:1">QDU-Wiki 百科</span><span class="menu-arrow">↗</span></button>' +
           '<button class="menu-item" style="width:100%;text-align:left" data-open="https://tieba.baidu.com/f?kw=%E9%9D%92%E5%B2%9B%E5%A4%A7%E5%AD%A6"><span class="menu-ico">💬</span><span style="flex:1">去青大贴吧反馈</span><span class="menu-arrow">↗</span></button>' +
           '<button class="menu-item" style="width:100%;text-align:left" id="about-copy"><span class="menu-ico">🔗</span><span style="flex:1">复制应用链接</span><span class="menu-arrow">›</span></button>' +
+          (TB.has('closePage') ? '<button class="menu-item" style="width:100%;text-align:left" id="about-close"><span class="menu-ico">👋</span><span style="flex:1">关闭小应用，返回贴吧</span><span class="menu-arrow">›</span></button>' : '') +
         '</div></div>' +
       '<div class="tiny muted center" style="padding:22px 0 12px">Made with ❤️ by QDU students<br>数据每日更新 · 课程 ' + fmtNum(DATA.stats.courses) + ' 条</div>' +
     '</div>';
@@ -1051,6 +1092,8 @@ function aboutAfter() {
   });
   const copy = $('#about-copy');
   if (copy) copy.onclick = () => copyText('https://iceoftea.github.io/QDU-Nav/');
+  const close = $('#about-close');
+  if (close) close.onclick = () => TB.call('closePage');
 }
 
 /* ---------- 页面注册 ---------- */

@@ -329,6 +329,51 @@ function parseTableText(text) {
   return { before, html, after: tail };
 }
 
+const CALLOUT_LABEL = { note: '提示', tip: '小贴士', warning: '注意', quote: '原文', info: '说明', danger: '重要', caution: '当心', important: '重点' };
+const CALLOUT_RE = /!!!\s*(note|tip|warning|quote|info|danger|caution|important)\s*(?:"([^"]*)")?\s*/g;
+
+/** 压平后的 kb 文本里提示块常与正文挤在同一行；按句末切出提示正文，剩余内容还原为普通段落 */
+function calloutCut(body) {
+  const re = /[。！？!?](?:\s|$)|\.\s+(?=[A-Z0-9“"(])/g;
+  let m, last = 0;
+  while ((m = re.exec(body))) {
+    const end = m.index + m[0].length;
+    if (end >= 12) return end;
+    last = end;
+  }
+  return last || 0;
+}
+
+function splitCalloutParts(line) {
+  const marks = [];
+  let m;
+  CALLOUT_RE.lastIndex = 0;
+  while ((m = CALLOUT_RE.exec(line))) {
+    marks.push({ kind: m[1], title: m[2] || '', start: m.index, bodyStart: CALLOUT_RE.lastIndex });
+  }
+  if (!marks.length) return null;
+  const parts = [];
+  if (marks[0].start > 0) parts.push({ type: 'text', text: line.slice(0, marks[0].start) });
+  for (let i = 0; i < marks.length; i++) {
+    const mk = marks[i];
+    const end = i + 1 < marks.length ? marks[i + 1].start : line.length;
+    let body = line.slice(mk.bodyStart, end).trim();
+    let rest = '';
+    if (i === marks.length - 1 && body && !/^[-*]\s/.test(body)) {
+      const cut = calloutCut(body);
+      if (cut > 0 && cut < body.length) { rest = body.slice(cut).trim(); body = body.slice(0, cut).trim(); }
+    }
+    parts.push({ type: 'callout', kind: mk.kind, title: mk.title, body });
+    if (rest) parts.push({ type: 'text', text: rest });
+  }
+  return parts;
+}
+
+function calloutHtml(kind, title, body) {
+  return '<div class="callout ' + kind + '"><b>' + esc(title || CALLOUT_LABEL[kind] || '提示') + '</b>' +
+    (body ? '<br>' + mdInline(body) : '') + '</div>';
+}
+
 function mdBlock(text) {
   const lines = String(text || '').split(/\n/);
   let html = '';
@@ -357,14 +402,16 @@ function mdBlock(text) {
     const line = lines[li].replace(/\s+$/, '');
     if (!line.trim()) { flushPara(); flushList(); continue; }
 
-    const callout = line.match(/^!!!\s+(note|tip|warning|quote)\s*(?:"([^"]*)")?\s*(.*)$/);
-    if (callout) {
-      flushPara(); flushList();
-      const kind = callout[1];
-      const title = callout[2] || ({ note: '提示', tip: '小贴士', warning: '注意', quote: '原文' })[kind];
-      const body = callout[3] || '';
-      html += '<div class="callout ' + (kind === 'quote' ? 'quote' : '') + '"><b>' + esc(title) + '</b>' + (body ? '<br>' + mdInline(body) : '') + '</div>';
-      continue;
+    if (line.indexOf('!!!') >= 0) {
+      const parts = splitCalloutParts(line);
+      if (parts) {
+        flushPara(); flushList();
+        for (const p of parts) {
+          if (p.type === 'callout') html += calloutHtml(p.kind, p.title, p.body);
+          else if (p.text.trim()) html += mdBlock(p.text);
+        }
+        continue;
+      }
     }
 
     // 表格块：连续以 | 开头的行合并后再解析（支持标准多行表格）
@@ -417,6 +464,8 @@ function plainText(s) {
   return String(s || '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/!!!\s*(note|tip|warning|quote|info|danger|caution|important)\s*(?:"[^"]*")?/g, ' ')
+    .replace(/\s*:?-{3,}:?\s*/g, ' ')
     .replace(/[#>*`|]/g, '')
     .replace(/\s+/g, ' ')
     .trim();

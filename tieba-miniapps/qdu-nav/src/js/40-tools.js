@@ -126,6 +126,7 @@ Pages.tools.after = function () {
 /* ---------- 通知 ---------- */
 let NOTICE_Q = '';
 let NOTICE_YEAR = 'all';
+let NOTICE_STAR_ONLY = false;
 
 function noticeKey(n) {
   return String(n.d || '') + '|' + String(n.t || '').slice(0, 30);
@@ -171,6 +172,7 @@ Pages.notices = function () {
       '<div class="chips" style="margin-top:10px">' +
         '<button class="chip ' + (NOTICE_YEAR === 'all' ? 'active' : '') + '" data-notice-year="all">全部</button>' +
         years.map((y) => '<button class="chip ' + (NOTICE_YEAR === y ? 'active' : '') + '" data-notice-year="' + y + '">' + y + ' 年</button>').join('') +
+        '<button class="chip ' + (NOTICE_STAR_ONLY ? 'active' : '') + '" data-notice-star-only="1">⭐ 收藏</button>' +
       '</div>' +
       '<div class="tiny muted" style="padding:8px 2px">共 ' + list.length + ' 条 · 数据来自青岛大学教务处</div>' +
       '<div class="card card-flat" id="notice-list" style="padding:2px 14px">' + noticeListHtml(list) + '</div>' +
@@ -180,23 +182,28 @@ Pages.notices = function () {
 
 function noticeFiltered() {
   const q = NOTICE_Q.trim().toLowerCase();
+  const stars = State.data.noticeStar || {};
   return NOTICES.filter((n) => {
     if (NOTICE_YEAR !== 'all' && String(n.d || '').slice(0, 4) !== NOTICE_YEAR) return false;
+    if (NOTICE_STAR_ONLY && !stars[noticeKey(n)]) return false;
     if (q && String(n.t || '').toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
 }
 
 function noticeListHtml(list) {
-  if (!list.length) return emptyBox('📭', '没有找到相关通知');
+  if (!list.length) return emptyBox('📭', NOTICE_STAR_ONLY ? '还没有收藏的通知' : '没有找到相关通知');
+  const stars = State.data.noticeStar || {};
   return list.map((n, i) => {
     const d = String(n.d || '');
     const days = noticeDaysAgo(n);
     const unread = days >= 0 && days <= 30 && !(State.data.noticeRead || {})[noticeKey(n)];
+    const starred = !!stars[noticeKey(n)];
     return '<button class="notice-item" style="width:100%;text-align:left" data-notice="' + i + '">' +
       '<span class="notice-date"><b>' + esc(d.slice(8, 10) || '·') + '</b>' + esc(d.slice(5, 7) || '—') + '月</span>' +
       '<span class="notice-main"><span class="notice-title">' + (unread ? '<i class="notice-dot"></i>' : '') + esc(n.t) + '</span>' +
       '<span class="notice-src">' + esc(d) + ' · 教务处</span></span>' +
+      '<span class="notice-star' + (starred ? ' on' : '') + '" data-notice-star="' + i + '" role="button" aria-label="' + (starred ? '取消收藏' : '收藏') + '">' + (starred ? '★' : '☆') + '</span>' +
       '<span class="menu-arrow">›</span></button>';
   }).join('');
 }
@@ -217,6 +224,8 @@ Pages.notices.after = function () {
   $$('[data-notice-year]').forEach((btn) => {
     btn.onclick = () => { NOTICE_YEAR = btn.getAttribute('data-notice-year'); render(); };
   });
+  const starOnly = $('[data-notice-star-only]');
+  if (starOnly) starOnly.onclick = () => { NOTICE_STAR_ONLY = !NOTICE_STAR_ONLY; render(); };
   const readAll = $('#notice-read-all');
   if (readAll) readAll.onclick = () => {
     State.data.noticeRead = State.data.noticeRead || {};
@@ -233,6 +242,21 @@ function bindNoticeItems() {
     btn.onclick = () => {
       const n = noticeFiltered()[Number(btn.getAttribute('data-notice'))];
       if (n) openNotice(n, btn);
+    };
+  });
+  $$('[data-notice-star]').forEach((el) => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const n = noticeFiltered()[Number(el.getAttribute('data-notice-star'))];
+      if (!n) return;
+      const key = noticeKey(n);
+      State.data.noticeStar = State.data.noticeStar || {};
+      if (State.data.noticeStar[key]) delete State.data.noticeStar[key];
+      else State.data.noticeStar[key] = 1;
+      State.save();
+      render();
+      toast(State.data.noticeStar[key] ? '已收藏通知' : '已取消收藏');
     };
   });
 }

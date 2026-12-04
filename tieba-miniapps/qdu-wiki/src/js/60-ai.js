@@ -6,6 +6,7 @@ const AI_CHAT_KEY = 'qdu_wiki_ai_chat_v1';
 const AI = {
   messages: [],
   busy: false,
+  image: null,
   load() {
     try {
       const arr = Store.get(AI_CHAT_KEY, []);
@@ -55,8 +56,48 @@ function aiBuildPrompt(q, results) {
     '\n\n【回答要求】先给结论，再给必要细节；如果引用了资料，请在句末标注 [1][2]。';
 }
 
-function aiLocalAnswer(q, results) {
-  if (!results.length) {
+function aiBuildImagePrompt(q) {
+  return '你是「青大百科」的校园问答助手，服务青岛大学学生。请先准确描述图片内容，再结合青岛大学校园场景回答用户的问题。' +
+    '如果图片是教材、通知、选课界面、食堂菜单或校园设施，请给出可操作的步骤或建议；看不清的地方要说明，不要编造。' +
+    '用中文回答，简洁分点，最多 300 字。\n\n【用户问题】' + q;
+}
+
+function readImageFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || '')) { reject(new Error('请选择图片文件')); return; }
+    if (file.size > 12 * 1024 * 1024) { reject(new Error('图片太大，请选择 12MB 以内的图片')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('读取图片失败'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('图片格式不支持'));
+      img.onload = () => {
+        const draw = (maxSide) => {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          return canvas;
+        };
+        const main = draw(1024);
+        let quality = 0.82;
+        let data = main.toDataURL('image/jpeg', quality);
+        while (data.length * 0.75 > 900 * 1024 && quality > 0.42) {
+          quality -= 0.08;
+          data = main.toDataURL('image/jpeg', quality);
+        }
+        const thumb = draw(180).toDataURL('image/jpeg', 0.7);
+        resolve({ data: data, thumb: thumb });
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function aiLocalAnswer(q, results) {  if (!results.length) {
     return '百科里暂时没有找到与「' + q + '」直接相关的内容。\n\n你可以：\n· 换一个更具体的关键词（如“宿舍 熄灯”“医保 报销”）\n· 去分类页按主题浏览\n· 在词条页发起讨论，让同学们补充';
   }
   const parts = results.slice(0, 3).map((r, i) => {
@@ -86,7 +127,14 @@ Pages.ai = function (route) {
       '<div class="ai-chips" id="ai-chips">' + chips.map((c) =>
         '<button class="chip" data-ai-chip="' + escAttr(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
       '<div class="ai-input">' +
-        '<input class="input" id="ai-input" placeholder="问一个校园问题…" maxlength="300" enterkeyhint="send">' +
+        '<div class="ai-image-bar" id="ai-image-bar" style="display:none">' +
+          '<img id="ai-image-preview" alt="待发送图片">' +
+          '<span class="tiny muted" style="flex:1">已选择图片，可补充问题或直接发送</span>' +
+          '<button class="icon-btn" id="ai-image-clear" aria-label="移除图片">✕</button>' +
+        '</div>' +
+        '<button class="cam-btn" id="ai-cam" aria-label="拍照问">📷</button>' +
+        '<input type="file" accept="image/*" capture="environment" id="ai-file" hidden>' +
+        '<input class="input" id="ai-input" placeholder="问一个校园问题，或拍照问…" maxlength="300" enterkeyhint="send">' +
         '<button class="btn btn-primary btn-icon" id="ai-send" aria-label="发送">' + ico('send', 18) + '</button>' +
       '</div>' +
       '<div class="ai-note">AI 生成内容仅供参考 · 今日已用 ' + used + '/100 次 · 重要信息以学校官网为准</div>' +
@@ -96,7 +144,8 @@ Pages.ai = function (route) {
 
 function aiBubble(m) {
   if (m.role === 'me') {
-    return '<div class="bubble me">' + esc(m.text) + '</div>';
+    const img = m.image ? '<img class="bubble-img" src="' + escAttr(m.image) + '" alt="图片">' : '';
+    return '<div class="bubble me">' + img + esc(m.text) + '</div>';
   }
   const src = (m.src || []).length ? (
     '<div class="src-list">' + m.src.map((s) =>
@@ -110,6 +159,14 @@ Pages.ai.after = function (route) {
   const input = $('#ai-input');
   const send = $('#ai-send');
   const ctxPage = aiContextPage(route);
+  const imageBar = $('#ai-image-bar');
+  const imagePreview = $('#ai-image-preview');
+  const renderImageBar = () => {
+    if (!imageBar || !imagePreview) return;
+    imageBar.style.display = AI.image ? 'flex' : 'none';
+    if (AI.image) imagePreview.src = AI.image.thumb;
+  };
+  renderImageBar();
   const scrollBottom = () => {
     const box = $('#ai-msgs');
     if (box) box.scrollTop = box.scrollHeight;
@@ -119,12 +176,31 @@ Pages.ai.after = function (route) {
 
   const doSend = async () => {
     if (!input || AI.busy) return;
-    const q = input.value.trim();
+    const typed = input.value.trim();
+    const q = typed || (AI.image ? '请描述这张图片，并结合青大校园给出建议。' : '');
     if (!q) return;
+    const image = AI.image;
     input.value = '';
-    await askAI(q, ctxPage);
+    AI.image = null;
+    renderImageBar();
+    await askAI(q, ctxPage, image);
   };
   if (send) send.onclick = doSend;
+  const cam = $('#ai-cam');
+  const file = $('#ai-file');
+  if (cam && file) cam.onclick = () => file.click();
+  if (file) file.onchange = async () => {
+    const f = file.files && file.files[0];
+    file.value = '';
+    if (!f) return;
+    try {
+      AI.image = await readImageFile(f);
+      renderImageBar();
+      if (input) input.focus();
+    } catch (e) { toast(e.message || '图片处理失败'); }
+  };
+  const clearImg = $('#ai-image-clear');
+  if (clearImg) clearImg.onclick = () => { AI.image = null; renderImageBar(); };
   if (input) {
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); doSend(); }
@@ -145,11 +221,11 @@ Pages.ai.after = function (route) {
   if (clearPage) clearPage.onclick = () => Router.go('#/ai');
 };
 
-async function askAI(q, ctxPage) {
+async function askAI(q, ctxPage, image) {
   if (AI.busy) return;
   AI.busy = true;
   const results = aiSourcesFor(q, ctxPage);
-  AI.messages.push({ role: 'me', text: q, ts: Date.now() });
+  AI.messages.push({ role: 'me', text: q, image: image ? image.thumb : '', ts: Date.now() });
   const typing = { role: 'ai', text: '__TYPING__', ts: Date.now() };
   AI.messages.push(typing);
   AI.save();
@@ -168,7 +244,10 @@ async function askAI(q, ctxPage) {
   try {
     if (!TB.has('generateText')) throw new Error('端外无 AI 能力');
     if (used >= 100) throw new Error('今日模型生成次数已用完');
-    const res = await TB.callAsync('generateText', { content: aiBuildPrompt(q, results) });
+    const payload = image
+      ? { content: aiBuildImagePrompt(q), image_data: image.data }
+      : { content: aiBuildPrompt(q, results) };
+    const res = await TB.callAsync('generateText', payload);
     answer = (res && res.result) || '';
     if (!answer) throw new Error('AI 返回为空');
     usedAI = true;
@@ -178,7 +257,9 @@ async function askAI(q, ctxPage) {
     if (n) { /* 静默 */ }
     State.save();
   } catch (e) {
-    answer = aiLocalAnswer(q, results);
+    answer = image
+      ? '图片理解需要在贴吧 App 内使用（平台能力）。\n\n你仍然可以：\n· 用文字描述图片里的内容再问我\n· 去词条页查看相关百科资料'
+      : aiLocalAnswer(q, results);
     if (e && e.message && /次数/.test(e.message)) {
       answer = '今天的 AI 生成次数已用完（平台限制 100 次/天）。\n\n' + answer;
     }

@@ -10,8 +10,8 @@
 
 | 应用 | 建议名称 | 产物 | 体积 | 说明 |
 | --- | --- | --- | --- | --- |
-| 青大百科 | 青大百科（4 字） | `qdu-wiki/dist/QDU-Wiki-Tieba.html` | 约 355 KB | 973 个知识小块 / 82 个页面 / 18 个分类 |
-| 青大导航 | 青大导航（4 字） | `qdu-nav/dist/QDU-Nav-Tieba.html` | 约 630 KB | 7122 条排课 / 1406 个班级 / 15 个食堂 / 102 道校史题 |
+| 青大百科 | 青大百科（4 字） | `qdu-wiki/dist/QDU-Wiki-Tieba.html` | 约 364 KB | 973 个知识小块 / 82 个页面 / 18 个分类 |
+| 青大导航 | 青大导航（4 字） | `qdu-nav/dist/QDU-Nav-Tieba.html` | 约 638 KB | 7122 条排课 / 1406 个班级 / 15 个食堂 / 102 道校史题 |
 
 两个文件都是 **UTF-8、单文件、无相对资源依赖** 的 HTML。CSS、JS、LZ 解压库、运行时数据全部内联，直接上传即可；平台会自动注入 `window.tieba`。
 
@@ -51,7 +51,7 @@ tieba-miniapps/
 - 搜索：全文检索、多关键词、高亮、搜索历史、无结果一键求补充
 - 词条详情：目录、Markdown 正文与表格、点赞、收藏、评论、分节反馈、本页修订记录、纠错投稿、生成海报/分享到贴吧、笔记、AI 问答、去贴吧讨论、复制链接、原文链接
 - 社区：讨论、投稿（最新/最有用排序、有用投票、贡献者榜）、贴吧帖（分页、全部评论）、贡献排行榜
-- 我的：积分、签到、阅读目标、收藏、历史、笔记、评论、投稿（小节/状态）、学习报告、设置、关于
+- 我的：积分、签到、签到日历、阅读目标、收藏、历史、笔记、评论、投稿（小节/状态）、学习报告、设置、关于
 - AI 问答：先查本地百科，再调用贴吧 `generateText`，并给出出处
 
 ### 青大导航
@@ -63,7 +63,7 @@ tieba-miniapps/
 - 校历：历年校历图、假期倒计时
 - 校园墙：分区、搜索、最新/最热、发帖（匿名/投票）、详情、回复、点赞、举报、分享到贴吧、**3:4 分享卡片**
 - 工具：绩点计算、目标反推、生活费记账、预算、体测计算、今天吃什么（**摇一摇**）、食堂指南、官网大全、校区指南、校车/图书馆/快递、青大知多少、校园 FAQ、**最近使用**
-- 我的：资料、积分、云同步、收藏、我的帖子/回复、使用报告、成就徽章、设置、**数据导入/导出**
+- 我的：资料、积分、**签到日历**、云同步、收藏、我的帖子/回复、使用报告、成就徽章、设置、**数据导入/导出**
 - 通知：最近 30 天未读标记、全部已读、年份筛选、搜索
 - AI 助手：本地意图（查课/空教室/放假/吃什么/FAQ/课程搜索）+ 贴吧 `generateText` 兜底
 
@@ -76,7 +76,7 @@ tieba-miniapps/
 │  HTML 骨架 + 内联 CSS + 内联 JS + LZ 解压库 + base64 压缩数据                               │
 │                                                                                          │
 │  数据层：DATA（课程/百科/通知/题库…）→ localStorage                                   │
-│  状态层：State（课表/收藏/账本/积分/设置）→ saveUserData / queryUserData（贴吧云空间）    │
+│  状态层：State（课表/收藏/账本/积分/设置）→ saveUserData / queryUserData（贴吧云空间，分片 ≤60KB）│
 │  能力层：TB（SDK 封装，端外自动降级）                                                     │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
         │  点赞/浏览计数                 │  评论/投稿/校园墙             │  排行榜
@@ -88,11 +88,13 @@ tieba-miniapps/
 ### 关键决策
 
 1. **单文件交付**：平台要求上传 HTML，避免外链 JS/CSS 被拦截；所有数据内嵌，离线可用。
-2. **LZ 压缩**：百科数据 244 KB → 165 KB base64；导航数据 813 KB → 305 KB base64，最终 HTML 仍在 600 KB 内。
+2. **LZ 压缩**：百科数据 244 KB → 165 KB base64；导航数据 813 KB → 305 KB base64，最终 Wiki 约 364 KB、Nav 约 638 KB。
 3. **运行时数据快照**：构建时从主仓 `docs/assets/kb.json`、`public/data/terms/*.json`、`src/data/*.js` 读取，生成不可变快照。数据更新 = 重新构建 + 重传，不需要服务端。
 4. **后端复用现有生产设施**：计数用 Deno KV，社区用 Supabase，个人状态用贴吧云空间，排行榜用贴吧榜单，不新建服务器。
 5. **端内外双态**：所有贴吧能力都做能力探测（`TB.has()`），端外自动降级为本地存储、复制链接、提示「请在贴吧 App 内使用」。
 6. **本地优先**：课表、账本、成绩、体测记录先写 localStorage，再异步同步云端；弱网/断网不阻塞主流程。
+7. **云同步分片**：`saveUserData` 单条 `content` 上限 60KB，按场景拆为 `wiki_state`/`wiki_notes`/`wiki_activity` 与 `nav_state`/`nav_records`/`nav_activity`，写入前按 UTF-8 字节裁剪兜底，读取并行合并；签到用 `checkin_log` 按天存。
+8. **首屏与窄屏**：单文件解析前显示加载占位，render 失败有重试页；320px 极窄屏隐藏品牌文字，避开右上 200×92 控件区。
 
 ### 数据与能力映射
 
@@ -104,7 +106,8 @@ tieba-miniapps/
 | 用户评论 | Supabase `wall_replies` / `wiki` 讨论帖 | 复制内容去贴吧发 |
 | 用户投稿 | Supabase `wall_posts`（`tag=wiki-submission`） | 复制到贴吧 |
 | 校园墙 | Supabase `wall_posts` + `wall_replies` | 只读缓存 |
-| 个人状态 | `saveUserData` / `queryUserData`（JSON） | localStorage |
+| 个人状态 | `saveUserData` / `queryUserData`（按场景分片，单条 ≤60KB） | localStorage |
+| 签到记录 | `checkin_log` 按天 `record_date` 存，`queryUserData` 日期范围读 | 本地 `checkinLog` |
 | 积分榜 | `addRankRecord` / `getRankList` / `getRankSelf` | 显示本地积分 |
 | AI 问答 | `generateText`（每日 100 次） | 本地 FAQ/意图引擎 |
 | 分享/邀请/振动/发帖 | `share` / `inviteFriends` / `vibrate` / `publishPost` | 复制或提示 |

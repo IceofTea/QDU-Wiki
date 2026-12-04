@@ -2,6 +2,8 @@
    50 · 我的：主页、收藏、历史、笔记、报告、设置、关于
    ============================================================ */
 
+let checkinPulledAt = 0;
+
 function meHeader(title) {
   return '<div class="detail-top">' +
     '<button class="icon-btn" data-nav="#/me" aria-label="返回">' + ico('back', 18) + '</button>' +
@@ -64,6 +66,12 @@ function meHome() {
         (signed ? '已签' : '签到') + '</button>' +
       '</div>' +
 
+      '<div class="card" style="margin-top:10px" id="me-checkin-card">' +
+        '<div class="row"><div style="font-size:13px;font-weight:700">本月签到</div>' +
+          '<span class="tiny muted" style="margin-left:auto"><span id="me-checkin-count">' + monthSignedCount() + '</span> 天</span></div>' +
+        '<div class="checkin-grid" id="me-checkin-grid">' + checkinGridHtml() + '</div>' +
+      '</div>' +
+
       '<div class="card" style="margin-top:10px">' +
         '<div class="row"><div style="font-size:13px;font-weight:700">今日阅读目标</div>' +
           '<span class="tiny muted" style="margin-left:auto">' + today + ' / ' + goal + ' 篇</span></div>' +
@@ -96,13 +104,36 @@ function meHome() {
         '<button class="btn btn-sm" id="me-copy">' + ico('link', 14) + ' 复制链接</button>' +
         (TB.has('closePage') ? '<button class="btn btn-sm" id="me-close">关闭页面</button>' : '') +
       '</div>' +
-      '<div class="tiny muted center" style="padding:22px 0 10px">青大百科贴吧小应用 · v1.0.0<br>内容来自 QDU-Wiki 开源社区</div>' +
+      '<div class="tiny muted center" style="padding:22px 0 10px">青大百科贴吧小应用 · v1.1.0<br>内容来自 QDU-Wiki 开源社区</div>' +
     '</div>'
   );
 }
 
-function meMenuItem(icon, title, meta, href) {
-  return '<button class="menu-item" style="width:100%;text-align:left" data-nav="' + href + '">' +
+function monthSignedCount() {
+  const now = new Date();
+  const ym = now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+  return Object.keys(State.data.checkinLog || {}).filter((d) => d.indexOf(ym) === 0).length;
+}
+
+function checkinGridHtml() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const lead = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const log = State.data.checkinLog || {};
+  const today = todayKey();
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<div class="checkin-cell empty"></div>');
+  for (let d = 1; d <= days; d++) {
+    const key = y + '-' + pad2(m + 1) + '-' + pad2(d);
+    const on = !!log[key];
+    cells.push('<div class="checkin-cell' + (on ? ' on' : '') + (key === today ? ' today' : '') + '">' + d + '</div>');
+  }
+  return cells.join('');
+}
+
+function meMenuItem(icon, title, meta, href) {  return '<button class="menu-item" style="width:100%;text-align:left" data-nav="' + href + '">' +
     '<span class="menu-ico">' + icon + '</span><span>' + esc(title) + '</span>' +
     '<span class="menu-arrow">' + esc(meta || '') + ' ›</span></button>';
 }
@@ -131,6 +162,17 @@ Pages.me.after = function (route) {
     if (copy) copy.onclick = () => copyText('https://iceoftea.github.io/QDU-Wiki/');
     const close = $('#me-close');
     if (close) close.onclick = () => TB.call('closePage');
+    const cal = $('#me-checkin-grid');
+    if (cal && TB.isInApp && Date.now() - checkinPulledAt > 60000) {
+      checkinPulledAt = Date.now();
+      pullCheckinLog().then((ok) => {
+        if (!ok) return;
+        const grid = $('#me-checkin-grid');
+        const count = $('#me-checkin-count');
+        if (grid) grid.innerHTML = checkinGridHtml();
+        if (count) count.textContent = String(monthSignedCount());
+      });
+    }
     return;
   }
   if (sub === 'settings') bindSettings();
@@ -414,7 +456,7 @@ function meAbout() {
       '<div class="brand-mark" style="width:56px;height:56px;font-size:28px;margin:0 auto 10px">百</div>' +
       '<div style="font-family:var(--serif);font-size:24px;font-weight:700">青大百科</div>' +
       '<div class="small muted" style="margin-top:3px">青岛大学校园生活百科全书 · 贴吧小应用</div>' +
-      '<div class="tag" style="margin-top:10px">v1.0.0</div>' +
+      '<div class="tag" style="margin-top:10px">v1.1.0</div>' +
     '</div>' +
     '<div class="card" style="margin-top:10px">' +
       '<div style="font-size:13px;font-weight:700;margin-bottom:6px">我们在做什么</div>' +

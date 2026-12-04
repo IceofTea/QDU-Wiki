@@ -2,7 +2,7 @@
 
 > QDU-Nav 的贴吧交付版：课表、空教室、校园墙、记账、绩点、体测、食堂、校史答题与 AI 助手，一个单文件 H5 全装下。
 >
-> 产物：`dist/QDU-Nav-Tieba.html`（约 630 KB）
+> 产物：`dist/QDU-Nav-Tieba.html`（约 638 KB）
 
 ---
 
@@ -15,7 +15,7 @@
 | 类目 | 校园 / 工具 / 生活 |
 | 图标 | `assets/icon-768.png`，1:1，≤300 KB |
 | 海报 | `assets/poster-1200x1600.jpg`，3:4，≤1 MB |
-| 版本 | 1.0.0 |
+| 版本 | 1.1.0 |
 
 简介备选（均 ≤20 字）：
 
@@ -75,6 +75,7 @@
 ### 我的
 
 - 资料卡、积分、连续签到
+- 签到日历：本月签到格子，按天写入贴吧云存储 `checkin_log`，换机可恢复
 - 数据总览：课程/发帖/回复/记账
 - 云同步状态、手动同步
 - 我的课表、收藏、帖子、回复
@@ -111,7 +112,9 @@
 | 校车/图书馆/快递 | `src/data/campusLife.js` | 3 / 1 / 3 |
 | FAQ | `src/agent/faq.js` | 30 条 |
 
-构建时数据约 813 KB，LZ 压缩后 base64 约 305 KB，最终 HTML 约 630 KB。
+构建时数据约 813 KB，LZ 压缩后 base64 约 305 KB，最终 HTML 约 638 KB。
+
+个人状态存 localStorage 并同步到贴吧云空间，按场景分片为 `nav_state` / `nav_records` / `nav_activity`（单条 ≤60KB，超限自动裁剪）；签到记录按天存 `checkin_log`，换机后可恢复本月日历。
 
 ---
 

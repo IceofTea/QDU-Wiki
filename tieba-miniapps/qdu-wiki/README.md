@@ -2,7 +2,7 @@
 
 > QDU-Wiki 的贴吧交付版：把 82 个校园页面、973 个知识小块装进一个单文件 H5，在贴吧 App 内随搜随用。
 >
-> 产物：`dist/QDU-Wiki-Tieba.html`（约 355 KB）
+> 产物：`dist/QDU-Wiki-Tieba.html`（约 364 KB）
 
 ---
 
@@ -15,7 +15,7 @@
 | 类目 | 校园 / 教育 / 工具 |
 | 图标 | `assets/icon-768.png`，1:1，≤300 KB |
 | 海报 | `assets/poster-1200x1600.jpg`，3:4，≤1 MB |
-| 版本 | 1.0.0 |
+| 版本 | 1.1.0 |
 
 简介备选（均 ≤20 字）：
 
@@ -79,7 +79,7 @@
 ### 我的
 
 - 资料卡：昵称、头像、UID、百科积分、连续签到
-- 签到：每日 +2，连续 3/7/30 天额外加分
+- 签到：每日 +2，连续 3/7/30 天额外加分；本月签到日历（按天写入贴吧云存储，换机可恢复）
 - 阅读目标：每日 1/3/5/10 条
 - 收藏、浏览历史、笔记、评论、投稿
 - 学习报告：累计阅读、独立页面、连续签到、7 日阅读柱状图、常读分类、积分记录
@@ -103,14 +103,15 @@
 | 站点地址 | `https://iceoftea.github.io/QDU-Wiki/` | 构建常量 |
 | 讨论 / 投稿 | Supabase `wall_posts`、`wall_replies` | 运行时实时 |
 | 点赞 / 浏览 | Deno KV 计数服务 | 运行时实时 |
-| 个人状态 | localStorage + 贴吧云空间 | 运行时 |
+| 个人状态 | localStorage + 贴吧云空间（分片 `wiki_state` / `wiki_notes` / `wiki_activity`，单条 ≤60KB） | 运行时 |
+| 签到记录 | 贴吧云空间 `checkin_log`（按天 `record_date` 存，可换机恢复） | 运行时 |
 | 排行榜 | 贴吧 `addRankRecord` 等 | 运行时 |
 
 构建时会把 `kb.json` 压缩为 base64 内嵌：
 
 - 原始数据约 244 KB
 - base64 后约 165 KB
-- 最终 HTML 约 355 KB
+- 最终 HTML 约 364 KB
 
 ---
 

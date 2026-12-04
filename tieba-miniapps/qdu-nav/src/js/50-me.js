@@ -2,6 +2,8 @@
    50 · 我的：资料 / 收藏 / 帖子 / 积分 / 报告 / 设置
    ============================================================ */
 
+let checkinPulledAt = 0;
+
 Pages.me = function (route) {
   const sub = route.args[0] || '';
   if (sub === 'favs') return meFavsPage();
@@ -54,7 +56,7 @@ function meMainPage() {
       title: '更多', items: [
         { icon: '🏆', name: '贡献排行榜', desc: '和同学一起建设校园', href: '#/rank' },
         { icon: '⚙️', name: '设置', desc: '深色模式 · 字号 · 数据', href: '#/me/settings' },
-        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.10.0 · 数据来源与致谢', href: '#/about' }
+        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.11.0 · 数据来源与致谢', href: '#/about' }
       ]
     }
   ];
@@ -85,6 +87,12 @@ function meMainPage() {
           '<div class="tiny muted">' + x.l + '</div></button>').join('') +
       '</div>' +
 
+      '<div class="card" style="margin-top:10px" id="me-checkin-card">' +
+        '<div class="row"><div style="font-size:13px;font-weight:700">本月签到</div>' +
+          '<span class="tiny muted" style="margin-left:auto"><span id="me-checkin-count">' + monthSignedCount() + '</span> 天</span></div>' +
+        '<div class="checkin-grid" id="me-checkin-grid">' + checkinGridHtml() + '</div>' +
+      '</div>' +
+
       '<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:10px">' +
         '<div style="font-size:20px">☁️</div><div style="flex:1"><div style="font-size:12px;font-weight:700">数据同步</div>' +
         '<div class="tiny muted">' + esc(syncText) + '</div></div>' +
@@ -107,20 +115,54 @@ function meMainPage() {
         '<button class="btn btn-sm btn-soft" style="flex:1" id="me-invite">邀请好友</button>' +
         '<button class="btn btn-sm" style="flex:0 0 58px" id="me-about" aria-label="关于">ℹ️</button>' +
       '</div>' +
-      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.10.0<br>' +
+      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.11.0<br>' +
         '数据本地优先 · 云端仅保存你的个人设置与内容</div>' +
     '</div>';
 }
 
+function monthSignedCount() {
+  const now = new Date();
+  const ym = now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+  return Object.keys(State.data.checkinLog || {}).filter((d) => d.indexOf(ym) === 0).length;
+}
+
+function checkinGridHtml() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const lead = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const log = State.data.checkinLog || {};
+  const today = todayKey();
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<div class="checkin-cell empty"></div>');
+  for (let d = 1; d <= days; d++) {
+    const key = y + '-' + pad2(m + 1) + '-' + pad2(d);
+    const on = !!log[key];
+    cells.push('<div class="checkin-cell' + (on ? ' on' : '') + (key === today ? ' today' : '') + '">' + d + '</div>');
+  }
+  return cells.join('');
+}
+
 function meMainAfter() {
-  const sign = $('#me-sign');
-  if (sign && !sign.disabled) {
+  const sign = $('#me-sign');  if (sign && !sign.disabled) {
     sign.onclick = () => {
       const r = signInToday();
       if (r.already) { toast('今天已经签过啦'); return; }
       toast('签到成功 +' + r.gain + ' 积分 · 连续 ' + r.streak + ' 天');
       render();
     };
+  }
+  const cal = $('#me-checkin-grid');
+  if (cal && TB.isInApp && Date.now() - checkinPulledAt > 60000) {
+    checkinPulledAt = Date.now();
+    pullCheckinLog().then((ok) => {
+      if (!ok) return;
+      const grid = $('#me-checkin-grid');
+      const count = $('#me-checkin-count');
+      if (grid) grid.innerHTML = checkinGridHtml();
+      if (count) count.textContent = String(monthSignedCount());
+    });
   }
   const sync = $('#me-sync');
   if (sync) sync.onclick = async () => {
@@ -405,7 +447,7 @@ function meSettingsPage() {
         '· 校园墙内容会公开显示，请勿发布隐私信息。<br>' +
         '· 清空本机数据不会删除已发布的校园墙帖子。' +
       '</div></div>' +
-      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.10.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
+      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.11.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
     '</div>';
 }
 

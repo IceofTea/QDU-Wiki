@@ -353,6 +353,47 @@ const Rank = {
 
 /* ---------- 用户状态 ---------- */
 const STATE_KEY = 'qdu_wiki_state_v1';
+const CLOUD_LIMIT = 55 * 1024; // saveUserData 单条上限 60KB，留 5KB 余量
+const CLOUD_KEYS = ['wiki_state', 'wiki_notes', 'wiki_activity'];
+
+function byteLen(str) {
+  try { return new TextEncoder().encode(str).length; }
+  catch { return unescape(encodeURIComponent(str)).length; }
+}
+
+/** 按 60KB 上限兜底裁剪：优先保留设置/积分/收藏，活动数据先缩 */
+function cloudPayload(obj, limit) {
+  let s = JSON.stringify(obj);
+  if (byteLen(s) <= limit) return s;
+  const shrinkArray = (key, min) => {
+    if (!Array.isArray(obj[key]) || obj[key].length <= min) return false;
+    obj[key] = obj[key].slice(0, Math.max(min, Math.floor(obj[key].length / 2)));
+    return true;
+  };
+  const shrinkObject = (key, min) => {
+    if (!obj[key] || typeof obj[key] !== 'object') return false;
+    const keys = Object.keys(obj[key]);
+    if (keys.length <= min) return false;
+    const next = {};
+    keys.slice(0, Math.max(min, Math.floor(keys.length / 2))).forEach((k) => { next[k] = obj[key][k]; });
+    obj[key] = next;
+    return true;
+  };
+  const order = ['history', 'read', 'myComments', 'mySubmissions', 'pointLog', 'favs', 'notes'];
+  let guard = 0;
+  while (byteLen(s) > limit && guard < 40) {
+    let changed = false;
+    for (const key of order) {
+      if (byteLen(s) <= limit) break;
+      const ok = key === 'notes' ? shrinkObject(key, 1) : shrinkArray(key, 1);
+      if (ok) { changed = true; s = JSON.stringify(obj); }
+    }
+    if (!changed) break;
+    guard++;
+  }
+  return s;
+}
+
 const DEFAULT_STATE = {
   v: 1,
   favs: [],
@@ -363,6 +404,7 @@ const DEFAULT_STATE = {
   pointLog: [],
   streak: 0,
   lastSign: '',
+  checkinLog: {},
   daily: {},
   dailyDate: '',
   goal: 5,
@@ -375,7 +417,8 @@ const DEFAULT_STATE = {
   readCount: 0,
   commentCount: 0,
   submitCount: 0,
-  cloudSynced: 0
+  cloudSynced: 0,
+  cloudError: 0
 };
 
 function mergeRecords(a, b) {
@@ -411,6 +454,14 @@ function mergeState(a, b) {
   }
   out.myComments = mergeRecords(a.myComments, b.myComments);
   out.mySubmissions = mergeRecords(a.mySubmissions, b.mySubmissions);
+  const plog = [].concat(a.pointLog || [], b.pointLog || []);
+  const seenLog = new Set();
+  out.pointLog = plog.filter((x) => {
+    const key = String((x && x.ts) || '') + '|' + String((x && x.reason) || '');
+    if (seenLog.has(key)) return false;
+    seenLog.add(key);
+    return true;
+  }).sort((x, y) => (y.ts || 0) - (x.ts || 0)).slice(0, 50);
   return out;
 }
 
@@ -441,15 +492,21 @@ const State = {
   async pullCloud() {
     if (!TB.has('queryUserData') || !TB.userId()) return false;
     try {
-      const res = await TB.callAsync('queryUserData', {
-        user_id: TB.userId(),
-        keyword: 'wiki_state',
-        rn: 10
-      });
-      const list = (res && res.list) || [];
-      if (!list.length) return false;
-      const remote = JSON.parse(list[0].content || '{}');
-      if (!remote || !remote.v) return false;
+      const user_id = TB.userId();
+      const results = await Promise.all(CLOUD_KEYS.map((keyword) =>
+        TB.callAsync('queryUserData', { user_id, keyword, rn: 10 }).catch(() => null)
+      ));
+      const remote = { v: 1 };
+      let found = false;
+      for (const res of results) {
+        const list = (res && res.list) || [];
+        if (!list.length) continue;
+        try {
+          const part = JSON.parse(list[0].content || '{}');
+          if (part && part.v) { Object.assign(remote, part); found = true; }
+        } catch { /* 单条损坏不影响其他分片 */ }
+      }
+      if (!found) return false;
       this.data = mergeState(this.data, remote);
       Store.set(STATE_KEY, this.data);
       this.applyTheme();
@@ -460,30 +517,44 @@ const State = {
     if (!TB.has('saveUserData') || !TB.userId() || this.cloudBusy) return;
     this.cloudBusy = true;
     try {
-      const snapshot = {
+      const user_id = TB.userId();
+      const core = {
         v: 1,
-        favs: this.data.favs.slice(0, 300),
-        history: this.data.history.slice(0, 120),
-        notes: this.data.notes,
         points: this.data.points,
         streak: this.data.streak,
         lastSign: this.data.lastSign,
         goal: this.data.goal,
         settings: this.data.settings,
+        favs: this.data.favs.slice(0, 300),
         likes: this.data.likes,
-        myComments: this.data.myComments.slice(0, 100),
-        mySubmissions: this.data.mySubmissions.slice(0, 100),
         readCount: this.data.readCount,
         commentCount: this.data.commentCount,
-        submitCount: this.data.submitCount
+        submitCount: this.data.submitCount,
+        aiCount: this.data.aiCount,
+        aiDate: this.data.aiDate
       };
-      await TB.callAsync('saveUserData', {
-        user_id: TB.userId(),
-        keyword: 'wiki_state',
-        content: JSON.stringify(snapshot),
-        record_date: '2000-01-01'
-      });
-      this.data.cloudSynced = Date.now();
+      const notes = { v: 1, notes: this.data.notes || {} };
+      const activity = {
+        v: 1,
+        history: this.data.history.slice(0, 120),
+        read: this.data.read.slice(0, 2000),
+        myComments: this.data.myComments.slice(0, 100),
+        mySubmissions: this.data.mySubmissions.slice(0, 100),
+        pointLog: (this.data.pointLog || []).slice(0, 50)
+      };
+      const results = await Promise.allSettled([
+        TB.callAsync('saveUserData', { user_id, keyword: 'wiki_state', content: cloudPayload(core, CLOUD_LIMIT), record_date: '2000-01-01' }),
+        TB.callAsync('saveUserData', { user_id, keyword: 'wiki_notes', content: cloudPayload(notes, CLOUD_LIMIT), record_date: '2000-01-01' }),
+        TB.callAsync('saveUserData', { user_id, keyword: 'wiki_activity', content: cloudPayload(activity, CLOUD_LIMIT), record_date: '2000-01-01' })
+      ]);
+      const failed = results.filter((r) => r.status === 'rejected').length;
+      if (failed) {
+        this.data.cloudError = Date.now();
+        console.warn('云端同步部分失败', failed + '/' + CLOUD_KEYS.length);
+      } else {
+        this.data.cloudError = 0;
+        this.data.cloudSynced = Date.now();
+      }
       Store.set(STATE_KEY, this.data);
     } catch (e) {
       console.warn('云端同步失败', e);
@@ -568,8 +639,57 @@ function signInToday() {
   if (State.data.streak === 7) gain += 3;
   if (State.data.streak === 30) gain += 10;
   earn(gain, '每日签到', 'sign', 1);
+  State.data.checkinLog = State.data.checkinLog || {};
+  State.data.checkinLog[today] = { gain: gain, streak: State.data.streak };
+  const keep = Object.keys(State.data.checkinLog).sort().slice(-120);
+  const nextLog = {};
+  keep.forEach((k) => { nextLog[k] = State.data.checkinLog[k]; });
+  State.data.checkinLog = nextLog;
   State.save();
+  syncCheckinLog(today, gain);
   return { already: false, streak: State.data.streak, gain };
+}
+
+/* 按天写入贴吧云存储（commonStorage 推荐用法），失败不影响签到 */
+async function syncCheckinLog(date, gain) {
+  if (!TB.has('saveUserData') || !TB.userId()) return;
+  try {
+    await TB.callAsync('saveUserData', {
+      user_id: TB.userId(),
+      keyword: 'checkin_log',
+      content: JSON.stringify({ gain: gain, streak: State.data.streak }),
+      record_date: date
+    });
+  } catch { /* noop */ }
+}
+
+/* 拉取本月云端签到记录，补全换机后的签到日历 */
+async function pullCheckinLog() {
+  if (!TB.has('queryUserData') || !TB.userId()) return false;
+  try {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const res = await TB.callAsync('queryUserData', {
+      user_id: TB.userId(),
+      keyword: 'checkin_log',
+      record_date_start: todayKey(start),
+      record_date_end: todayKey(now),
+      rn: 100
+    });
+    const list = (res && res.list) || [];
+    if (!list.length) return false;
+    State.data.checkinLog = State.data.checkinLog || {};
+    let changed = false;
+    for (const item of list) {
+      if (!item || !item.record_date) continue;
+      try {
+        State.data.checkinLog[item.record_date] = JSON.parse(item.content || '{}');
+        changed = true;
+      } catch { /* 单条损坏跳过 */ }
+    }
+    if (changed) { Store.set(STATE_KEY, State.data); }
+    return changed;
+  } catch { return false; }
 }
 
 /* ---------- 阅读 ---------- */

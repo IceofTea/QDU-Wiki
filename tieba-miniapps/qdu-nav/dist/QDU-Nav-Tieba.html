@@ -5727,7 +5727,8 @@ function meMainPage() {
   const uid = TB.userId();
   const favCount = (State.data.favs || []).length;
   const syncText = !TB.isInApp ? '端外 · 仅本机保存'
-    : (State.data.cloudSynced ? '已同步 · ' + timeAgo(State.data.cloudSynced) : '等待同步');
+    : (State.data.cloudError ? '上次同步失败 · 点右侧重试'
+      : (State.data.cloudSynced ? '已同步 · ' + timeAgo(State.data.cloudSynced) : '等待同步'));
   const menus = [
     {
       title: '我的内容', items: [
@@ -5783,7 +5784,7 @@ function meMainPage() {
       '<div class="card" style="margin-top:10px" id="me-checkin-card">' +
         '<div class="row"><div style="font-size:13px;font-weight:700">本月签到</div>' +
           '<span class="tiny muted" style="margin-left:auto"><span id="me-checkin-count">' + monthSignedCount() + '</span> 天</span></div>' +
-        '<div class="checkin-grid" id="me-checkin-grid">' + checkinGridHtml() + '</div>' +
+        '<div class="checkin-grid" id="me-checkin-grid" role="grid" aria-label="本月签到日历">' + checkinGridHtml() + '</div>' +
       '</div>' +
 
       '<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:10px">' +
@@ -5828,11 +5829,13 @@ function checkinGridHtml() {
   const log = State.data.checkinLog || {};
   const today = todayKey();
   const cells = [];
-  for (let i = 0; i < lead; i++) cells.push('<div class="checkin-cell empty"></div>');
+  for (let i = 0; i < lead; i++) cells.push('<div class="checkin-cell empty" aria-hidden="true"></div>');
   for (let d = 1; d <= days; d++) {
     const key = y + '-' + pad2(m + 1) + '-' + pad2(d);
     const on = !!log[key];
-    cells.push('<div class="checkin-cell' + (on ? ' on' : '') + (key === today ? ' today' : '') + '">' + d + '</div>');
+    cells.push('<div class="checkin-cell' + (on ? ' on' : '') + (key === today ? ' today' : '') + '"' +
+      ' role="gridcell" aria-label="' + key + (on ? ' 已签到' : ' 未签到') + '"' +
+      (key === today ? ' aria-current="date"' : '') + '>' + d + '</div>');
   }
   return cells.join('');
 }

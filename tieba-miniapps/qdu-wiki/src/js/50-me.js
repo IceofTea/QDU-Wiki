@@ -36,7 +36,9 @@ function meHome() {
   const today = readCountToday();
   const goal = Number(State.data.goal || 5);
   const pct = clamp(Math.round(today / Math.max(1, goal) * 100), 0, 100);
-  const synced = State.data.cloudSynced ? timeAgo(State.data.cloudSynced) : '未同步';
+  const synced = State.data.cloudError
+    ? '上次同步失败，稍后重试'
+    : (State.data.cloudSynced ? timeAgo(State.data.cloudSynced) : '未同步');
 
   return (
     topbarHtml({ right: '<button class="icon-btn" data-nav="#/me/settings" aria-label="设置">' + ico('settings', 17) + '</button>' }) +
@@ -69,7 +71,7 @@ function meHome() {
       '<div class="card" style="margin-top:10px" id="me-checkin-card">' +
         '<div class="row"><div style="font-size:13px;font-weight:700">本月签到</div>' +
           '<span class="tiny muted" style="margin-left:auto"><span id="me-checkin-count">' + monthSignedCount() + '</span> 天</span></div>' +
-        '<div class="checkin-grid" id="me-checkin-grid">' + checkinGridHtml() + '</div>' +
+        '<div class="checkin-grid" id="me-checkin-grid" role="grid" aria-label="本月签到日历">' + checkinGridHtml() + '</div>' +
       '</div>' +
 
       '<div class="card" style="margin-top:10px">' +
@@ -124,11 +126,13 @@ function checkinGridHtml() {
   const log = State.data.checkinLog || {};
   const today = todayKey();
   const cells = [];
-  for (let i = 0; i < lead; i++) cells.push('<div class="checkin-cell empty"></div>');
+  for (let i = 0; i < lead; i++) cells.push('<div class="checkin-cell empty" aria-hidden="true"></div>');
   for (let d = 1; d <= days; d++) {
     const key = y + '-' + pad2(m + 1) + '-' + pad2(d);
     const on = !!log[key];
-    cells.push('<div class="checkin-cell' + (on ? ' on' : '') + (key === today ? ' today' : '') + '">' + d + '</div>');
+    cells.push('<div class="checkin-cell' + (on ? ' on' : '') + (key === today ? ' today' : '') + '"' +
+      ' role="gridcell" aria-label="' + key + (on ? ' 已签到' : ' 未签到') + '"' +
+      (key === today ? ' aria-current="date"' : '') + '>' + d + '</div>');
   }
   return cells.join('');
 }

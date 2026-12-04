@@ -1943,7 +1943,7 @@ function appHref(id) {
     officialSites: '#/tool/official',
     physicalTest: '#/tool/physical',
     quiz: '#/tool/quiz',
-    buildingGallery: '#/timetable/rooms'
+    buildingGallery: '#/timetable/buildings'
   };
   return map[id] || '#/home';
 }
@@ -2200,6 +2200,7 @@ Pages.timetable = function (route) {
   if (sub === 'all') return ttAllPage();
   if (sub === 'rooms') return ttRoomsPage();
   if (sub === 'calendar') return ttCalendarPage();
+  if (sub === 'buildings') return ttBuildingsPage();
   return ttMyPage();
 };
 
@@ -2257,6 +2258,7 @@ Pages.timetable.after = function (route) {
   if (sub === 'all') return ttAllAfter();
   if (sub === 'rooms') return ttRoomsAfter();
   if (sub === 'calendar') return ttCalendarAfter();
+  if (sub === 'buildings') return ttBuildingsAfter();
   // 我的课表
   const imp = $('#tt-import');
   if (imp) imp.onclick = openClassPicker;
@@ -2602,6 +2604,65 @@ function ttCalendarAfter() {
   if (open) open.onclick = () => openExternal(cal.image || '');
   const src = $('#cal-src');
   if (src) src.onclick = () => openExternal(cal.sourceUrl || 'https://jwc.qdu.edu.cn/');
+}
+
+/* ---------- 楼宇图鉴 ---------- */
+let TT_BUILDING = '';
+
+function ttBuildingsPage() {
+  const week = teachingWeek();
+  const day = dayIndex();
+  const period = currentPeriod();
+  const occupied = occupiedRooms(day, period, week);
+  const groups = {};
+  for (const r of ROOMS) {
+    const b = roomBuilding(r);
+    if (!b) continue;
+    if (/篮球场|排球场|足球场|网球场|羽毛球馆|田径场|体操教室|训练基地|水上|操场|球场|基地/.test(b)) continue;
+    if (!groups[b]) groups[b] = [];
+    groups[b].push(r);
+  }
+  const names = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length || a.localeCompare(b, 'zh'));
+  if (!TT_BUILDING || !groups[TT_BUILDING]) TT_BUILDING = names[0] || '';
+  const rooms = groups[TT_BUILDING] || [];
+  const totalRooms = names.reduce((n, b) => n + groups[b].length, 0);
+  const free = rooms.filter((r) => !occupied.has(r)).length;
+  const pct = Math.round(free / (rooms.length || 1) * 100);
+  return toolTop('楼宇图鉴', '第 ' + week + ' 周 · ' + weekdayName(day) + '第 ' + period + ' 节') +
+    '<div class="page" style="padding-top:4px">' +
+      '<div class="card" style="display:flex;gap:12px;align-items:center;margin-top:8px">' +
+        '<div style="width:44px;height:44px;border-radius:14px;background:var(--brand-soft);display:grid;place-items:center;font-size:22px">🏢</div>' +
+        '<div style="flex:1"><div style="font-size:14px;font-weight:800">' + esc(TT_BUILDING || '暂无楼栋') + '</div>' +
+        '<div class="tiny muted">共 ' + rooms.length + ' 间教室 · 当前空闲 ' + free + ' 间</div></div>' +
+        '<span class="tag tag-accent">' + pct + '% 空闲</span>' +
+      '</div>' +
+      '<div class="chips" style="margin-top:10px">' +
+        names.map((b) => '<button class="chip ' + (b === TT_BUILDING ? 'active' : '') + '" data-building="' + escAttr(b) + '">' + esc(b.replace('楼', '')) + '</button>').join('') +
+      '</div>' +
+      '<div class="tiny muted" style="padding:8px 2px">按教务处课程总表计算 · 第 ' + week + ' 教学周 · 仅供参考</div>' +
+      '<div class="room-grid">' + rooms.map((r) => {
+        const busy = occupied.has(r);
+        return '<button class="room-chip" data-building-room="' + escAttr(r) + '">' +
+          '<span>' + esc(r) + '</span><b style="' + (busy ? 'color:var(--danger)' : '') + '">' + (busy ? '上课' : '空闲') + '</b></button>';
+      }).join('') + '</div>' +
+      '<div class="card card-flat" style="margin-top:12px"><div class="tiny muted" style="line-height:1.8">' +
+        '点击任意教室查看本周占用与今日课程。空闲状态按当前节次计算，临时调课、考试或活动可能占用教室。' +
+      '</div></div>' +
+      '<div class="row" style="gap:8px;margin-top:10px">' +
+        '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/timetable/rooms">按节次查空教室</button>' +
+        '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/timetable/all">搜课程</button>' +
+      '</div>' +
+      '<div class="tiny muted center" style="padding:16px 0">共 ' + names.length + ' 栋楼 · ' + totalRooms + ' 间教室</div>' +
+    '</div>';
+}
+
+function ttBuildingsAfter() {
+  $$('[data-building]').forEach((btn) => {
+    btn.onclick = () => { TT_BUILDING = btn.getAttribute('data-building'); render(); };
+  });
+  $$('[data-building-room]').forEach((btn) => {
+    btn.onclick = () => openRoomModal(btn.getAttribute('data-building-room'));
+  });
 }
 
 

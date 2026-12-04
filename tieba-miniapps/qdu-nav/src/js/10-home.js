@@ -17,7 +17,7 @@ function appHref(id) {
     officialSites: '#/tool/official',
     physicalTest: '#/tool/physical',
     quiz: '#/tool/quiz',
-    buildingGallery: '#/timetable/rooms'
+    buildingGallery: '#/timetable/buildings'
   };
   return map[id] || '#/home';
 }

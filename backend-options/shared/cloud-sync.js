@@ -1,4 +1,4 @@
-// 文件路径: /fjnu-nav/backend-options/shared/cloud-sync.js
+// 文件路径: /qdu-wiki/backend-options/shared/cloud-sync.js
 // Web / uni-app 通用云端同步适配器（ESM，零依赖 fetch）。
 // 所有后端统一抽象为「按 key 读写 JSON 文档」。未 configure() 前全部返回 null，默认关闭。
 
@@ -25,7 +25,7 @@ const ub64 = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
 
 /* ---------------- GitHub 仓内 JSON 文件 ----------------
    读走 jsDelivr/raw（公开免凭据）；写走 Contents API（需 token）。
-   cfg: { type:'github', repo:'IceofTea/FJNU-Nav', branch:'main', dir:'data/dynamic', token? } */
+   cfg: { type:'github', repo:'IceofTea/QDU-Wiki', branch:'main', dir:'data/dynamic', token? } */
 const ghPath = key => `${CFG.dir || 'data/dynamic'}/${key}.json`;
 async function ghPull(key) {
   const p = ghPath(key);

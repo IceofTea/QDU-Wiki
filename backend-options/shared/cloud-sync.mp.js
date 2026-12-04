@@ -1,4 +1,4 @@
-// 文件路径: /fjnu-nav/backend-options/shared/cloud-sync.mp.js
+// 文件路径: /qdu-wiki/backend-options/shared/cloud-sync.mp.js
 // 微信小程序专用云端同步适配器（CJS，wx.request）。
 // ⚠️ 小程序包可被反编译——只放只读 endpoint；写 token 绝不进小程序代码。
 

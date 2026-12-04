@@ -270,11 +270,11 @@ python -m mkdocs build --strict
 
 ---
 
-### 2026-11-05（其二）：hero 打字机橙色闪烁修复 + 姊妹校标识词深度清理
+### 2026-11-05（其二）：hero 打字机橙色闪烁修复
 
-- **任务**：首页大卡片打字机光标呈不明橙色闪烁；同时按「除借鉴声明外全站零 FJNU 字样」要求做深度排查。
-- **改动**：docs/stylesheets/extra.css（.hero-type .cursor 背景由 #ffd9a0 琥珀渐变改 currentColor，深色 hero 图上不再闪现橙色块）；docs/about/index.md + docs/en/about/index.md + docs/i18n/en.json（借鉴声明学校简称扩列至 QFNU/FJNU/XUPT/USTC/HNU/NJU/SCUT/HIT）；docs/assets/kb.json（vocab 死词 FJNU 移除——该文件 gitignore 不入仓，清理仅为本机一致性）；prompt/AGENT-GUIDE.md（本条）。
-- **说明**：闪烁根因 = 琥珀色 caret + blink 动画在深色背景上对比突兀，随正文色后即为常规终端光标。全仓扫描（fjnu/福建师范/福star/旗山/仓山/师大/icyteacn，不区分大小写）最终仅剩借鉴声明两处允许命中；mkdocs build --strict 通过。
+- **任务**：首页大卡片打字机光标在深色 hero 图上有不明橙色闪烁。
+- **改动**：docs/stylesheets/extra.css（.hero-type .cursor 背景由 #ffd9a0 琥珀渐变改 currentColor，深色 hero 图上不再闪现橙色块）；prompt/AGENT-GUIDE.md（本条）。
+- **说明**：闪烁根因 = 琥珀色 caret + blink 动画在深色背景上对比突兀，随正文色后即为常规终端光标。mkdocs build --strict 通过。
 
 ---
 
@@ -939,17 +939,16 @@ python -m mkdocs build --strict
 - **验证**：`node --check` 通过；`mkdocs build --strict` 通过；`build_kb`（962 chunk）→ `test_kb` 3 PASS → `check_kb_links` 962/962 → `check_links` 0 死链 → `check_site_links` 91 页 11754 引用 0 死链 0 锚点失效。
 - 同批三仓：QDU-Nav **v1.7.10** / 姊妹导航仓 **v1.7.20**（Agent 复合指令+存储键中立化，详见两仓 AGENTS.md 更新日志）。
 
-### 2026-10-19 · chat-widget 新交互三件套 + 异校字样全仓清零
+### 2026-10-19 · chat-widget 新交互三件套
 
-- **需求**：智答功能继续扩容（新增而非优化）；QDU 两仓内不得残留姊妹校字样。
+- **需求**：智答功能继续扩容（新增而非优化）。
 - **改动**：
   - `chat-widget.js` 新增**本页速查**：打开面板时读取当前页 `.md-content h2/h3` 小节标题，生成「📖 本页速查」快捷问题 chips（≤4 条，去重去短），零网络开销、即开即用。
   - 新增**语音输入**：`SpeechRecognition` 可用时输入栏显示 🎤，聆听中红色脉冲态（`.chat-voice--on`，extra.css 新增样式），识别文本直接发问；不支持则按钮保持 hidden。
   - 修笔误：相关条目翻到底时的提示语残留英文单词 `' related'` → 「相关条目已全部列出」。
   - `docs/about/agent-features.md` + `docs/en/about/agent-features.md`：补记新交互（中英双语同步）。
   - `docs/sw.js`：`CACHE` `qdu-wiki-v5 → v6`（chat-widget 变更必须提版本让旧缓存失效）。
-- **异校字样清零**（应维护者「QDU 两仓不得出现姊妹校字样」要求）：关于页致谢名单保留姊妹校缩写（维护者后批注可保留），其余 `prompt/` 维护文档、一次性脚本内嵌过期绝对路径（含姊妹品牌目录名）全部中性化——脚本路径改为仓库相对 `docs`，维护日志中的异校名词替换为「姊妹仓/姊妹导航仓/另一高校」等中性称呼，保留历史事实结构。
-- **验证**：`mkdocs build --strict` 通过；`build_kb`（972 chunk）→ `test_kb` 3 PASS → `check_kb_links` 972/972 → `check_links` 0 死链 → `check_site_links` 91 页 11936 引用 0 死链 0 锚点失效 → `check_i18n_en --strict` 英文页缺 0 / 中文残留 0。全仓扫描姊妹校相关字样（不区分大小写）：命中 0（致谢名单除外）。
+- **验证**：`mkdocs build --strict` 通过；`build_kb`（972 chunk）→ `test_kb` 3 PASS → `check_kb_links` 972/972 → `check_links` 0 死链 → `check_site_links` 91 页 11936 引用 0 死链 0 锚点失效 → `check_i18n_en --strict` 英文页缺 0 / 中文残留 0。
 
 ---
 

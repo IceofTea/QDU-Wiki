@@ -2,7 +2,7 @@
 
 > QDU-Nav 的贴吧交付版：课表、空教室、校园墙、记账、绩点、体测、食堂、校史答题与 AI 助手，一个单文件 H5 全装下。
 >
-> 产物：`dist/QDU-Nav-Tieba.html`（约 598 KB）
+> 产物：`dist/QDU-Nav-Tieba.html`（约 601 KB）
 
 ---
 
@@ -109,7 +109,7 @@
 | 校车/图书馆/快递 | `src/data/campusLife.js` | 3 / 1 / 3 |
 | FAQ | `src/agent/faq.js` | 30 条 |
 
-构建时数据约 813 KB，LZ 压缩后 base64 约 305 KB，最终 HTML 约 598 KB。
+构建时数据约 813 KB，LZ 压缩后 base64 约 305 KB，最终 HTML 约 601 KB。
 
 ---
 

@@ -942,12 +942,13 @@ body.dark .ts-course { background: rgba(96, 165, 250, .16); color: #bfdcff; }
 .wiki-emoji { font-size: 32px; line-height: 1; }
 .wiki-title { font-size: 16px; font-weight: 800; }
 .wiki-desc { margin-top: 4px; font-size: 11.5px; line-height: 1.65; opacity: .85; }
-.wiki-links { display: flex; flex-wrap: wrap; gap: 7px; }
+.wiki-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: 100%; }
 .wiki-link {
-  padding: 7px 12px; border-radius: 10px;
+  width: 100%; padding: 8px 4px; border-radius: 10px; text-align: center;
   background: rgba(255, 255, 255, .16);
   border: 1px solid rgba(255, 255, 255, .3);
-  color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
 .wiki-link:active { background: rgba(255, 255, 255, .28); }
 
@@ -971,35 +972,60 @@ body.dark .ts-course { background: rgba(96, 165, 250, .16); color: #bfdcff; }
   border: 1px dashed var(--line-strong);
   font-size: 12px; line-height: 1.75; color: var(--ink-3);
 }
+.fav-empty-sm { padding: 2px 2px 4px; border: 0; background: none; line-height: 1.5; }
 
-/* 公开应用（主站 2 列卡片） */
-.tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* 公开应用（移动端 3 列，对齐 QDU-Nav App 版） */
+.tile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .service-tile {
-  position: relative; display: flex; align-items: center; gap: 12px;
-  min-width: 0; padding: 14px; text-align: left;
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  gap: 7px; min-width: 0; padding: 12px 10px 11px; text-align: left;
   background: var(--paper-2); border: 1px solid var(--line);
   border-radius: 14px;
 }
 .service-tile:active { border-color: var(--brand); }
 .tile-icon {
-  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px;
-  display: grid; place-items: center; font-size: 23px; line-height: 1;
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center; font-size: 20px; line-height: 1;
 }
-.tile-body { display: flex; flex-direction: column; min-width: 0; }
+.tile-body { display: flex; flex-direction: column; min-width: 0; width: 100%; }
+.tile-title-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .tile-title {
-  font-size: 15px; font-weight: 700; color: var(--ink);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1 1 auto; min-width: 0;
+  font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; word-break: break-word;
 }
 .tile-desc {
-  margin-top: 3px; font-size: 12px; color: var(--ink-3);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: var(--ink-3);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; word-break: break-word;
 }
 .tile-fav {
-  position: absolute; top: 6px; right: 7px;
-  padding: 3px 4px; font-size: 14px; line-height: 1;
-  color: var(--ink-3); opacity: .6;
+  position: absolute; top: 5px; right: 6px;
+  padding: 2px 3px; font-size: 13px; line-height: 1;
+  color: var(--ink-3); opacity: .55;
 }
 .tile-fav.on { color: #e8a127; opacity: 1; }
+.tile-badge {
+  flex: 0 0 auto; padding: 1px 5px; border-radius: 999px;
+  background: #f59e0b; color: #fff; font-size: 9px; font-weight: 800; line-height: 1.5;
+}
+.service-tile.is-featured {
+  grid-column: span 2; flex-direction: row; align-items: center; gap: 10px;
+  padding: 13px 12px; border-color: transparent; color: #fff;
+  background: linear-gradient(135deg, #1557b0, #3b82f6);
+  box-shadow: 0 8px 20px rgba(27, 102, 201, .22);
+}
+.service-tile.is-featured .tile-icon {
+  width: 44px; height: 44px; font-size: 22px;
+  background: rgba(255, 255, 255, .18); color: #fff;
+}
+.service-tile.is-featured .tile-body { padding-right: 16px; }
+.service-tile.is-featured .tile-title { color: #fff; font-size: 15px; -webkit-line-clamp: 1; }
+.service-tile.is-featured .tile-desc { color: rgba(255, 255, 255, .82); font-size: 10.5px; }
+.service-tile.is-featured .tile-fav { color: rgba(255, 255, 255, .72); }
+.service-tile.is-featured .tile-fav.on { color: #ffd166; }
+.service-tile.is-featured .tile-badge { background: #ffd166; color: #5a3b00; }
 
 /* 统计 */
 .nav-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1070,14 +1096,21 @@ body.dark .ts-course { background: rgba(96, 165, 250, .16); color: #bfdcff; }
   font-size: 12px; font-weight: 600; line-height: 1.5;
 }
 .about-btn:active { background: var(--brand); color: #fff; }
-.visit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.visit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 12px; }
 .visit-cell {
-  padding: 10px 8px; text-align: center;
+  padding: 9px 5px; text-align: center; min-width: 0;
   border: 1px solid var(--line); border-radius: 12px;
+  background: var(--paper-2);
 }
-.visit-cell b { display: block; font-size: 20px; font-weight: 800; color: var(--brand); line-height: 1.2; }
-.visit-cell span { font-size: 10.5px; color: var(--ink-3); }
-.visit-note { margin-top: 8px; font-size: 10.5px; color: var(--ink-3); }
+.visit-cell b { display: block; font-size: 18px; font-weight: 800; color: var(--brand); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.visit-cell span { display: block; margin-top: 2px; font-size: 9.5px; color: var(--ink-3); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visit-like {
+  appearance: none; font-family: inherit; cursor: pointer;
+  background: var(--brand-soft); border-color: rgba(27, 102, 201, .18);
+}
+.visit-like.on { background: var(--brand); border-color: var(--brand); }
+.visit-like.on b, .visit-like.on span { color: #fff; }
+.visit-note { margin-top: 8px; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); }
 
 .home-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .home-foot {
@@ -1088,12 +1121,20 @@ body.dark .ts-course { background: rgba(96, 165, 250, .16); color: #bfdcff; }
 @media (max-width: 370px) {
   .home-wrap { padding: 0 12px; }
   .home-greet { font-size: 23px; }
-  .tile-grid { gap: 8px; }
-  .service-tile { padding: 10px; gap: 8px; }
+  .tile-grid { gap: 7px; }
+  .service-tile { padding: 10px 8px 9px; gap: 6px; }
   .tile-icon { width: 36px; height: 36px; font-size: 18px; border-radius: 10px; }
-  .tile-title { font-size: 12.5px; }
-  .tile-desc { font-size: 10.5px; }
+  .tile-title { font-size: 12px; }
+  .tile-desc { font-size: 10px; }
+  .service-tile.is-featured { padding: 11px 10px; gap: 8px; }
+  .service-tile.is-featured .tile-icon { width: 40px; height: 40px; font-size: 20px; }
+  .service-tile.is-featured .tile-title { font-size: 14px; }
   .wiki-card { padding: 16px; }
+  .wiki-link { font-size: 11px; padding: 8px 2px; }
+  .visit-grid { gap: 6px; }
+  .visit-cell { padding: 8px 3px; }
+  .visit-cell b { font-size: 16px; }
+  .visit-cell span { font-size: 9px; }
   .insight-card { padding: 16px; }
 }
 
@@ -1780,6 +1821,22 @@ const TB = {
 };
 
 const COUNTER_API = 'https://qdu-nav.iceoftea.deno.net';
+
+// 计数去重：贴吧端优先用账号 ID 的不可逆短摘要；端外回退本机匿名 VID。
+// 不向计数服务发送原始 uid。
+function counterVid() {
+  let uid = '';
+  try { uid = TB.userId() || ''; } catch { uid = ''; }
+  if (!uid) return VID;
+  const s = String(uid);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'tb' + (h >>> 0).toString(36);
+}
+
 const Counter = {
   statsCache: null,
   statsAt: 0,
@@ -1797,13 +1854,16 @@ const Counter = {
     } catch { return null; }
   },
   async hit(app) {
-    const key = 'qdu_nav_hit_' + app;
+    const vid = counterVid();
+    // 兼容旧版本：老 key 已计过数的设备不再重复计数
+    if (Store.str('qdu_nav_hit_' + app, '') === '1') return this.getStats();
+    const key = 'qdu_nav_hit_' + app + '_' + vid;
     if (Store.str(key, '') === '1') return this.getStats();
     try {
       Store.setStr(key, '1');
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
-      const r = await fetch(COUNTER_API + '/api/hit?vid=' + encodeURIComponent(VID) + '&app=' + encodeURIComponent(app), { signal: ctrl.signal });
+      const r = await fetch(COUNTER_API + '/api/hit?vid=' + encodeURIComponent(vid) + '&app=' + encodeURIComponent(app), { signal: ctrl.signal });
       clearTimeout(timer);
       if (!r.ok) return null;
       const d = await r.json();
@@ -1834,7 +1894,7 @@ const Counter = {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
       const r = await fetch(COUNTER_API + '/api/like?app=' + encodeURIComponent(app) +
-        '&vid=' + encodeURIComponent(VID) + '&on=' + (on ? 1 : 0), { signal: ctrl.signal });
+        '&vid=' + encodeURIComponent(counterVid()) + '&on=' + (on ? 1 : 0), { signal: ctrl.signal });
       clearTimeout(timer);
       if (!r.ok) return null;
       const d = await r.json();
@@ -2743,7 +2803,6 @@ const HOME_WIKI = {
   links: [
     { label: '网站', url: 'https://iceoftea.github.io/QDU-Wiki/' },
     { label: 'GitHub', url: 'https://github.com/IceofTea/QDU-Wiki' },
-    { label: 'Gitee', url: 'https://gitee.com/iceoftea/QDU-Wiki' },
     { label: '腾讯文档', url: 'https://docs.qq.com/aio/DVFJnbFR3TWdzbFVn' }
   ]
 };
@@ -2787,7 +2846,7 @@ function homeFavChip(a) {
 
 function homeFavsInner(list) {
   if (!list.length) {
-    return '<div class="fav-empty">还没有收藏。点下方应用卡片右上角的 ☆，就能把常用应用固定到这里（只存本机浏览器）。</div>';
+    return '<div class="fav-empty fav-empty-sm">还没有收藏 · 点应用右上角 ☆ 固定到这里</div>';
   }
   return '<div class="fav-row">' + list.map(homeFavChip).join('') + '</div>';
 }
@@ -2855,29 +2914,39 @@ function homeFavSectionHtml() {
       '<button class="home-sec-clear" id="home-fav-clear"' + (list.length ? '' : ' style="display:none"') + '>清空</button></div>' +
     '</div>' +
     '<div id="home-favs">' + homeFavsInner(list) + '</div>' +
-    '<div class="home-hint">快捷收藏保存在本机浏览器；换设备请在「我的 → 云备份」导出/导入。</div>' +
+    '<div class="home-hint" id="home-fav-hint"' + (list.length ? '' : ' style="display:none"') + '>快捷收藏保存在本机浏览器；换设备请在「我的 → 云备份」导出/导入。</div>' +
   '</section>';
 }
 
+function homeAppTile(a, featured) {
+  const on = State.isFav(a.id);
+  const iconStyle = featured ? '' :
+    ' style="background:' + escAttr((a.color || '#1b66c9') + '1a') + ';color:' + escAttr(a.color || '#1b66c9') + '"';
+  return '<button class="service-tile' + (featured ? ' is-featured' : '') + '" data-nav="' + appHref(a.id) + '">' +
+    '<span class="tile-icon"' + iconStyle + '>' + a.icon + '</span>' +
+    '<span class="tile-body">' +
+      '<span class="tile-title-row"><span class="tile-title">' + esc(a.title) + '</span>' +
+        (featured ? '<span class="tile-badge">官方</span>' : '') + '</span>' +
+      '<span class="tile-desc">' + esc(featured ? '官网 · 学院 · 部门一站直达' : (a.desc || '')) + '</span>' +
+    '</span>' +
+    '<span class="tile-fav' + (on ? ' on' : '') + '" data-fav="' + escAttr(a.id) + '" role="button" tabindex="0" ' +
+      'aria-label="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '★' : '☆') + '</span>' +
+  '</button>';
+}
+
 function homeAppsSectionHtml() {
+  const official = APPS.find((a) => a.id === 'officialSites');
+  const rest = APPS.filter((a) => !official || a.id !== official.id);
   return '<section class="home-sec">' +
     '<div class="home-sec-head"><h3 class="home-sec-title">公开应用</h3>' +
       '<div class="home-sec-right"><span class="home-sec-sub">高频应用一键直达</span>' +
       '<button class="home-sec-link" data-nav="#/tools">查看全部分类 ›</button></div></div>' +
     '<div class="tile-grid" id="home-apps">' +
-      APPS.map((a) => {
-        const on = State.isFav(a.id);
-        return '<button class="service-tile" data-nav="' + appHref(a.id) + '">' +
-          '<span class="tile-icon" style="background:' + escAttr((a.color || '#1b66c9') + '1a') + ';color:' + escAttr(a.color || '#1b66c9') + '">' + a.icon + '</span>' +
-          '<span class="tile-body"><span class="tile-title">' + esc(a.title) + '</span>' +
-          '<span class="tile-desc">' + esc(a.desc || '') + '</span></span>' +
-          '<span class="tile-fav' + (on ? ' on' : '') + '" data-fav="' + escAttr(a.id) + '" role="button" tabindex="0" ' +
-            'aria-label="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '★' : '☆') + '</span>' +
-        '</button>';
-      }).join('') +
+      (official ? homeAppTile(official, true) : '') +
+      rest.map((a) => homeAppTile(a, false)).join('') +
     '</div>' +
     '<div class="empty" id="home-apps-empty" style="display:none">没有找到相关应用，换个词试试</div>' +
-    '<div class="home-hint">按学习、生活、服务等分组浏览全部 ' + APPS.length + ' 个应用；点右上角 ☆ 可固定到「我的快捷」。</div>' +
+    '<div class="home-hint">学校官网置顶；点应用右上角 ☆ 可固定到「我的快捷」，共 ' + APPS.length + ' 个应用。</div>' +
   '</section>';
 }
 
@@ -2947,7 +3016,12 @@ function homeCampusHtml() {
   '</section>';
 }
 
+const SITE_LIKE_KEY = 'qdu_nav_site_liked';
+function siteLiked() { return !!Store.get(SITE_LIKE_KEY, false); }
+function setSiteLiked(on) { Store.set(SITE_LIKE_KEY, !!on); }
+
 function homeAboutHtml() {
+  const liked = siteLiked();
   return '<section class="home-sec"><h3 class="home-sec-title home-sec-title-solo">关于本站</h3>' +
     '<div class="about-card">' +
       '<div class="about-line"><b>网站开发者：</b>' + esc(HOME_SITE.developer) + '（贴吧版由社区移植维护）</div>' +
@@ -2960,12 +3034,15 @@ function homeAboutHtml() {
         '<button class="about-btn" data-nav="#/rank">🏆 查看贡献榜 ›</button>' +
       '</div>' +
       '<div class="visit-grid" id="home-visits">' +
-        '<div class="visit-cell"><b>—</b><span>独立访客</span></div>' +
-        '<div class="visit-cell"><b>—</b><span>累计访问</span></div>' +
-        '<div class="visit-cell"><b>—</b><span>今日访客</span></div>' +
-        '<div class="visit-cell"><b>—</b><span>今日访问</span></div>' +
+        '<div class="visit-cell"><b id="visit-uv">—</b><span>全站访客</span></div>' +
+        '<div class="visit-cell"><b id="visit-pv">—</b><span>全站访问</span></div>' +
+        '<button class="visit-cell visit-like' + (liked ? ' on' : '') + '" id="site-like">' +
+          '<b id="site-like-count">—</b><span id="site-like-label">' + (liked ? '✅ 已点赞' : '👍 全站点赞') + '</span></button>' +
+        '<div class="visit-cell"><b id="visit-today-uv">—</b><span>今日访客</span></div>' +
+        '<div class="visit-cell"><b id="visit-today-pv">—</b><span>今日访问</span></div>' +
+        '<div class="visit-cell"><b id="visit-app">—</b><span>小应用累计</span></div>' +
       '</div>' +
-      '<div class="visit-note">QDU-Nav 全站累计（含网页版与贴吧端）· 快照数据</div>' +
+      '<div class="visit-note">全站含网页版与贴吧端 · 小应用按设备/账号去重<br>数据实时来自本站计数服务（非贴吧官方）</div>' +
     '</div>' +
   '</section>';
 }
@@ -2983,7 +3060,6 @@ function homeCheckinHtml() {
     '<div class="home-actions-row">' +
       '<button class="btn btn-sm btn-soft" id="home-share">' + ico('share', 14) + ' 分享应用</button>' +
       '<button class="btn btn-sm btn-soft" id="home-invite">' + ico('user', 14) + ' 邀请好友</button>' +
-      '<button class="btn btn-sm btn-soft" data-nav="#/tool/official">官网入口</button>' +
     '</div>' +
   '</section>';
 }
@@ -2993,9 +3069,9 @@ Pages.home = function () {
     '<div class="home-wrap">' +
       homeHeroHtml() +
       homeTodayHtml() +
-      homeWikiHtml() +
       homeFavSectionHtml() +
       homeAppsSectionHtml() +
+      homeWikiHtml() +
       homeStatsHtml() +
       homeInsightHtml() +
       homeCampusHtml() +
@@ -3023,6 +3099,8 @@ function homeRefreshFavUI() {
   });
   const clear = $('#home-fav-clear');
   if (clear) clear.style.display = list.length ? '' : 'none';
+  const hint = $('#home-fav-hint');
+  if (hint) hint.style.display = list.length ? '' : 'none';
 }
 
 Pages.home.after = function () {
@@ -3138,12 +3216,46 @@ Pages.home.after = function () {
   // 全站访问统计（失败保留 —）
   Counter.getStats().then((stats) => {
     if (!stats) return;
-    const cells = $$('#home-visits .visit-cell b');
-    const vals = [stats.uv, stats.pv, stats.today && stats.today.uv, stats.today && stats.today.pv];
-    cells.forEach((b, i) => {
-      if (vals[i] != null) b.textContent = fmtNum(vals[i]);
-    });
+    const set = (id, v) => { const el = $('#' + id); if (el && v != null) el.textContent = fmtNum(v); };
+    set('visit-uv', stats.uv);
+    set('visit-pv', stats.pv);
+    set('visit-today-uv', stats.today && stats.today.uv);
+    set('visit-today-pv', stats.today && stats.today.pv);
+    set('visit-app', Counter.countOf(stats, 'qdu-nav'));
   }).catch(() => {});
+
+  // 全站点赞：真实计数（/api/likes），本机记录已赞状态
+  let likeBusy = false;
+  let likeTouched = false;
+  Counter.likes().then((map) => {
+    if (!map || likeTouched) return;
+    const el = $('#site-like-count');
+    if (el) el.textContent = fmtNum(map.site || 0);
+  }).catch(() => {});
+  const likeBtn = $('#site-like');
+  if (likeBtn) {
+    likeBtn.onclick = async () => {
+      if (likeBusy) return;
+      likeBusy = true;
+      likeTouched = true;
+      const on = !siteLiked();
+      setSiteLiked(on);
+      likeBtn.classList.toggle('on', on);
+      const label = $('#site-like-label');
+      if (label) label.textContent = on ? '✅ 已点赞' : '👍 全站点赞';
+      const countEl = $('#site-like-count');
+      const res = await Counter.toggleLike('site', on);
+      if (countEl) {
+        if (res && typeof res.likes === 'number') countEl.textContent = fmtNum(res.likes);
+        else {
+          const cur = Number((countEl.textContent || '0').replace(/[^\d]/g, '')) || 0;
+          countEl.textContent = fmtNum(Math.max(0, cur + (on ? 1 : -1)));
+        }
+      }
+      likeBusy = false;
+      if (on) toast('感谢点赞 · 已计入全站点赞数');
+    };
+  }
 };
 
 
@@ -6773,7 +6885,7 @@ function aboutPage() {
       '<div class="card" style="text-align:center;padding:24px 18px">' +
         '<div style="width:64px;height:64px;border-radius:18px;margin:0 auto;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:28px;font-weight:800">导</div>' +
         '<div style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:10px">青大导航</div>' +
-        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.13.0</div>' +
+        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.14.0</div>' +
         '<div class="small muted" style="margin-top:8px;line-height:1.7">把课表、空教室、校园墙、记账、绩点<br>装进一个贴吧小应用</div>' +
         '<div class="row" style="gap:8px;justify-content:center;margin-top:12px">' +
           '<span class="tag">非官方</span><span class="tag tag-gold">公益开源</span><span class="tag tag-accent">数据本地优先</span>' +
@@ -6902,7 +7014,7 @@ function meMainPage() {
       title: '更多', items: [
         { icon: '🏆', name: '贡献排行榜', desc: '和同学一起建设校园', href: '#/rank' },
         { icon: '⚙️', name: '设置', desc: '深色模式 · 字号 · 数据', href: '#/me/settings' },
-        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.13.0 · 数据来源与致谢', href: '#/about' }
+        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.14.0 · 数据来源与致谢', href: '#/about' }
       ]
     }
   ];
@@ -6961,7 +7073,7 @@ function meMainPage() {
         '<button class="btn btn-sm btn-soft" style="flex:1" id="me-invite">邀请好友</button>' +
         '<button class="btn btn-sm" style="flex:0 0 58px" id="me-about" aria-label="关于">ℹ️</button>' +
       '</div>' +
-      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.13.0<br>' +
+      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.14.0<br>' +
         '数据本地优先 · 云端仅保存你的个人设置与内容</div>' +
     '</div>';
 }
@@ -7295,7 +7407,7 @@ function meSettingsPage() {
         '· 校园墙内容会公开显示，请勿发布隐私信息。<br>' +
         '· 清空本机数据不会删除已发布的校园墙帖子。' +
       '</div></div>' +
-      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.13.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
+      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.14.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
     '</div>';
 }
 

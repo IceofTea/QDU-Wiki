@@ -76,6 +76,22 @@ const TB = {
 };
 
 const COUNTER_API = 'https://qdu-nav.iceoftea.deno.net';
+
+// 计数去重：贴吧端优先用账号 ID 的不可逆短摘要；端外回退本机匿名 VID。
+// 不向计数服务发送原始 uid。
+function counterVid() {
+  let uid = '';
+  try { uid = TB.userId() || ''; } catch { uid = ''; }
+  if (!uid) return VID;
+  const s = String(uid);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 'tb' + (h >>> 0).toString(36);
+}
+
 const Counter = {
   statsCache: null,
   statsAt: 0,
@@ -93,13 +109,16 @@ const Counter = {
     } catch { return null; }
   },
   async hit(app) {
-    const key = 'qdu_nav_hit_' + app;
+    const vid = counterVid();
+    // 兼容旧版本：老 key 已计过数的设备不再重复计数
+    if (Store.str('qdu_nav_hit_' + app, '') === '1') return this.getStats();
+    const key = 'qdu_nav_hit_' + app + '_' + vid;
     if (Store.str(key, '') === '1') return this.getStats();
     try {
       Store.setStr(key, '1');
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
-      const r = await fetch(COUNTER_API + '/api/hit?vid=' + encodeURIComponent(VID) + '&app=' + encodeURIComponent(app), { signal: ctrl.signal });
+      const r = await fetch(COUNTER_API + '/api/hit?vid=' + encodeURIComponent(vid) + '&app=' + encodeURIComponent(app), { signal: ctrl.signal });
       clearTimeout(timer);
       if (!r.ok) return null;
       const d = await r.json();
@@ -130,7 +149,7 @@ const Counter = {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 7000);
       const r = await fetch(COUNTER_API + '/api/like?app=' + encodeURIComponent(app) +
-        '&vid=' + encodeURIComponent(VID) + '&on=' + (on ? 1 : 0), { signal: ctrl.signal });
+        '&vid=' + encodeURIComponent(counterVid()) + '&on=' + (on ? 1 : 0), { signal: ctrl.signal });
       clearTimeout(timer);
       if (!r.ok) return null;
       const d = await r.json();

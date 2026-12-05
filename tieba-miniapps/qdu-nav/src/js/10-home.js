@@ -42,7 +42,6 @@ const HOME_WIKI = {
   links: [
     { label: '网站', url: 'https://iceoftea.github.io/QDU-Wiki/' },
     { label: 'GitHub', url: 'https://github.com/IceofTea/QDU-Wiki' },
-    { label: 'Gitee', url: 'https://gitee.com/iceoftea/QDU-Wiki' },
     { label: '腾讯文档', url: 'https://docs.qq.com/aio/DVFJnbFR3TWdzbFVn' }
   ]
 };
@@ -86,7 +85,7 @@ function homeFavChip(a) {
 
 function homeFavsInner(list) {
   if (!list.length) {
-    return '<div class="fav-empty">还没有收藏。点下方应用卡片右上角的 ☆，就能把常用应用固定到这里（只存本机浏览器）。</div>';
+    return '<div class="fav-empty fav-empty-sm">还没有收藏 · 点应用右上角 ☆ 固定到这里</div>';
   }
   return '<div class="fav-row">' + list.map(homeFavChip).join('') + '</div>';
 }
@@ -154,29 +153,39 @@ function homeFavSectionHtml() {
       '<button class="home-sec-clear" id="home-fav-clear"' + (list.length ? '' : ' style="display:none"') + '>清空</button></div>' +
     '</div>' +
     '<div id="home-favs">' + homeFavsInner(list) + '</div>' +
-    '<div class="home-hint">快捷收藏保存在本机浏览器；换设备请在「我的 → 云备份」导出/导入。</div>' +
+    '<div class="home-hint" id="home-fav-hint"' + (list.length ? '' : ' style="display:none"') + '>快捷收藏保存在本机浏览器；换设备请在「我的 → 云备份」导出/导入。</div>' +
   '</section>';
 }
 
+function homeAppTile(a, featured) {
+  const on = State.isFav(a.id);
+  const iconStyle = featured ? '' :
+    ' style="background:' + escAttr((a.color || '#1b66c9') + '1a') + ';color:' + escAttr(a.color || '#1b66c9') + '"';
+  return '<button class="service-tile' + (featured ? ' is-featured' : '') + '" data-nav="' + appHref(a.id) + '">' +
+    '<span class="tile-icon"' + iconStyle + '>' + a.icon + '</span>' +
+    '<span class="tile-body">' +
+      '<span class="tile-title-row"><span class="tile-title">' + esc(a.title) + '</span>' +
+        (featured ? '<span class="tile-badge">官方</span>' : '') + '</span>' +
+      '<span class="tile-desc">' + esc(featured ? '官网 · 学院 · 部门一站直达' : (a.desc || '')) + '</span>' +
+    '</span>' +
+    '<span class="tile-fav' + (on ? ' on' : '') + '" data-fav="' + escAttr(a.id) + '" role="button" tabindex="0" ' +
+      'aria-label="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '★' : '☆') + '</span>' +
+  '</button>';
+}
+
 function homeAppsSectionHtml() {
+  const official = APPS.find((a) => a.id === 'officialSites');
+  const rest = APPS.filter((a) => !official || a.id !== official.id);
   return '<section class="home-sec">' +
     '<div class="home-sec-head"><h3 class="home-sec-title">公开应用</h3>' +
       '<div class="home-sec-right"><span class="home-sec-sub">高频应用一键直达</span>' +
       '<button class="home-sec-link" data-nav="#/tools">查看全部分类 ›</button></div></div>' +
     '<div class="tile-grid" id="home-apps">' +
-      APPS.map((a) => {
-        const on = State.isFav(a.id);
-        return '<button class="service-tile" data-nav="' + appHref(a.id) + '">' +
-          '<span class="tile-icon" style="background:' + escAttr((a.color || '#1b66c9') + '1a') + ';color:' + escAttr(a.color || '#1b66c9') + '">' + a.icon + '</span>' +
-          '<span class="tile-body"><span class="tile-title">' + esc(a.title) + '</span>' +
-          '<span class="tile-desc">' + esc(a.desc || '') + '</span></span>' +
-          '<span class="tile-fav' + (on ? ' on' : '') + '" data-fav="' + escAttr(a.id) + '" role="button" tabindex="0" ' +
-            'aria-label="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '★' : '☆') + '</span>' +
-        '</button>';
-      }).join('') +
+      (official ? homeAppTile(official, true) : '') +
+      rest.map((a) => homeAppTile(a, false)).join('') +
     '</div>' +
     '<div class="empty" id="home-apps-empty" style="display:none">没有找到相关应用，换个词试试</div>' +
-    '<div class="home-hint">按学习、生活、服务等分组浏览全部 ' + APPS.length + ' 个应用；点右上角 ☆ 可固定到「我的快捷」。</div>' +
+    '<div class="home-hint">学校官网置顶；点应用右上角 ☆ 可固定到「我的快捷」，共 ' + APPS.length + ' 个应用。</div>' +
   '</section>';
 }
 
@@ -246,7 +255,12 @@ function homeCampusHtml() {
   '</section>';
 }
 
+const SITE_LIKE_KEY = 'qdu_nav_site_liked';
+function siteLiked() { return !!Store.get(SITE_LIKE_KEY, false); }
+function setSiteLiked(on) { Store.set(SITE_LIKE_KEY, !!on); }
+
 function homeAboutHtml() {
+  const liked = siteLiked();
   return '<section class="home-sec"><h3 class="home-sec-title home-sec-title-solo">关于本站</h3>' +
     '<div class="about-card">' +
       '<div class="about-line"><b>网站开发者：</b>' + esc(HOME_SITE.developer) + '（贴吧版由社区移植维护）</div>' +
@@ -259,12 +273,15 @@ function homeAboutHtml() {
         '<button class="about-btn" data-nav="#/rank">🏆 查看贡献榜 ›</button>' +
       '</div>' +
       '<div class="visit-grid" id="home-visits">' +
-        '<div class="visit-cell"><b>—</b><span>独立访客</span></div>' +
-        '<div class="visit-cell"><b>—</b><span>累计访问</span></div>' +
-        '<div class="visit-cell"><b>—</b><span>今日访客</span></div>' +
-        '<div class="visit-cell"><b>—</b><span>今日访问</span></div>' +
+        '<div class="visit-cell"><b id="visit-uv">—</b><span>全站访客</span></div>' +
+        '<div class="visit-cell"><b id="visit-pv">—</b><span>全站访问</span></div>' +
+        '<button class="visit-cell visit-like' + (liked ? ' on' : '') + '" id="site-like">' +
+          '<b id="site-like-count">—</b><span id="site-like-label">' + (liked ? '✅ 已点赞' : '👍 全站点赞') + '</span></button>' +
+        '<div class="visit-cell"><b id="visit-today-uv">—</b><span>今日访客</span></div>' +
+        '<div class="visit-cell"><b id="visit-today-pv">—</b><span>今日访问</span></div>' +
+        '<div class="visit-cell"><b id="visit-app">—</b><span>小应用累计</span></div>' +
       '</div>' +
-      '<div class="visit-note">QDU-Nav 全站累计（含网页版与贴吧端）· 快照数据</div>' +
+      '<div class="visit-note">全站含网页版与贴吧端 · 小应用按设备/账号去重<br>数据实时来自本站计数服务（非贴吧官方）</div>' +
     '</div>' +
   '</section>';
 }
@@ -282,7 +299,6 @@ function homeCheckinHtml() {
     '<div class="home-actions-row">' +
       '<button class="btn btn-sm btn-soft" id="home-share">' + ico('share', 14) + ' 分享应用</button>' +
       '<button class="btn btn-sm btn-soft" id="home-invite">' + ico('user', 14) + ' 邀请好友</button>' +
-      '<button class="btn btn-sm btn-soft" data-nav="#/tool/official">官网入口</button>' +
     '</div>' +
   '</section>';
 }
@@ -292,9 +308,9 @@ Pages.home = function () {
     '<div class="home-wrap">' +
       homeHeroHtml() +
       homeTodayHtml() +
-      homeWikiHtml() +
       homeFavSectionHtml() +
       homeAppsSectionHtml() +
+      homeWikiHtml() +
       homeStatsHtml() +
       homeInsightHtml() +
       homeCampusHtml() +
@@ -322,6 +338,8 @@ function homeRefreshFavUI() {
   });
   const clear = $('#home-fav-clear');
   if (clear) clear.style.display = list.length ? '' : 'none';
+  const hint = $('#home-fav-hint');
+  if (hint) hint.style.display = list.length ? '' : 'none';
 }
 
 Pages.home.after = function () {
@@ -437,10 +455,44 @@ Pages.home.after = function () {
   // 全站访问统计（失败保留 —）
   Counter.getStats().then((stats) => {
     if (!stats) return;
-    const cells = $$('#home-visits .visit-cell b');
-    const vals = [stats.uv, stats.pv, stats.today && stats.today.uv, stats.today && stats.today.pv];
-    cells.forEach((b, i) => {
-      if (vals[i] != null) b.textContent = fmtNum(vals[i]);
-    });
+    const set = (id, v) => { const el = $('#' + id); if (el && v != null) el.textContent = fmtNum(v); };
+    set('visit-uv', stats.uv);
+    set('visit-pv', stats.pv);
+    set('visit-today-uv', stats.today && stats.today.uv);
+    set('visit-today-pv', stats.today && stats.today.pv);
+    set('visit-app', Counter.countOf(stats, 'qdu-nav'));
   }).catch(() => {});
+
+  // 全站点赞：真实计数（/api/likes），本机记录已赞状态
+  let likeBusy = false;
+  let likeTouched = false;
+  Counter.likes().then((map) => {
+    if (!map || likeTouched) return;
+    const el = $('#site-like-count');
+    if (el) el.textContent = fmtNum(map.site || 0);
+  }).catch(() => {});
+  const likeBtn = $('#site-like');
+  if (likeBtn) {
+    likeBtn.onclick = async () => {
+      if (likeBusy) return;
+      likeBusy = true;
+      likeTouched = true;
+      const on = !siteLiked();
+      setSiteLiked(on);
+      likeBtn.classList.toggle('on', on);
+      const label = $('#site-like-label');
+      if (label) label.textContent = on ? '✅ 已点赞' : '👍 全站点赞';
+      const countEl = $('#site-like-count');
+      const res = await Counter.toggleLike('site', on);
+      if (countEl) {
+        if (res && typeof res.likes === 'number') countEl.textContent = fmtNum(res.likes);
+        else {
+          const cur = Number((countEl.textContent || '0').replace(/[^\d]/g, '')) || 0;
+          countEl.textContent = fmtNum(Math.max(0, cur + (on ? 1 : -1)));
+        }
+      }
+      likeBusy = false;
+      if (on) toast('感谢点赞 · 已计入全站点赞数');
+    };
+  }
 };

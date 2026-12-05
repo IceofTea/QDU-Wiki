@@ -76,6 +76,142 @@ function validateHtml(html, name) {
 /* ============================================================
    数据准备：QDU-Wiki
    ============================================================ */
+
+/** HTML 实体解码（构建期一次性处理，避免运行时依赖 DOM） */
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+}
+function stripTags(s) {
+  return decodeEntities(String(s || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+}
+function absWikiUrl(href) {
+  const h = decodeEntities(href || '').trim();
+  if (!h || h.startsWith('#')) return '';
+  if (/^https?:\/\//i.test(h)) return h;
+  return SITE + h.replace(/^\//, '');
+}
+function normTitle(s) {
+  return stripTags(s).replace(/[\s·:：,，.。!！?？()（）\[\]【】"“”'‘’&]/g, '').toLowerCase();
+}
+
+/**
+ * 把 MkDocs 渲染后的 article HTML 转成小应用可渲染的 Markdown 子集。
+ * kb.json 的 s 只是 120 字搜索摘要，详情页需要从 site/ 回填完整正文。
+ */
+function htmlToMd(html) {
+  let s = String(html || '');
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, '')
+    .replace(/<button[\s\S]*?<\/button>/gi, '')
+    .replace(/<a[^>]*class="[^"]*md-content__button[^"]*"[\s\S]*?<\/a>/gi, '');
+  // admonition → !!! 标记
+  s = s.replace(/<div class="admonition ([a-z]+)[^"]*">([\s\S]*?)<\/div>/gi, (_, kind, inner) => {
+    const tm = inner.match(/<p class="admonition-title">([\s\S]*?)<\/p>/i);
+    const title = tm ? stripTags(tm[1]).replace(/"/g, '') : '';
+    const body = inner.replace(/<p class="admonition-title">[\s\S]*?<\/p>/i, '');
+    const md = htmlToMd(body).replace(/\s+/g, ' ').trim();
+    return '\n\n!!! ' + kind + (title ? ' "' + title + '"' : '') + ' ' + md + '\n\n';
+  });
+  // 表格 → Markdown 表格
+  s = s.replace(/<table[\s\S]*?<\/table>/gi, (table) => {
+    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((m) =>
+      [...m[1].matchAll(/<(th|td)[^>]*>([\s\S]*?)<\/\1>/gi)].map((c) => stripTags(c[2]).replace(/\|/g, '/'))
+    ).filter((r) => r.length);
+    if (!rows.length) return '';
+    const cols = Math.max(...rows.map((r) => r.length));
+    const pad = (r) => r.concat(Array(Math.max(0, cols - r.length)).fill(''));
+    const head = pad(rows[0]);
+    let out = '\n\n| ' + head.join(' | ') + ' |\n| ' + head.map(() => '---').join(' | ') + ' |\n';
+    for (const r of rows.slice(1)) out += '| ' + pad(r).join(' | ') + ' |\n';
+    return out + '\n';
+  });
+  // 标题 / 列表 / 段落：h1 是页面标题（详情页已单独展示），直接去掉；h2/h3 映射到 ###/####
+  s = s.replace(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, n, t) => {
+    const lv = Number(n);
+    if (lv === 1) return '\n\n';
+    return '\n\n' + '#'.repeat(lv === 2 ? 3 : 4) + ' ' + stripTags(t) + '\n\n';
+  });
+  s = s.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_, t) => '\n- ' + stripTags(t));
+  s = s.replace(/<\/?(ul|ol)[^>]*>/gi, '\n');
+  s = s.replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<p[^>]*>/gi, '');
+  // 行内格式
+  s = s.replace(/<(strong|b)[^>]*>([\s\S]*?)<\/\1>/gi, (_, __, t) => '**' + stripTags(t) + '**')
+    .replace(/<(em|i)[^>]*>([\s\S]*?)<\/\1>/gi, (_, __, t) => '*' + stripTags(t) + '*')
+    .replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, t) => '`' + stripTags(t) + '`')
+    .replace(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, t) => {
+      const url = absWikiUrl(href);
+      const text = stripTags(t);
+      return url ? '[' + text + '](' + url + ')' : text;
+    })
+    .replace(/<img[^>]*>/gi, '')
+    .replace(/<[^>]+>/g, '');
+  s = decodeEntities(s);
+  return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/** 按 h2/h3/h4 拆分 article；第一段是标题前的 intro */
+function wikiSections(article) {
+  const parts = [];
+  const re = /<h([234])[^>]*>([\s\S]*?)<\/h\1>/gi;
+  let last = 0, title = '', m;
+  while ((m = re.exec(article))) {
+    parts.push({ title, html: article.slice(last, m.index) });
+    title = stripTags(m[2]);
+    last = re.lastIndex;
+  }
+  parts.push({ title, html: article.slice(last) });
+  return parts;
+}
+
+/** 用 site/ 完整正文替换 kb.json 的 120 字摘要；匹配不到时保留摘要 */
+function enrichWikiChunks(chunks) {
+  const cache = new Map();
+  const missed = [];
+  let filled = 0;
+  let stillShort = 0;
+  for (const c of chunks) {
+    const u = String(c.u || '').split('#')[0];
+    if (!u) continue;
+    let secs = cache.get(u);
+    if (!secs) {
+      const file = path.join(WIKI_ROOT, 'site', u, 'index.html');
+      if (!exists(file)) { cache.set(u, []); continue; }
+      const html = read(file);
+      const am = html.match(/<article[^>]*>([\s\S]*?)<\/article>/i);
+      secs = am ? wikiSections(am[1]) : [];
+      cache.set(u, secs);
+    }
+    if (!secs.length) continue;
+    const key = normTitle(c.t);
+    let part = secs.find((p) => p.title && normTitle(p.title) === key);
+    if (!part && normTitle(c.t) === normTitle(c.p)) part = secs.find((p) => !p.title);
+    if (!part) {
+      part = secs.find((p) => p.title && (normTitle(p.title).includes(key) || key.includes(normTitle(p.title))));
+    }
+    if (!part) { missed.push((c.p || '') + ' / ' + c.t); continue; }
+    const md = htmlToMd(part.html);
+    if (md && md.length > String(c.s || '').length) { c.s = md; filled++; }
+    else {
+      missed.push((c.p || '') + ' / ' + c.t);
+      if (String(c.s || '').length >= 115) stillShort++;
+    }
+  }
+  console.log('  Wiki 正文回填：' + filled + ' / ' + chunks.length + ' 块；仍为 120 字摘要：' + stillShort);
+  if (missed.length) console.log('  未回填示例：' + missed.slice(0, 12).join('；') + (missed.length > 12 ? ' …' : ''));
+  return chunks;
+}
+
 function prepareWikiData() {
   const kb = readJson(path.join(WIKI_ROOT, 'docs/assets/kb.json'));
   const raw = Array.isArray(kb.chunks) ? kb.chunks : [];
@@ -129,6 +265,8 @@ function prepareWikiData() {
     s: c.s || '',
     pg: pageIndex.has(c.p) ? pageIndex.get(c.p) : 0
   }));
+
+  enrichWikiChunks(chunks);
 
   const catMap = new Map();
   for (const c of chunks) catMap.set(c.c, (catMap.get(c.c) || 0) + 1);

@@ -298,13 +298,12 @@ function mdInline(text) {
 function parseTableText(text) {
   const s = String(text || '');
   const first = s.indexOf('|');
-  const last = s.lastIndexOf('|');
-  if (first < 0 || last <= first + 2) return null;
+  if (first < 0) return null;
   const before = s.slice(0, first).trim();
-  const after = s.slice(last + 1).trim();
-  const raw = s.slice(first, last + 1);
-  // 过滤空单元格，兼容 | | 与首尾竖线；绝大多数校园表格没有空单元格
-  const cells = raw.split('|').map((x) => x.trim()).filter((x) => x !== '');
+  // 从第一个竖线一直取到行尾：kb 的表格末行经常没有收尾竖线，
+  // 只取到 lastIndexOf('|') 会把整行数据丢到 after，导致表格解析失败。
+  const rest = s.slice(first);
+  const cells = rest.split('|').map((x) => x.trim()).filter((x) => x !== '');
   if (cells.length < 3) return null;
   const sep = cells.findIndex((x) => /^:?-{2,}:?$/.test(x));
   if (sep < 1) return null;
@@ -314,19 +313,12 @@ function parseTableText(text) {
   const head = cells.slice(sep - cols, sep);
   const body = cells.slice(sep + cols);
   if (!head.length || !body.length) return null;
-  // kb 数据里表格末行常常没有收尾竖线，最后一段文字会被切到 after；
-  // 若数据行不完整且 after 非空，把它补成该行最后一个单元格。
-  let tail = after;
-  if (body.length % cols !== 0 && tail) {
-    body.push(tail);
-    tail = '';
-  }
   let html = '<table><thead><tr>' + head.map((x) => '<th>' + mdInline(x) + '</th>').join('') + '</tr></thead><tbody>';
   for (let i = 0; i + cols <= body.length; i += cols) {
     html += '<tr>' + body.slice(i, i + cols).map((x) => '<td>' + mdInline(x) + '</td>').join('') + '</tr>';
   }
   html += '</tbody></table>';
-  return { before, html, after: tail };
+  return { before, html, after: '' };
 }
 
 const CALLOUT_LABEL = { note: '提示', tip: '小贴士', warning: '注意', quote: '原文', info: '说明', danger: '重要', caution: '当心', important: '重点' };
@@ -414,6 +406,9 @@ function mdBlock(text) {
       }
     }
 
+    // 水平线
+    if (/^\s*---+\s*$/.test(line)) { flushPara(); flushList(); html += '<hr>'; continue; }
+
     // 表格块：连续以 | 开头的行合并后再解析（支持标准多行表格）
     if (line.trim().startsWith('|')) {
       const buf = [line];
@@ -454,7 +449,9 @@ function mdBlock(text) {
     }
 
     flushList();
-    para.push(line);
+    // 行尾水平线（如「地址：… ---」）不当作正文
+    const cleanLine = line.replace(/\s*---+\s*$/, '').trim();
+    if (cleanLine) para.push(cleanLine);
   }
   flushPara(); flushList();
   return html;

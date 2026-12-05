@@ -40,11 +40,11 @@ const Router = {
 };
 
 const TABS = [
-  { id: 'home', name: '首页', icon: 'home' },
-  { id: 'categories', name: '分类', icon: 'grid' },
-  { id: 'search', name: '搜索', icon: 'search' },
-  { id: 'community', name: '社区', icon: 'chat' },
-  { id: 'me', name: '我的', icon: 'user' }
+  { id: 'home', zh: '首页', en: 'Home', icon: 'home' },
+  { id: 'categories', zh: '分类', en: 'Categories', icon: 'grid' },
+  { id: 'search', zh: '搜索', en: 'Search', icon: 'search' },
+  { id: 'community', zh: '社区', en: 'Community', icon: 'chat' },
+  { id: 'me', zh: '我的', en: 'Me', icon: 'user' }
 ];
 
 function renderTabbar(active) {
@@ -57,9 +57,10 @@ function renderTabbar(active) {
   }
   el.style.display = 'flex';
   document.body.classList.remove('no-tab');
+  const lang = wikiLang();
   el.innerHTML = TABS.map((t) => (
     '<button class="' + (active === t.id ? 'active' : '') + '" data-nav="#/' + t.id + '">' +
-    '<span class="t-ico">' + ico(t.icon, 21) + '</span><span>' + t.name + '</span>' +
+    '<span class="t-ico">' + ico(t.icon, 21) + '</span><span>' + (lang === 'en' ? t.en : t.zh) + '</span>' +
     '</button>'
   )).join('');
 }
@@ -98,6 +99,14 @@ function render() {
 
 /* 全局事件委托：导航 */
 document.addEventListener('click', (e) => {
+  const langBtn = e.target.closest('[data-lang-toggle]');
+  if (langBtn) {
+    e.preventDefault();
+    setWikiLang(langBtn.getAttribute('data-lang-toggle'));
+    if (Router.parse().name === 'category') Router.go('#/categories');
+    else render();
+    return;
+  }
   const nav = e.target.closest('[data-nav]');
   if (nav) {
     e.preventDefault();

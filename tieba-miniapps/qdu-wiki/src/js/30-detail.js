@@ -8,14 +8,14 @@ function relatedPages(page, n) {
 
 function renderChunks(page, focusChunk) {
   const list = chunksOfPage(page).slice().sort((a, b) => a.i - b.i);
-  if (!list.length) return emptyBox('📄', '这个页面还没有内容');
+  if (!list.length) return emptyBox('📄', wikiLang() === 'en' ? 'This page has no content yet' : '这个页面还没有内容');
   return list.map((c, idx) => {
     const sameTitle = (c.t || '') === (page.t || '') || idx === 0 && /详情|简介/.test(c.t || '');
     return (
       '<section class="chunk" id="chunk-' + c.i + '" data-chunk="' + c.i + '">' +
         (!sameTitle ? '<h3>' + esc(c.t) + '</h3>' : '') +
         mdBlock(c.s) +
-        '<div class="chunk-foot"><button class="chunk-feedback" data-feedback-chunk="' + c.i + '">✍️ 这一节有误或想补充</button></div>' +
+        '<div class="chunk-foot"><button class="chunk-feedback" data-feedback-chunk="' + c.i + '">' + wt('chunkFix') + '</button></div>' +
       '</section>'
     );
   }).join('');
@@ -25,7 +25,7 @@ Pages.page = function (route) {
   const idx = Number(route.args[0]);
   const page = PAGE_BY_ID.get(idx);
   if (!page) {
-    return '<div class="page" style="padding-top:60px">' + emptyBox('📕', '词条不存在或已迁移') +
+    return '<div class="page" style="padding-top:60px">' + emptyBox('📕', wt('notFound')) +
       '<div class="center" style="margin-top:14px"><button class="btn btn-primary" data-nav="#/home">返回首页</button></div></div>';
   }
   const chunks = chunksOfPage(page).slice().sort((a, b) => a.i - b.i);
@@ -36,7 +36,7 @@ Pages.page = function (route) {
   const catIdx = CATS.findIndex((c) => c.n === page.c);
   const toc = chunks.length > 2 ? (
     '<details class="card card-flat" style="margin:12px 0;padding:12px 14px">' +
-      '<summary style="font-size:13px;font-weight:700;cursor:pointer">本页目录 · ' + chunks.length + ' 节</summary>' +
+      '<summary style="font-size:13px;font-weight:700;cursor:pointer">' + wt('toc') + ' · ' + chunks.length + wt('tocUnit') + '</summary>' +
       '<div style="margin-top:8px;display:flex;flex-direction:column;gap:7px">' +
       chunks.map((c) => '<button style="text-align:left;font-size:12px;color:var(--ink-2)" data-scroll="chunk-' + c.i + '">§ ' + esc(c.t) + '</button>').join('') +
       '</div></details>'
@@ -51,73 +51,73 @@ Pages.page = function (route) {
       '<button class="icon-btn" id="page-share-top" aria-label="分享">' + ico('share', 16) + '</button>' +
     '</div>' +
     '<article class="article">' +
-      '<div class="article-cat">' + esc(page.c) + '</div>' +
+      '<div class="article-cat">' + esc(catDisplayName({ n: page.c })) + '</div>' +
       '<h1 class="article-title">' + esc(page.t) + '</h1>' +
       '<div class="article-meta">' +
-        '<span>' + chunks.length + ' 个小节</span>' +
-        '<span>·</span><span id="page-views">浏览 —</span>' +
-        '<span>·</span><span id="page-likes">赞 —</span>' +
-        '<span>·</span><span id="page-revs">修订 —</span>' +
-        (note ? '<span class="tag tag-gold">有笔记</span>' : '') +
+        '<span>' + chunks.length + ' ' + wt('sections') + '</span>' +
+        '<span>·</span><span id="page-views">' + wt('views') + '</span>' +
+        '<span>·</span><span id="page-likes">' + wt('likes') + '</span>' +
+        '<span>·</span><span id="page-revs">' + wt('revs') + '</span>' +
+        (note ? '<span class="tag tag-gold">' + wt('hasNote') + '</span>' : '') +
       '</div>' +
       toc +
       '<div class="article-body" id="article-body">' + renderChunks(page, route.query.c) + '</div>' +
 
       '<div class="article-actions">' +
         '<button class="act ' + (liked ? 'on' : '') + '" id="act-like">' +
-          '<span class="a-ico">' + (liked ? '❤️' : '🤍') + '</span><span id="act-like-label">点赞</span></button>' +
+          '<span class="a-ico">' + (liked ? '❤️' : '🤍') + '</span><span id="act-like-label">' + wt('like') + '</span></button>' +
         '<button class="act ' + (fav ? 'on' : '') + '" id="act-fav">' +
-          '<span class="a-ico">' + (fav ? '⭐' : '☆') + '</span><span>收藏</span></button>' +
+          '<span class="a-ico">' + (fav ? '⭐' : '☆') + '</span><span>' + wt('fav') + '</span></button>' +
         '<button class="act" id="act-comment">' +
-          '<span class="a-ico">💬</span><span>评论</span></button>' +
+          '<span class="a-ico">💬</span><span>' + wt('comment') + '</span></button>' +
         '<button class="act" id="act-submit">' +
-          '<span class="a-ico">✍️</span><span>纠错</span></button>' +
+          '<span class="a-ico">✍️</span><span>' + wt('fix') + '</span></button>' +
         '<button class="act" id="act-poster">' +
-          '<span class="a-ico">🖼️</span><span>海报</span></button>' +
+          '<span class="a-ico">🖼️</span><span>' + wt('poster') + '</span></button>' +
       '</div>' +
 
       '<div class="row wrap" style="gap:7px;padding:2px 0 10px">' +
-        '<button class="chip" id="act-ai">🤖 问 AI 这一页</button>' +
-        '<button class="chip" id="act-note">📝 ' + (note ? '编辑笔记' : '写笔记') + '</button>' +
-        '<button class="chip" id="act-tieba">💬 去贴吧讨论</button>' +
-        '<button class="chip" id="act-copy">🔗 复制链接</button>' +
+        '<button class="chip" id="act-ai">' + wt('askAi') + '</button>' +
+        '<button class="chip" id="act-note">' + (note ? wt('noteEdit') : wt('noteWrite')) + '</button>' +
+        '<button class="chip" id="act-tieba">' + wt('tieba') + '</button>' +
+        '<button class="chip" id="act-copy">' + wt('copyLink') + '</button>' +
       '</div>' +
 
-      (note ? '<div class="card" style="background:var(--gold-soft);border-color:transparent"><div class="tiny" style="color:var(--gold);font-weight:700;letter-spacing:.1em">我的笔记</div>' +
+      (note ? '<div class="card" style="background:var(--gold-soft);border-color:transparent"><div class="tiny" style="color:var(--gold);font-weight:700;letter-spacing:.1em">' + wt('myNote') + '</div>' +
         '<div class="small" style="margin-top:4px;white-space:pre-wrap">' + esc(note) + '</div></div>' : '') +
 
       '<div class="src-link">' +
-        '<span>内容来自 QDU-Wiki 开源百科</span>' +
-        '<button class="btn btn-sm btn-ghost" id="act-origin" style="margin-left:auto">查看原网页 →</button>' +
+        '<span>' + wt('source') + '</span>' +
+        '<button class="btn btn-sm btn-ghost" id="act-origin" style="margin-left:auto">' + wt('origin') + '</button>' +
       '</div>' +
 
       '<div class="rev-box" id="page-revisions"><div class="sk" style="height:52px"></div></div>' +
 
       '<div class="comments" id="comments">' +
-        '<div class="section-head"><div class="section-title" style="font-size:16px">讨论区</div>' +
+        '<div class="section-head"><div class="section-title" style="font-size:16px">' + wt('discuss') + '</div>' +
           '<span class="section-sub" id="comment-count"></span>' +
-          '<button class="section-more" id="comments-refresh">刷新</button></div>' +
+          '<button class="section-more" id="comments-refresh">' + wt('refresh') + '</button></div>' +
         '<div id="comment-list"><div class="sk" style="height:56px;margin-bottom:8px"></div><div class="sk" style="height:56px"></div></div>' +
         '<div class="comment-form">' +
-          '<textarea class="textarea" id="comment-input" maxlength="1000" placeholder="说说你的经验，或指出这页的错误…"></textarea>' +
-          '<button class="btn btn-primary" id="comment-send">发送</button>' +
+          '<textarea class="textarea" id="comment-input" maxlength="1000" placeholder="' + escAttr(wt('commentPh')) + '"></textarea>' +
+          '<button class="btn btn-primary" id="comment-send">' + wt('send') + '</button>' +
         '</div>' +
-        '<div class="tiny muted center" style="padding:8px 0">评论发布到 QDU 公共社区，请文明发言</div>' +
+        '<div class="tiny muted center" style="padding:8px 0">' + wt('commentTip') + '</div>' +
       '</div>' +
 
-      (rel.length ? '<div class="section"><div class="section-head"><div class="section-title" style="font-size:16px">相关页面</div>' +
-        '<button class="section-more" data-nav="#/category/' + (catIdx >= 0 ? catIdx : 0) + '">同类更多 →</button></div>' +
+      (rel.length ? '<div class="section"><div class="section-head"><div class="section-title" style="font-size:16px">' + wt('related') + '</div>' +
+        '<button class="section-more" data-nav="#/category/' + (catIdx >= 0 ? catIdx : 0) + '">' + wt('moreCat') + '</button></div>' +
         '<div class="related">' + rel.map((p) => (
           '<button class="related-item" data-nav="#/page/' + p.i + '" style="width:100%;text-align:left">' +
             '<span class="r-ico">' + ico('book', 16) + '</span>' +
             '<span class="r-main"><span class="r-name">' + esc(p.t) + '</span>' +
-            '<span class="r-meta">' + esc(p.c) + ' · ' + (p.n || 1) + ' 节</span></span>' +
+            '<span class="r-meta">' + esc(catDisplayName({ n: p.c })) + ' · ' + (p.n || 1) + wt('sectionWord') + '</span></span>' +
             ico('chevron', 14) +
           '</button>'
         )).join('') + '</div></div>' : '') +
 
       '<div class="article-foot center">' +
-        '<button class="btn btn-sm" data-nav="#/home">' + ico('home', 14) + ' 回到首页</button>' +
+        '<button class="btn btn-sm" data-nav="#/home">' + ico('home', 14) + wt('backHome') + '</button>' +
       '</div>' +
     '</article>'
   );
@@ -160,7 +160,7 @@ function bindPageActions(page) {
       likeBtn.querySelector('.a-ico').textContent = liked ? '❤️' : '🤍';
       const res = await togglePageLike(page);
       const el = $('#page-likes');
-      if (el && res) el.textContent = '赞 ' + fmtNum(res.likes);
+      if (el && res) el.textContent = (wikiLang() === 'en' ? 'likes ' : '赞 ') + fmtNum(res.likes);
       if (liked) toast('已点赞');
     };
   }
@@ -233,10 +233,10 @@ async function loadPageStats(page) {
     if (!stats) return;
     const views = Counter.countOf(stats, key);
     const viewEl = $('#page-views');
-    if (viewEl && views != null) viewEl.textContent = '浏览 ' + fmtNum(views);
+    if (viewEl && views != null) viewEl.textContent = (wikiLang() === 'en' ? 'views ' : '浏览 ') + fmtNum(views);
     const likes = (stats.likes || []).find((x) => x.name === key);
     const likeEl = $('#page-likes');
-    if (likeEl) likeEl.textContent = '赞 ' + fmtNum(likes ? likes.v : 0);
+    if (likeEl) likeEl.textContent = (wikiLang() === 'en' ? 'likes ' : '赞 ') + fmtNum(likes ? likes.v : 0);
   } catch { /* noop */ }
 }
 
@@ -249,16 +249,17 @@ async function loadPageRevisions(page) {
   try {
     const list = await WikiCloud.pageSubmissions(page.i, 3);
     const cnt = $('#page-revs');
-    if (cnt) cnt.textContent = list.length ? '修订 ' + list.length + (list.length >= 3 ? '+' : '') : '待你修订';
+    const en = wikiLang() === 'en';
+    if (cnt) cnt.textContent = list.length ? (en ? 'revisions ' : '修订 ') + list.length + (list.length >= 3 ? '+' : '') : (en ? 'none yet' : '待你修订');
     if (!list.length) {
-      box.innerHTML = '<div class="rev-empty"><span>这一页还没有修订记录</span>' +
-        '<button id="rev-first">发现错误？点这里反馈 →</button></div>';
+      box.innerHTML = '<div class="rev-empty"><span>' + (en ? 'No revisions yet.' : '这一页还没有修订记录') + '</span>' +
+        '<button id="rev-first">' + (en ? 'Found an error? Report it →' : '发现错误？点这里反馈 →') + '</button></div>';
       const first = $('#rev-first');
       if (first) first.onclick = () => openSubmitModal(page);
       return;
     }
-    box.innerHTML = '<div class="rev-head"><div class="rev-title">本页修订 · ' + list.length + ' 条</div>' +
-      '<div class="tiny muted">编辑会参考这些建议</div></div>' +
+    box.innerHTML = '<div class="rev-head"><div class="rev-title">' + (en ? 'Revisions · ' + list.length : '本页修订 · ' + list.length + ' 条') + '</div>' +
+      '<div class="tiny muted">' + (en ? 'Editors review these suggestions.' : '编辑会参考这些建议') + '</div></div>' +
       list.map((r) => {
         const res = r.resource || {};
         const type = REV_TYPE_NAME[res.type] || '建议';
@@ -303,17 +304,19 @@ async function loadComments(page, force) {
   if (force) listEl.innerHTML = '<div class="sk" style="height:56px"></div>';
   try {
     const thread = await WikiCloud.threadFor(page, false);
+    const en = wikiLang() === 'en';
+    const emptyTip = en ? 'No comments yet. Be the first to share.' : '还没有讨论，来写第一条吧';
     if (!thread) {
-      listEl.innerHTML = '<div class="card card-flat" style="text-align:center;padding:18px"><div class="small muted">还没有讨论，来写第一条吧</div></div>';
+      listEl.innerHTML = '<div class="card card-flat" style="text-align:center;padding:18px"><div class="small muted">' + emptyTip + '</div></div>';
       if (countEl) countEl.textContent = '';
       return;
     }
     WikiCloud.bumpView(thread);
     const comments = await WikiCloud.comments(thread.id);
     if (!Array.isArray(comments)) throw new Error('bad data');
-    if (countEl) countEl.textContent = comments.length ? comments.length + ' 条' : '';
+    if (countEl) countEl.textContent = comments.length ? comments.length + (en ? ' comments' : ' 条') : '';
     if (!comments.length) {
-      listEl.innerHTML = '<div class="card card-flat" style="text-align:center;padding:18px"><div class="small muted">还没有讨论，来写第一条吧</div></div>';
+      listEl.innerHTML = '<div class="card card-flat" style="text-align:center;padding:18px"><div class="small muted">' + emptyTip + '</div></div>';
       return;
     }
     listEl.innerHTML = comments.map((c) => commentHtml(c)).join('');
@@ -341,8 +344,8 @@ async function loadComments(page, force) {
     });
   } catch (e) {
     listEl.innerHTML = '<div class="card card-flat" style="text-align:center;padding:18px">' +
-      '<div class="small muted">社区暂时连不上，可以稍后刷新，或去贴吧发帖讨论</div>' +
-      '<button class="btn btn-sm btn-soft" style="margin-top:8px" id="comments-tieba">去贴吧讨论</button></div>';
+      '<div class="small muted">' + (wikiLang() === 'en' ? 'Community is unavailable right now. Refresh later or discuss on Tieba.' : '社区暂时连不上，可以稍后刷新，或去贴吧发帖讨论') + '</div>' +
+      '<button class="btn btn-sm btn-soft" style="margin-top:8px" id="comments-tieba">' + (wikiLang() === 'en' ? 'Discuss on Tieba' : '去贴吧讨论') + '</button></div>';
     const btn = $('#comments-tieba');
     if (btn) btn.onclick = () => discussOnTieba(page);
   }

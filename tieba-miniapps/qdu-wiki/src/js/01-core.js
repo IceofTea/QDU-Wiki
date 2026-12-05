@@ -4,6 +4,37 @@
 
 'use strict';
 
+/* ---------- 语言（中 / EN 一键切换） ---------- */
+const WIKI_LANG_KEY = 'qdu_wiki_lang_v1';
+function wikiLang() {
+  try { return localStorage.getItem(WIKI_LANG_KEY) === 'en' ? 'en' : 'zh'; } catch { return 'zh'; }
+}
+function setWikiLang(lang) {
+  try { localStorage.setItem(WIKI_LANG_KEY, lang === 'en' ? 'en' : 'zh'); } catch { /* noop */ }
+}
+function isEnName(name) { return /^English/.test(name || ''); }
+function isEnPage(p) { return /^en\//.test((p && p.u) || ''); }
+function catsForLang(lang) {
+  const en = lang === 'en';
+  const order = [
+    '新生手册', '生活指南', '学习学业', '校园服务', '学院详情', '学生组织', '关于Wiki', '友情链接', '主页', '文件共享', '消息',
+    'English › New Student Guide', 'English › Campus Life', 'English › Academics', 'English › Campus Services',
+    'English › Colleges', 'English › Student Orgs', 'English › About Wiki', 'English › Links', 'English', 'English › Messages'
+  ];
+  return CATS.filter((c) => isEnName(c.n) === en)
+    .slice()
+    .sort((a, b) => {
+      const ia = order.indexOf(a.n);
+      const ib = order.indexOf(b.n);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+}
+function catDisplayName(c) {
+  const name = String((c && c.n) || '').replace(/^English\s*›\s*/, '');
+  if (name === 'English') return wikiLang() === 'en' ? 'Home' : name;
+  return name;
+}
+
 /* ---------- 数据 ---------- */
 const DATA = (() => {
   try {
@@ -484,11 +515,15 @@ function highlight(text, terms) {
 }
 
 /* ---------- 搜索 ---------- */
-function searchChunks(q, limit) {
+function searchChunks(q, limit, lang) {
   const terms = String(q || '').toLowerCase().split(/\s+/).map((x) => x.trim()).filter(Boolean);
   if (!terms.length) return [];
   const out = [];
   for (const c of CHUNKS) {
+    if (lang) {
+      const p = PAGE_BY_ID.get(c.pg);
+      if (isEnPage(p) !== (lang === 'en')) continue;
+    }
     const title = (c.t || '').toLowerCase();
     const body = (c.s || '').toLowerCase();
     const page = (c.p || '').toLowerCase();
@@ -509,11 +544,12 @@ function searchChunks(q, limit) {
   return out.slice(0, limit || 80);
 }
 
-function searchPages(q, limit) {
+function searchPages(q, limit, lang) {
   const terms = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
   const out = [];
   for (const p of PAGES) {
+    if (lang && isEnPage(p) !== (lang === 'en')) continue;
     const hay = (p.t + ' ' + p.c + ' ' + (p.kw || '')).toLowerCase();
     let score = 0;
     let ok = true;

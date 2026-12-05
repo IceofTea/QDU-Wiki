@@ -2,15 +2,135 @@
    10 · 首页 / 分类 / 搜索
    ============================================================ */
 
+/* ---------- 界面文案（中 / EN） ---------- */
+const WIKI_UI = {
+  zh: {
+    brand: '青大百科', brandSub: 'QDU WIKI · 贴吧小应用',
+    catTitle: '分类浏览', catSub: '像翻书一样逛校园',
+    pages: '个页面', sections: '个小节',
+    quick: '从哪里开始', quickSub: '按主题逛百科', allCats: '全部分类 →',
+    daily: '每日一词', dailySub: '每天认识一点青大', todayPick: '今日推荐', readMore: '阅读全文 →',
+    hot: '热门条目', hotSub: '新生最常翻的几页',
+    updates: '最近更新', updatesAll: '全部投稿 →',
+    feed: '社区新鲜事', feedAll: '去社区 →',
+    signTitle: '每日签到，攒百科积分', signedTitle: '今日已签到 · 连续 ', days: ' 天',
+    readToday: '今日已读 ', readToday2: ' 篇 · 积分 ', sign: '签到 +2', signed: '已签',
+    askTitle: '问一问青大百科', askSub: '不知道从哪查？用一句话问 AI', askGo: '去提问',
+    foot: '数据来自 QDU-Wiki 开源百科 · 内容仅供学习参考', foot2: '非官方校园指南 · 与青岛大学官方无关',
+    searchPh: '搜宿舍、食堂、选课、医保…', shake: '🎲 摇一摇，随机翻一页', cont: '📖 继续读',
+    note: '本页人数、专业数、排名等为公开信息整理，统计时间以文中标注为准；如与学校最新公布不一致，以官方为准。',
+    lang: 'EN', langAria: 'Switch to English',
+    heroTitle: '青岛大学指南', heroSub: '明德 · 博学 · 守正 · 出奇',
+    heroStat1: 'ESI 全球前 1‰ 学科', heroStat2: 'ESI 全球前 1% 学科', heroStat3: '国家一流专业建设点',
+    heroCta: '开始探索 →', heroSections: '知识小节', heroPages: '百科页面',
+    heroQuickTitle: '快速入口', heroFunTitle: '青大冷知识', heroNavTitle: '一站式导航站',
+    heroNavDesc: '新生办事入口、常用网站、学习平台……全部收进一个页面，点一下直达，省去到处找的麻烦。',
+    heroNavGo: '前往 QDU-Nav', heroNavGoSub: '校园导航站 · 一键直达',
+    catEyebrow: '分类', catCountUnit: ' 个小节',
+    searchTitle: '搜索', searchPh2: '搜词条、页面、分类…', hotWords: '大家都在搜',
+    history: '搜索历史', clear: '清空', searchHint: '输入关键词，一次搜遍 ', searchHint2: ' 个知识小节',
+    searchHint3: '支持多个关键词，用空格分隔', found: '找到 ', found2: ' 条相关内容', found3: '（仅显示前 60 条）',
+    noResult: '没有找到相关内容，换个词试试', request: '求补充「',
+    pageWord: ' 个页面，共 ', pageWord2: ' 个知识小节', sectionWord: ' 节',
+    toc: '本页目录', tocUnit: ' 节', views: '浏览 —', likes: '赞 —', revs: '修订 —', hasNote: '有笔记',
+    like: '点赞', fav: '收藏', comment: '评论', fix: '纠错', poster: '海报',
+    askAi: '🤖 问 AI 这一页', noteEdit: '📝 编辑笔记', noteWrite: '📝 写笔记', tieba: '💬 去贴吧讨论', copyLink: '🔗 复制链接',
+    myNote: '我的笔记', source: '内容来自 QDU-Wiki 开源百科', origin: '查看原网页 →',
+    discuss: '讨论区', refresh: '刷新', commentPh: '说说你的经验，或指出这页的错误…', send: '发送',
+    commentTip: '评论发布到 QDU 公共社区，请文明发言', related: '相关页面', moreCat: '同类更多 →',
+    backHome: ' 回到首页', chunkFix: '✍️ 这一节有误或想补充', notFound: '词条不存在或已迁移'
+  },
+  en: {
+    brand: 'QDU Wiki', brandSub: 'QINGDAO UNIVERSITY · TIEBA MINI APP',
+    catTitle: 'Browse by category', catSub: 'Explore campus like a book',
+    pages: 'pages', sections: 'sections',
+    quick: 'Where to start', quickSub: 'Browse by topic', allCats: 'All categories →',
+    daily: 'Word of the day', dailySub: 'A little QDU every day', todayPick: 'Today’s pick', readMore: 'Read more →',
+    hot: 'Popular pages', hotSub: 'Most-read pages for newcomers',
+    updates: 'Recent updates', updatesAll: 'All submissions →',
+    feed: 'Campus community', feedAll: 'Open community →',
+    signTitle: 'Daily check-in, earn points', signedTitle: 'Checked in · streak ', days: ' days',
+    readToday: 'Read today ', readToday2: ' · points ', sign: 'Check in +2', signed: 'Done',
+    askTitle: 'Ask QDU Wiki', askSub: 'Not sure where to look? Ask AI', askGo: 'Ask',
+    foot: 'Data from the open-source QDU-Wiki · for reference only', foot2: 'Unofficial campus guide · not affiliated with QDU',
+    searchPh: 'Search dorms, dining, courses…', shake: '🎲 Shake for a random page', cont: '📖 Continue reading',
+    note: 'Numbers and rankings are compiled from public information and may change; refer to official QDU sources.',
+    lang: '中', langAria: '切换到中文',
+    heroTitle: 'A Guide to Qingdao University', heroSub: 'Virtue · Learning · Integrity · Innovation',
+    heroStat1: 'ESI Top 1‰ subjects', heroStat2: 'ESI Top 1% subjects', heroStat3: 'National first-class majors',
+    heroCta: 'Start exploring →', heroSections: 'knowledge sections', heroPages: 'wiki pages',
+    heroQuickTitle: 'Quick access', heroFunTitle: 'QDU trivia', heroNavTitle: 'All-in-one campus hub',
+    heroNavDesc: 'Newcomer services, useful websites and study platforms — one page, one tap away.',
+    heroNavGo: 'Visit QDU-Nav', heroNavGoSub: 'Campus navigation · one tap away',
+    catEyebrow: 'CATEGORY', catCountUnit: ' sections',
+    searchTitle: 'Search', searchPh2: 'Search pages, categories…', hotWords: 'Popular searches',
+    history: 'Search history', clear: 'Clear', searchHint: 'Search across ', searchHint2: ' knowledge sections',
+    searchHint3: 'Separate multiple keywords with spaces', found: 'Found ', found2: ' related items', found3: ' (first 60 shown)',
+    noResult: 'No results. Try another keyword.', request: 'Request “',
+    pageWord: ' pages · ', pageWord2: ' knowledge sections', sectionWord: ' sections',
+    toc: 'On this page', tocUnit: ' sections', views: 'views —', likes: 'likes —', revs: 'revisions —', hasNote: 'Note',
+    like: 'Like', fav: 'Save', comment: 'Comment', fix: 'Fix', poster: 'Poster',
+    askAi: '🤖 Ask AI about this page', noteEdit: '📝 Edit note', noteWrite: '📝 Add note', tieba: '💬 Discuss on Tieba', copyLink: '🔗 Copy link',
+    myNote: 'My note', source: 'Content from the open-source QDU-Wiki', origin: 'View original →',
+    discuss: 'Discussion', refresh: 'Refresh', commentPh: 'Share your experience or point out an error…', send: 'Send',
+    commentTip: 'Comments are public; please be civil.', related: 'Related pages', moreCat: 'More in this category →',
+    backHome: ' Back home', chunkFix: '✍️ Report or improve this section', notFound: 'Page not found or moved'
+  }
+};
+function wt(key) {
+  const dict = WIKI_UI[wikiLang()] || WIKI_UI.zh;
+  return dict[key] != null ? dict[key] : (WIKI_UI.zh[key] != null ? WIKI_UI.zh[key] : key);
+}
+const WIKI_CAT_ICONS = {
+  '生活指南': '🍜', 'Campus Life': '🌿',
+  '学习学业': '📚', 'Academics': '🎓',
+  '新生手册': '🎒', 'New Student Guide': '🧳',
+  '学院详情': '🏫', 'Colleges': '🏛️',
+  '校园服务': '🛠️', 'Campus Services': '🛎️',
+  '学生组织': '🎉', 'Student Orgs': '👥',
+  '主页': '🏠', 'English': '🏠',
+  '友情链接': '🔗', 'Links': '🔗',
+  '关于Wiki': 'ℹ️', 'About Wiki': 'ℹ️',
+  '消息': '💬', 'Messages': '💬',
+  '文件共享': '📁', 'File Sharing': '📁'
+};
+const WIKI_HERO_QUICK_EN = [
+  { icon: '🎒', label: 'New Student Guide', cat: 'English › New Student Guide', desc: 'Preparation, documents, anti-fraud, military training and contacts for your first weeks.' },
+  { icon: '🌿', label: 'Campus Life', cat: 'English › Campus Life', desc: 'Dining, housing, transport, healthcare, facilities and shopping around campus.' },
+  { icon: '🎓', label: 'Academics', cat: 'English › Academics', desc: 'Academic system, course selection, exams, scholarships and major transfer.' },
+  { icon: '🛎️', label: 'Campus Services', cat: 'English › Campus Services', desc: 'Network, campus card, student ID, banks and useful contacts.' },
+  { icon: '🏛️', label: 'Colleges', cat: 'English › Colleges', desc: 'Colleges, strengths and campus locations to help you choose a major.' },
+  { icon: '👥', label: 'Student Orgs', cat: 'English › Student Orgs', desc: 'Clubs and student organizations — find your people.' }
+];
+const WIKI_HERO_FUN_EN = [
+  '🏛️ History dates back to <strong>1909</strong>; a key provincial university',
+  '🔬 <strong>4</strong> ESI Top 1‰ subjects: Chemistry, Engineering, Materials, Pharmacology & Toxicology',
+  '🌆 Three campuses: <strong>Fushan</strong> (main), <strong>Jinjialing</strong> (freshmen), <strong>Songshan</strong> (medical)',
+  '🎓 <strong>11</strong> disciplines, <strong>90</strong> undergraduate majors, <strong>41,000+</strong> students',
+  '🏫 <strong>28</strong> colleges and schools across the university',
+  '🎭 <strong>156</strong> registered student clubs'
+];
+const WIKI_HERO_PHRASES_EN = [
+  'Understand campus life, one page at a time',
+  'From newcomer to QDU insider',
+  'Fushan · Jinjialing · Songshan — all three campuses',
+  'A guide written by students, for students',
+  'Find your way around QDU',
+  'Start exploring →'
+];
+
 function topbarHtml(opts) {
   opts = opts || {};
   const avatar = TB.avatar();
+  const lang = wikiLang();
   return (
     '<header class="topbar">' +
       '<div class="brand">' +
-        '<div class="brand-mark">百</div>' +
-        '<div class="brand-text"><div class="brand-name">青大百科</div>' +
-        '<div class="brand-sub">QDU WIKI · 贴吧小应用</div></div>' +
+        '<div class="brand-mark">' + (lang === 'en' ? 'Q' : '百') + '</div>' +
+        '<div class="brand-text"><div class="brand-name">' + esc(wt('brand')) +
+          '<button class="lang-chip" data-lang-toggle="' + (lang === 'zh' ? 'en' : 'zh') + '" aria-label="' + escAttr(wt('langAria')) + '">' + wt('lang') + '</button>' +
+        '</div>' +
+        '<div class="brand-sub">' + esc(wt('brandSub')) + '</div></div>' +
       '</div>' +
       '<div class="spacer"></div>' +
       (opts.right || (
@@ -30,8 +150,8 @@ function pageSummary(page) {
 }
 
 function dailyPage() {
-  const cn = PAGES.filter((p) => !/^English/.test(p.c || ''));
-  const pool = cn.length ? cn : PAGES;
+  const lang = wikiLang();
+  const pool = PAGES.filter((p) => isEnPage(p) === (lang === 'en'));
   if (!pool.length) return null;
   const d = new Date();
   const seed = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
@@ -39,8 +159,9 @@ function dailyPage() {
 }
 
 function hotPages(n) {
-  const list = PAGES.filter((p) => !/^English/.test(p.c || ''));
-  return list.slice().sort((a, b) => (b.n || 0) - (a.n || 0) || a.t.localeCompare(b.t, 'zh')).slice(0, n || 6);
+  const lang = wikiLang();
+  const list = PAGES.filter((p) => isEnPage(p) === (lang === 'en'));
+  return list.slice().sort((a, b) => (b.n || 0) - (a.n || 0) || a.t.localeCompare(b.t, lang === 'en' ? 'en' : 'zh')).slice(0, n || 6);
 }
 
 /* ---------- 首页 · 主站对齐数据 ---------- */
@@ -135,56 +256,59 @@ function wikiQuickItem(item) {
 }
 
 function wikiHeroBookHtml() {
+  const lang = wikiLang();
+  const quick = lang === 'en' ? WIKI_HERO_QUICK_EN : WIKI_HERO_QUICK;
+  const fun = lang === 'en' ? WIKI_HERO_FUN_EN : WIKI_HERO_FUN;
   return '<div class="hero" id="home-hero">' +
-    '<div class="hero-bg" data-seasonal role="img" aria-label="校园四季"></div>' +
+    '<div class="hero-bg" data-seasonal role="img" aria-label="' + (lang === 'en' ? 'Campus seasons' : '校园四季') + '"></div>' +
     '<div class="hero-overlay"></div>' +
     '<div class="hero-book" id="hero-book">' +
       '<section class="hero-book__page active" data-index="0">' +
         '<div class="hero-inner">' +
           '<p class="hero-eyebrow">QINGDAO UNIVERSITY WIKI</p>' +
-          '<h1 class="hero-title">青岛大学指南</h1>' +
-          '<p class="hero-subtitle">明德 · 博学 · 守正 · 出奇</p>' +
+          '<h1 class="hero-title">' + esc(wt('heroTitle')) + '</h1>' +
+          '<p class="hero-subtitle">' + esc(wt('heroSub')) + '</p>' +
           '<p class="hero-type" id="hero-type"></p>' +
           '<div class="hero-stats">' +
-            wikiHeroStat('permille', '4', 'ESI 全球前 1‰ 学科') +
-            wikiHeroStat('percent', '17', 'ESI 全球前 1% 学科') +
-            wikiHeroStat('majors', '39', '国家一流专业建设点') +
+            wikiHeroStat('permille', '4', wt('heroStat1')) +
+            wikiHeroStat('percent', '17', wt('heroStat2')) +
+            wikiHeroStat('majors', '39', wt('heroStat3')) +
           '</div>' +
-          '<button type="button" class="hero-cta" id="hero-cta">开始探索 →</button>' +
+          '<button type="button" class="hero-cta" id="hero-cta">' + esc(wt('heroCta')) + '</button>' +
           '<div class="hero-visits">' +
             '<div class="hero-visits__item"><span class="hero-visits__icon">📚</span>' +
             '<span class="hero-visits__num">' + fmtNum(CHUNKS.length) + '</span>' +
-            '<span class="hero-visits__label">知识小节</span></div>' +
+            '<span class="hero-visits__label">' + esc(wt('heroSections')) + '</span></div>' +
             '<div class="hero-visits__item"><span class="hero-visits__icon">📖</span>' +
             '<span class="hero-visits__num">' + fmtNum(PAGES.length) + '</span>' +
-            '<span class="hero-visits__label">百科页面</span></div>' +
+            '<span class="hero-visits__label">' + esc(wt('heroPages')) + '</span></div>' +
           '</div>' +
         '</div>' +
       '</section>' +
       '<section class="hero-book__page" data-index="1">' +
         '<div class="hero-page-inner">' +
           '<p class="hero-eyebrow">QUICK NAVIGATION</p>' +
-          '<h2 class="hero-page-title">快速入口</h2>' +
-          '<div class="hero-quick">' + WIKI_HERO_QUICK.map(wikiQuickItem).join('') + '</div>' +
+          '<h2 class="hero-page-title">' + esc(wt('heroQuickTitle')) + '</h2>' +
+          '<div class="hero-quick">' + quick.map(wikiQuickItem).join('') + '</div>' +
         '</div>' +
       '</section>' +
       '<section class="hero-book__page" data-index="2">' +
         '<div class="hero-page-inner">' +
           '<p class="hero-eyebrow">DID YOU KNOW?</p>' +
-          '<h2 class="hero-page-title">青大冷知识</h2>' +
-          '<ul class="hero-fun">' + WIKI_HERO_FUN.map((x) => '<li>' + x + '</li>').join('') + '</ul>' +
+          '<h2 class="hero-page-title">' + esc(wt('heroFunTitle')) + '</h2>' +
+          '<ul class="hero-fun">' + fun.map((x) => '<li>' + x + '</li>').join('') + '</ul>' +
         '</div>' +
       '</section>' +
       '<section class="hero-book__page" data-index="3">' +
         '<div class="hero-page-inner">' +
           '<p class="hero-eyebrow">QD NAVIGATION HUB</p>' +
-          '<h2 class="hero-page-title">一站式导航站</h2>' +
+          '<h2 class="hero-page-title">' + esc(wt('heroNavTitle')) + '</h2>' +
           '<div class="hero-navhub">' +
-            '<p class="hero-navhub__desc">新生办事入口、常用网站、学习平台……全部收进一个页面，点一下直达，省去到处找的麻烦。</p>' +
+            '<p class="hero-navhub__desc">' + esc(wt('heroNavDesc')) + '</p>' +
             '<button type="button" class="hero-navhub__go" data-href="https://iceoftea.github.io/QDU-Nav">' +
               '<span class="hero-navhub__go-icon">🧭</span>' +
-              '<span class="hero-navhub__go-text"><span class="hero-navhub__go-title">前往 QDU-Nav</span>' +
-              '<span class="hero-navhub__go-sub">校园导航站 · 一键直达</span></span>' +
+              '<span class="hero-navhub__go-text"><span class="hero-navhub__go-title">' + esc(wt('heroNavGo')) + '</span>' +
+              '<span class="hero-navhub__go-sub">' + esc(wt('heroNavGoSub')) + '</span></span>' +
               '<span class="hero-navhub__go-arrow">→</span>' +
             '</button>' +
           '</div>' +
@@ -192,14 +316,14 @@ function wikiHeroBookHtml() {
       '</section>' +
     '</div>' +
     '<div class="hero-book__nav">' +
-      '<button type="button" class="hero-book__prev" aria-label="上一页">‹</button>' +
+      '<button type="button" class="hero-book__prev" aria-label="' + (lang === 'en' ? 'Previous' : '上一页') + '">‹</button>' +
       '<div class="hero-book__dots" role="tablist">' +
-        '<button type="button" class="hero-book__dot active" data-index="0" aria-label="第 1 页"></button>' +
-        '<button type="button" class="hero-book__dot" data-index="1" aria-label="第 2 页"></button>' +
-        '<button type="button" class="hero-book__dot" data-index="2" aria-label="第 3 页"></button>' +
-        '<button type="button" class="hero-book__dot" data-index="3" aria-label="第 4 页"></button>' +
+        '<button type="button" class="hero-book__dot active" data-index="0" aria-label="1"></button>' +
+        '<button type="button" class="hero-book__dot" data-index="1" aria-label="2"></button>' +
+        '<button type="button" class="hero-book__dot" data-index="2" aria-label="3"></button>' +
+        '<button type="button" class="hero-book__dot" data-index="3" aria-label="4"></button>' +
       '</div>' +
-      '<button type="button" class="hero-book__next" aria-label="下一页">›</button>' +
+      '<button type="button" class="hero-book__next" aria-label="' + (lang === 'en' ? 'Next' : '下一页') + '">›</button>' +
     '</div>' +
   '</div>';
 }
@@ -231,40 +355,57 @@ function wikiQuickPopHtml() {
   '</div>';
 }
 
+function wikiHomeArticleEn() {
+  return '<div class="home-article">' +
+    '<h2>About QDU Wiki</h2>' +
+    '<p><strong>QDU Wiki</strong> is an unofficial campus guide built by students and alumni of Qingdao University. It began as a shared Word document in freshman groups and grew into a searchable handbook covering campus life, academics and services.</p>' +
+    '<h2>Campus</h2>' +
+    '<div class="campus-grid">' +
+      '<div class="campus-card"><div class="campus-name">🌆 Jinjialing Campus</div><div class="campus-desc">Home to most freshmen; convenient and lively.</div></div>' +
+      '<div class="campus-card"><div class="campus-name">⛰️ Fushan Campus</div><div class="campus-desc">Main campus, home to most colleges, near the mountain and the sea.</div></div>' +
+      '<div class="campus-card"><div class="campus-name">🏥 Songshan Campus</div><div class="campus-desc">Dedicated to the medical school; quiet and focused.</div></div>' +
+    '</div>' +
+    '<h2>Disclaimer</h2>' +
+    '<p>This mini app is not affiliated with Qingdao University. Figures are compiled from public sources and may change; always refer to official announcements.</p>' +
+    '<div class="quote-block"><p style="text-align:center;font-weight:700;color:var(--brand-ink)">Virtue · Learning · Integrity · Innovation — QDU motto</p></div>' +
+  '</div>';
+}
+
 Pages.home = function () {
+  const lang = wikiLang();
   const daily = dailyPage();
   const todayRead = (State.dailyReset().read || 0);
   const signed = State.data.lastSign === todayKey();
-  const quickCats = CATS.filter((c) => !/^English/.test(c.n || '')).slice(0, 6);
+  const quickCats = catsForLang(lang).slice(0, 6);
   const hots = hotPages(6);
   const lastPage = (State.data.history || []).map((id) => PAGE_BY_ID.get(id)).find(Boolean);
 
   const dailyHtml = daily ? (
     '<a class="daily" href="#/page/' + daily.i + '" data-nav="#/page/' + daily.i + '">' +
-      '<div class="daily-cat">' + esc(daily.c) + '</div>' +
+      '<div class="daily-cat">' + esc(catDisplayName({ n: daily.c })) + '</div>' +
       '<div class="daily-title">' + esc(daily.t) + '</div>' +
       '<div class="daily-text">' + esc(pageSummary(daily)) + '</div>' +
-      '<div class="daily-foot"><span class="tag tag-accent">今日推荐</span>' +
-      '<span class="small muted">' + (daily.n || 1) + ' 个小节</span>' +
-      '<span class="small" style="margin-left:auto;color:var(--brand)">阅读全文 →</span></div>' +
+      '<div class="daily-foot"><span class="tag tag-accent">' + wt('todayPick') + '</span>' +
+      '<span class="small muted">' + (daily.n || 1) + ' ' + wt('sections') + '</span>' +
+      '<span class="small" style="margin-left:auto;color:var(--brand)">' + wt('readMore') + '</span></div>' +
     '</a>'
-  ) : emptyBox('📖', '暂无词条');
+  ) : emptyBox('📖', lang === 'en' ? 'No entry yet' : '暂无词条');
 
   return (
     topbarHtml() +
     wikiHeroBookHtml() +
     '<div class="home-wrap">' +
       '<button class="searchbar" data-nav="#/search" style="width:100%;margin:10px 0 0;text-align:left">' +
-        ico('search', 17) + '<span>搜宿舍、食堂、选课、医保…</span><span class="kbd">/</span>' +
+        ico('search', 17) + '<span>' + esc(wt('searchPh')) + '</span><span class="kbd">/</span>' +
       '</button>' +
       '<div class="row wrap" style="justify-content:center;margin-top:9px;gap:7px">' +
-        '<button class="chip" id="home-shake">🎲 摇一摇，随机翻一页</button>' +
-        (lastPage ? '<button class="chip" data-nav="#/page/' + lastPage.i + '">📖 继续读《' + esc(lastPage.t) + '》</button>' : '') +
+        '<button class="chip" id="home-shake">' + esc(wt('shake')) + '</button>' +
+        (lastPage ? '<button class="chip" data-nav="#/page/' + lastPage.i + '">' + esc(wt('cont')) + (lang === 'en' ? ' “' : '《') + esc(lastPage.t) + (lang === 'en' ? '”' : '》') + '</button>' : '') +
       '</div>' +
 
-      '<div class="home-note">本页人数、专业数、排名等为<b>公开信息整理</b>，统计时间以文中标注为准；如与学校最新公布不一致，<b>以官方为准</b>。</div>' +
+      '<div class="home-note">' + wt('note') + '</div>' +
 
-      '<div class="home-article">' +
+      (lang === 'zh' ? '<div class="home-article">' +
         '<h2>学校概况</h2>' +
         '<p><strong>青岛大学</strong> 是山东省属重点综合大学、山东省高水平大学「冲一流」建设高校，办学历史可追溯至 <strong>1909 年</strong>创办的青岛特别高等专门学堂，1993 年由原青岛大学、山东纺织工学院、青岛医学院、青岛师范专科学校四校合并组建。学校现有 <strong>28 个学院及青岛医学院</strong>、本科备案专业 <strong>90 个</strong>，涵盖 <strong>11 个学科门类</strong>，在校生 <strong>41000 余人</strong>，走出优秀校友 <strong>50 余万</strong>。</p>' +
 
@@ -300,32 +441,32 @@ Pages.home = function () {
           '<button class="platform-item" data-href="https://iceoftea.github.io/QDU-Nav/">' +
             '<span class="p-ico">🧭</span><span><b>青大导航站</b><br>课表 / 空教室 / 食堂 / 校历等 36 个校园应用</span><span class="p-go">前往 ›</span></button>' +
         '</div>' +
-      '</div>' +
+      '</div>' : wikiHomeArticleEn()) +
 
       '<div class="section">' +
-        '<div class="section-head"><div class="section-title">从哪里开始</div>' +
-        '<div class="section-sub">按主题逛百科</div>' +
-        '<button class="section-more" data-nav="#/categories">全部分类 →</button></div>' +
+        '<div class="section-head"><div class="section-title">' + wt('quick') + '</div>' +
+        '<div class="section-sub">' + wt('quickSub') + '</div>' +
+        '<button class="section-more" data-nav="#/categories">' + wt('allCats') + '</button></div>' +
         '<div class="quick-grid">' +
           quickCats.map((c, i) => {
             const icons = ['🌱', '📚', '🏠', '🍜', '🧭', '🎓'];
             return '<button class="quick" data-nav="#/category/' + CATS.indexOf(c) + '">' +
               '<span class="q-icon">' + icons[i % icons.length] + '</span>' +
-              '<span><span class="q-name">' + esc(c.n) + '</span><br><span class="q-count">' + c.c + ' 节 · ' +
-              PAGES.filter((p) => p.c === c.n).length + ' 页</span></span></button>';
+              '<span><span class="q-name">' + esc(catDisplayName(c)) + '</span><br><span class="q-count">' + c.c + wt('sectionWord') + ' · ' +
+              PAGES.filter((p) => p.c === c.n).length + ' ' + wt('pages') + '</span></span></button>';
           }).join('') +
         '</div>' +
       '</div>' +
 
       '<div class="section">' +
-        '<div class="section-head"><div class="section-title">每日一词</div>' +
-        '<div class="section-sub">每天认识一点青大</div></div>' +
+        '<div class="section-head"><div class="section-title">' + wt('daily') + '</div>' +
+        '<div class="section-sub">' + wt('dailySub') + '</div></div>' +
         dailyHtml +
       '</div>' +
 
       '<div class="section">' +
-        '<div class="section-head"><div class="section-title">热门条目</div>' +
-        '<div class="section-sub">新生最常翻的几页</div></div>' +
+        '<div class="section-head"><div class="section-title">' + wt('hot') + '</div>' +
+        '<div class="section-sub">' + wt('hotSub') + '</div></div>' +
         '<div class="card card-flat" style="padding:4px 14px">' +
           '<div class="list">' + hots.map((p, i) => (
             '<button class="list-item" style="width:100%;text-align:left" data-nav="#/page/' + p.i + '">' +
@@ -339,35 +480,35 @@ Pages.home = function () {
       '</div>' +
 
       '<div class="section" id="home-updates" style="display:none">' +
-        '<div class="section-head"><div class="section-title">最近更新</div>' +
-        '<button class="section-more" data-nav="#/community?tab=subs">全部投稿 →</button></div>' +
+        '<div class="section-head"><div class="section-title">' + wt('updates') + '</div>' +
+        '<button class="section-more" data-nav="#/community?tab=subs">' + wt('updatesAll') + '</button></div>' +
         '<div id="home-updates-list"></div>' +
       '</div>' +
 
       '<div class="section">' +
-        '<div class="section-head"><div class="section-title">社区新鲜事</div>' +
-        '<button class="section-more" data-nav="#/community">去社区 →</button></div>' +
+        '<div class="section-head"><div class="section-title">' + wt('feed') + '</div>' +
+        '<button class="section-more" data-nav="#/community">' + wt('feedAll') + '</button></div>' +
         '<div id="home-feed"><div class="sk" style="height:64px"></div></div>' +
       '</div>' +
 
       '<div class="checkin">' +
         '<div class="flame">' + (signed ? '🔥' : '📅') + '</div>' +
-        '<div class="c-main"><div class="c-title">' + (signed ? '今日已签到 · 连续 ' + State.data.streak + ' 天' : '每日签到，攒百科积分') + '</div>' +
-        '<div class="c-sub">今日已读 ' + todayRead + ' 篇 · 积分 ' + fmtNum(State.data.points) + '</div></div>' +
+        '<div class="c-main"><div class="c-title">' + (signed ? wt('signedTitle') + State.data.streak + wt('days') : wt('signTitle')) + '</div>' +
+        '<div class="c-sub">' + wt('readToday') + todayRead + wt('readToday2') + fmtNum(State.data.points) + '</div></div>' +
         '<button class="btn btn-sm ' + (signed ? '' : 'btn-primary') + '" id="home-sign" ' + (signed ? 'disabled' : '') + '>' +
-        (signed ? '已签' : '签到 +2') + '</button>' +
+        (signed ? wt('signed') : wt('sign')) + '</button>' +
       '</div>' +
 
       '<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:10px">' +
         '<div style="width:38px;height:38px;border-radius:12px;background:var(--brand-soft);display:grid;place-items:center;color:var(--brand)">' + ico('ai', 19) + '</div>' +
-        '<div style="flex:1"><div style="font-size:13px;font-weight:700">问一问青大百科</div>' +
-        '<div class="tiny muted">不知道从哪查？用一句话问 AI</div></div>' +
-        '<button class="btn btn-sm btn-soft" data-nav="#/ai">去提问</button>' +
+        '<div style="flex:1"><div style="font-size:13px;font-weight:700">' + wt('askTitle') + '</div>' +
+        '<div class="tiny muted">' + wt('askSub') + '</div></div>' +
+        '<button class="btn btn-sm btn-soft" data-nav="#/ai">' + wt('askGo') + '</button>' +
       '</div>' +
 
-      '<div class="home-foot">数据来自 QDU-Wiki 开源百科 · 内容仅供学习参考<br>共 ' +
-      fmtNum(CHUNKS.length) + ' 个知识小节，持续更新<br>' +
-      '<span style="opacity:.7">非官方校园指南 · 与青岛大学官方无关</span></div>' +
+      '<div class="home-foot">' + (lang === 'en'
+        ? 'Data from the open-source QDU-Wiki · for reference only<br>' + fmtNum(CHUNKS.length) + ' knowledge sections, updated regularly<br><span style="opacity:.7">Unofficial campus guide · not affiliated with QDU</span>'
+        : '数据来自 QDU-Wiki 开源百科 · 内容仅供学习参考<br>共 ' + fmtNum(CHUNKS.length) + ' 个知识小节，持续更新<br><span style="opacity:.7">非官方校园指南 · 与青岛大学官方无关</span>') + '</div>' +
     '</div>' +
     wikiStatsModalHtml() +
     wikiQuickPopHtml()
@@ -386,8 +527,9 @@ function startHeroTyping() {
   stopHeroTyping();
   const el = $('#hero-type');
   if (!el) return;
+  const phrases = wikiLang() === 'en' ? WIKI_HERO_PHRASES_EN : WIKI_HERO_PHRASES;
   WIKI_TYPE.el = el;
-  WIKI_TYPE.pool = WIKI_HERO_PHRASES.slice().sort(() => Math.random() - 0.5);
+  WIKI_TYPE.pool = phrases.slice().sort(() => Math.random() - 0.5);
   el.textContent = '';
   const cursor = document.createElement('span');
   cursor.className = 'cursor';
@@ -399,7 +541,7 @@ function startHeroTyping() {
   let deleting = false;
 
   function nextPhrase() {
-    if (!WIKI_TYPE.pool.length) WIKI_TYPE.pool = WIKI_HERO_PHRASES.slice().sort(() => Math.random() - 0.5);
+    if (!WIKI_TYPE.pool.length) WIKI_TYPE.pool = (wikiLang() === 'en' ? WIKI_HERO_PHRASES_EN : WIKI_HERO_PHRASES).slice().sort(() => Math.random() - 0.5);
     return WIKI_TYPE.pool.shift();
   }
 
@@ -681,25 +823,34 @@ Pages.home.after = function () {
 
 /* ---------- 分类 ---------- */
 Pages.categories = function () {
-  const cn = CATS.filter((c) => !/^English/.test(c.n || ''));
-  const en = CATS.filter((c) => /^English/.test(c.n || ''));
-  const max = Math.max.apply(null, CATS.map((c) => c.c || 1));
-  const card = (c, idx) => (
-    '<button class="cat-card" data-nav="#/category/' + idx + '">' +
-      '<span class="c-name">' + esc(c.n) + '</span>' +
-      '<span class="c-meta">' + PAGES.filter((p) => p.c === c.n).length + ' 个页面 · ' + c.c + ' 个小节</span>' +
-      '<span class="c-bar"><i style="width:' + Math.round((c.c / max) * 100) + '%"></i></span>' +
-    '</button>'
-  );
+  const lang = wikiLang();
+  const list = catsForLang(lang);
+  const max = Math.max.apply(null, list.map((c) => c.c || 1).concat([1]));
+  const card = (c) => {
+    const name = catDisplayName(c);
+    const pages = PAGES.filter((p) => p.c === c.n);
+    const previewPages = pages.filter((p) => p.t && p.t !== name && p.t !== '贡献' && p.t !== 'Contributors');
+    const preview = previewPages.slice(0, 3).map((p) => p.t).join(' · ');
+    return '<button class="cat-card" data-nav="#/category/' + CATS.indexOf(c) + '">' +
+      '<span class="cat-ico">' + (WIKI_CAT_ICONS[name] || '📖') + '</span>' +
+      '<span class="cat-main">' +
+        '<span class="c-name">' + esc(name) + '</span>' +
+        '<span class="c-meta">' + pages.length + ' ' + wt('pages') + ' · ' + c.c + ' ' + wt('sections') + '</span>' +
+        (preview ? '<span class="c-pages">' + esc(preview) + '</span>' : '') +
+        '<span class="c-bar"><i style="width:' + Math.max(4, Math.round((c.c / max) * 100)) + '%"></i></span>' +
+      '</span>' +
+      '<span class="c-go">›</span>' +
+    '</button>';
+  };
   return (
     topbarHtml() +
     '<div class="page">' +
-      '<div class="section-head" style="margin-top:16px"><div class="section-title">分类浏览</div>' +
-      '<div class="section-sub">像翻书一样逛校园</div></div>' +
-      '<div class="cat-grid">' + cn.map((c) => card(c, CATS.indexOf(c))).join('') + '</div>' +
-      (en.length ? '<div class="section-head" style="margin-top:24px"><div class="section-title">English</div>' +
-        '<div class="section-sub">英文版条目</div></div><div class="cat-grid">' +
-        en.map((c) => card(c, CATS.indexOf(c))).join('') + '</div>' : '') +
+      '<div class="section-head" style="margin-top:16px"><div class="section-title">' + wt('catTitle') + '</div>' +
+      '<div class="section-sub">' + wt('catSub') + '</div></div>' +
+      '<div class="cat-list">' + list.map(card).join('') + '</div>' +
+      '<div class="tiny muted center" style="padding:18px 0 8px">' +
+        (lang === 'en' ? 'English content is maintained alongside the Chinese original.' : '英文内容与中文原版同步维护，点击上方按钮切换。') +
+      '</div>' +
     '</div>'
   );
 };
@@ -711,17 +862,17 @@ Pages.category = function (route) {
   const list = PAGES.filter((p) => p.c === cat.n);
   return (
     '<div class="detail-top"><button class="icon-btn" data-nav="back" aria-label="返回">' + ico('back', 18) + '</button>' +
-      '<div class="grow"><div class="detail-top-title">' + esc(cat.n) + '</div></div>' +
+      '<div class="grow"><div class="detail-top-title">' + esc(catDisplayName(cat)) + '</div></div>' +
       '<button class="icon-btn" data-nav="#/search" aria-label="搜索">' + ico('search', 17) + '</button>' +
     '</div>' +
     '<div class="page">' +
-      '<div style="padding:10px 0 4px"><div class="article-cat">CATEGORY · ' + cat.c + ' SECTIONS</div>' +
-      '<div class="article-title" style="font-size:25px">' + esc(cat.n) + '</div>' +
-      '<div class="small muted">' + list.length + ' 个页面，共 ' + cat.c + ' 个知识小节</div></div>' +
+      '<div style="padding:10px 0 4px"><div class="article-cat">' + wt('catEyebrow') + ' · ' + cat.c + (wikiLang() === 'en' ? ' SECTIONS' : ' 个小节') + '</div>' +
+      '<div class="article-title" style="font-size:25px">' + esc(catDisplayName(cat)) + '</div>' +
+      '<div class="small muted">' + list.length + wt('pageWord') + cat.c + wt('pageWord2') + '</div></div>' +
       '<div class="section">' +
         list.map((p) => (
           '<button class="card card-link" style="width:100%;text-align:left;margin-bottom:9px" data-nav="#/page/' + p.i + '">' +
-            '<div class="row"><span class="tag">' + (p.n || 1) + ' 节</span>' +
+            '<div class="row"><span class="tag">' + (p.n || 1) + wt('sectionWord') + '</span>' +
             '<span class="tiny muted" style="margin-left:auto">' + esc(p.u || '') + '</span></div>' +
             '<div style="font-family:var(--serif);font-size:17px;font-weight:700;margin:7px 0 5px">' + esc(p.t) + '</div>' +
             '<div class="small" style="color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' +
@@ -736,6 +887,7 @@ Pages.category = function (route) {
 /* ---------- 搜索 ---------- */
 const SEARCH_HISTORY_KEY = 'qdu_wiki_search_history_v1';
 const HOT_WORDS = ['宿舍', '食堂', '选课', '转专业', '医保', '校园网', '军训', '快递', '图书馆', '奖学金'];
+const HOT_WORDS_EN = ['dorm', 'dining', 'courses', 'major transfer', 'health', 'network', 'military training', 'delivery', 'library', 'scholarship'];
 
 function searchHistory() {
   const list = Store.get(SEARCH_HISTORY_KEY, []);
@@ -750,18 +902,19 @@ function pushSearchHistory(q) {
 }
 
 Pages.search = function (route) {
+  const lang = wikiLang();
   const q = route.query.q || '';
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = q ? searchChunks(q, 60) : [];
-  const pageHits = q ? searchPages(q, 8) : [];
+  const hits = q ? searchChunks(q, 60, lang) : [];
+  const pageHits = q ? searchPages(q, 8, lang) : [];
   const hist = searchHistory();
   const pageResults = pageHits.length ? (
-    '<div class="section"><div class="section-head"><div class="section-title" style="font-size:15px">相关页面</div></div>' +
+    '<div class="section"><div class="section-head"><div class="section-title" style="font-size:15px">' + (lang === 'en' ? 'Matching pages' : '相关页面') + '</div></div>' +
     pageHits.map(({ p }) => (
       '<button class="related-item" style="width:100%;text-align:left;margin-bottom:7px" data-nav="#/page/' + p.i + '">' +
         '<span class="r-ico">' + ico('book', 16) + '</span>' +
         '<span class="r-main"><span class="r-name">' + highlight(p.t, terms) + '</span>' +
-        '<span class="r-meta">' + esc(p.c) + ' · ' + (p.n || 1) + ' 节</span></span>' +
+        '<span class="r-meta">' + esc(catDisplayName({ n: p.c })) + ' · ' + (p.n || 1) + wt('sectionWord') + '</span></span>' +
         ico('chevron', 14) +
       '</button>'
     )).join('') + '</div>'
@@ -773,38 +926,39 @@ Pages.search = function (route) {
       '<div class="search-input-wrap">' +
         '<span class="icon">' + ico('search', 18) + '</span>' +
         '<input class="input search-input" id="search-input" type="search" enterkeyhint="search" ' +
-          'placeholder="搜词条、页面、分类…" value="' + escAttr(q) + '">' +
+          'placeholder="' + escAttr(wt('searchPh2')) + '" value="' + escAttr(q) + '">' +
         (q ? '<button class="search-clear" id="search-clear" aria-label="清空">✕</button>' : '') +
       '</div>' +
     '</div>' +
     '<div class="page">' +
       (!q ? (
         '<div class="section">' +
-          '<div class="section-head"><div class="section-title" style="font-size:15px">大家都在搜</div></div>' +
-          '<div class="hotwords">' + HOT_WORDS.map((w) =>
+          '<div class="section-head"><div class="section-title" style="font-size:15px">' + wt('hotWords') + '</div></div>' +
+          '<div class="hotwords">' + (lang === 'en' ? HOT_WORDS_EN : HOT_WORDS).map((w) =>
             '<button class="chip" data-search-word="' + escAttr(w) + '">' + esc(w) + '</button>').join('') + '</div>' +
         '</div>' +
-        (hist.length ? '<div class="section"><div class="section-head"><div class="section-title" style="font-size:15px">搜索历史</div>' +
-          '<button class="section-more" id="clear-history">清空</button></div>' +
+        (hist.length ? '<div class="section"><div class="section-head"><div class="section-title" style="font-size:15px">' + wt('history') + '</div>' +
+          '<button class="section-more" id="clear-history">' + wt('clear') + '</button></div>' +
           '<div class="hotwords">' + hist.map((w) =>
           '<button class="chip" data-search-word="' + escAttr(w) + '">' + esc(w) + '</button>').join('') + '</div></div>' : '') +
         '<div class="section"><div class="card" style="text-align:center;padding:22px 16px">' +
           '<div style="font-size:26px">🔎</div>' +
-          '<div class="small" style="margin-top:6px;color:var(--ink-2)">输入关键词，一次搜遍 ' + CHUNKS.length + ' 个知识小节</div>' +
-          '<div class="tiny muted" style="margin-top:3px">支持多个关键词，用空格分隔</div>' +
+          '<div class="small" style="margin-top:6px;color:var(--ink-2)">' + wt('searchHint') + CHUNKS.length + wt('searchHint2') + '</div>' +
+          '<div class="tiny muted" style="margin-top:3px">' + wt('searchHint3') + '</div>' +
         '</div></div>'
       ) : (
         pageResults +
-        '<div class="search-meta">找到 ' + hits.length + ' 条相关内容' + (hits.length >= 60 ? '（仅显示前 60 条）' : '') + '</div>' +
+        '<div class="search-meta">' + wt('found') + hits.length + wt('found2') + (hits.length >= 60 ? wt('found3') : '') + '</div>' +
         (hits.length ? hits.map(({ c }) => {
           const p = pageOfChunk(c);
           return '<button class="hit" style="width:100%;text-align:left" data-nav="#/page/' + c.pg + '?c=' + c.i + '">' +
             '<div class="hit-title">' + highlight(c.t, terms) + '</div>' +
-            '<div class="hit-path">' + highlight((p ? p.t : c.p) + ' · ' + c.c, terms) + '</div>' +
+            '<div class="hit-path">' + highlight((p ? p.t : c.p) + ' · ' + catDisplayName({ n: c.c }), terms) + '</div>' +
             '<div class="hit-text">' + highlight(excerpt(c.s, 110), terms) + '</div>' +
           '</button>';
-        }).join('') : emptyBox('🫥', '没有找到「' + q + '」相关内容，换个词试试') +
-          '<div class="center" style="margin-top:12px"><button class="btn btn-sm btn-primary" id="search-request">求补充「' + esc(q) + '」</button></div>')
+        }).join('') : emptyBox('🫥', wt('noResult')) +
+          '<div class="center" style="margin-top:12px"><button class="btn btn-sm btn-primary" id="search-request">' +
+          (lang === 'en' ? 'Request “' + esc(q) + '”' : '求补充「' + esc(q) + '」') + '</button></div>')
       )) +
     '</div>'
   );

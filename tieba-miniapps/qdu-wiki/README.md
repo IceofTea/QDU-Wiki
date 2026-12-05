@@ -171,7 +171,7 @@ node shared/build.mjs wiki
 
 ## 六、测试记录
 
-已使用 Playwright（Chromium 1234）在 390×844 下完成 17 个场景：
+已使用 Playwright（Chromium 1234）在 320 / 390 / 430 宽度下完成 21 个场景：
 
 - 首页、分类、分类详情、搜索、词条详情、详情底部
 - 我的、设置、学习报告、社区四个 tab

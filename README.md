@@ -14,10 +14,12 @@
 
 本站提供百度贴吧「小应用」版本：单文件 H5，保留分类、搜索、词条详情、评论、纠错投稿、笔记、AI 问答等能力，并在贴吧 App 内支持云同步、排行榜与分享。
 
-- 源码与构建：`tieba-miniapps/`
-- 上传说明：[`tieba-miniapps/docs/上传指南.md`](tieba-miniapps/docs/上传指南.md)
-- 开发复盘：[`tieba-miniapps/docs/开发复盘与平台建议.md`](tieba-miniapps/docs/开发复盘与平台建议.md)
-- 构建：`node tieba-miniapps/shared/build.mjs wiki`（产物 `tieba-miniapps/qdu-wiki/dist/QDU-Wiki-Tieba.html`）
+> **迁移通知（2026-12）**：贴吧小应用的源码、构建与版本说明已迁到独立仓库 [IceofTea/QDU-Tieba-Miniapps](https://github.com/IceofTea/QDU-Tieba-Miniapps)。本仓库的 `tieba-miniapps/` 仅作历史归档，不再接收更新。
+
+- 源码与构建：[IceofTea/QDU-Tieba-Miniapps](https://github.com/IceofTea/QDU-Tieba-Miniapps)
+- 上传说明：[独立仓库 docs/上传指南.md](https://github.com/IceofTea/QDU-Tieba-Miniapps/blob/main/docs/%E4%B8%8A%E4%BC%A0%E6%8C%87%E5%8D%97.md)
+- 开发复盘：[独立仓库 docs/开发复盘与平台建议.md](https://github.com/IceofTea/QDU-Tieba-Miniapps/blob/main/docs/%E5%BC%80%E5%8F%91%E5%A4%8D%E7%9B%98%E4%B8%8E%E5%B9%B3%E5%8F%B0%E5%BB%BA%E8%AE%AE.md)
+- 构建：在独立仓库根目录执行 `node shared/build.mjs wiki`（产物 `qdu-wiki/dist/QDU-Wiki-Tieba.html`）
 
 > 贴吧小应用为非官方版本，数据与本站同源；上线进度以贴吧开放平台审核结果为准。
 

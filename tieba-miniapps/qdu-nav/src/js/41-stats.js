@@ -34,7 +34,9 @@ function statPanel(title, rows, opt) {
     '<div class="stat-panel-title">' + esc(title) + '</div>' +
     rows.map((r) => {
       const w = Math.max(3, Math.round((Number(r.value) || 0) / max * 100));
-      return '<div class="stat-bar-row">' +
+      const jump = opt.clickable && r.room;
+      return '<div class="stat-bar-row' + (jump ? ' clickable' : '') + '"' +
+        (jump ? ' data-room-jump="' + escAttr(r.room) + '" role="button" tabindex="0"' : '') + '>' +
         '<div class="sbr-head">' +
           '<span class="sbr-label" title="' + escAttr(r.label) + '">' + esc(r.label) + '</span>' +
           '<span class="sbr-val">' + esc(r.text) + '</span>' +
@@ -92,11 +94,14 @@ Pages.stats = function () {
     text: statNum(t.count)
   }));
 
-  const roomRows = (s.hotRooms || []).map((r) => ({
-    label: r.name,
-    value: r.periods,
-    text: r.periods + ' 节 · ' + statShare(r.periods, total) + '%'
-  }));
+  const roomRows = (s.hotRooms || [])
+    .filter((r) => r && r.name && !/不排教室|线上/.test(r.name))
+    .map((r) => ({
+      label: r.name,
+      value: r.periods,
+      text: r.periods + ' 节 · ' + statShare(r.periods, total) + '%',
+      room: r.name
+    }));
 
   const teacherRows = (s.hotTeachers || []).map((r) => ({
     label: r.name,
@@ -153,8 +158,8 @@ Pages.stats = function () {
     '</div>' +
     '<div class="page" style="padding-top:4px">' +
       '<div class="stats-head">' +
-        '<div class="stats-title">校园热度 · 课程数据洞察</div>' +
-        '<div class="stats-sub">从近 ' + terms.length + ' 个学期课程总表（' + total + ' 条排课）看校园进度</div>' +
+        '<div class="stats-title">数据洞察</div>' +
+        '<div class="stats-sub">从近 ' + terms.length + ' 个学期课程总表（' + total + '条排课）看校园进度</div>' +
       '</div>' +
 
       '<div class="stat-kpis">' +
@@ -177,7 +182,8 @@ Pages.stats = function () {
 
       statPanel('热门教室', roomRows, {
         color: STATS_COLORS.room,
-        note: '排课最多的教室，去自习可以避开这些时段。'
+        note: '排课最多的教室，点击可查看该教室本周课表；去自习可以避开这些时段。',
+        clickable: true
       }) +
 
       statPanel('热门教师', teacherRows, {
@@ -225,11 +231,22 @@ Pages.stats = function () {
 
 Pages.stats.after = function () {
   const btn = document.getElementById('stats-share');
-  if (!btn) return;
-  btn.onclick = () => TB.share({
-    title: '青大课程数据洞察 · 近 8 学期 57750 条排课',
-    desc: '最忙校区、最忙星期、热门教室与教师，一张图看懂青大排课',
-    img: 'https://iceoftea.github.io/QDU-Nav/logo.png',
-    url_query: { target_page: 'stats' }
+  if (btn) {
+    btn.onclick = () => TB.share({
+      title: '青大课程数据洞察 · 近 8 学期 57750 条排课',
+      desc: '最忙校区、最忙星期、热门教室与教师，一张图看懂青大排课',
+      img: 'https://iceoftea.github.io/QDU-Nav/logo.png',
+      url_query: { target_page: 'stats' }
+    });
+  }
+  $$('[data-room-jump]').forEach((el) => {
+    const go = () => {
+      TT.pendingRoom = el.getAttribute('data-room-jump');
+      location.hash = '#/timetable/rooms';
+    };
+    el.onclick = go;
+    el.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    };
   });
 };

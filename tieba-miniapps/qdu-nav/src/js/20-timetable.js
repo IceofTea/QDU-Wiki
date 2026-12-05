@@ -11,6 +11,7 @@ const TT = {
   roomPeriod: currentPeriod(),
   roomCampus: 'all',
   roomBuilding: 'all',
+  pendingRoom: null,
   calIdx: 0
 };
 
@@ -630,9 +631,12 @@ function openRoomModal(room) {
     )).join('') : '<div class="small muted">今天没有排课</div>') +
     '<div style="font-size:13px;font-weight:700;margin:12px 0 6px">本周课程</div>' +
     (list.length ? list.map((c) => (
-      '<div class="row" style="padding:4px 0"><span class="tiny" style="width:34px;color:var(--brand);font-weight:700">' + weekdayName(c.d).replace('周', '') + '</span>' +
-      '<span class="small" style="flex:1">第 ' + c.s + '-' + c.e + ' 节 · ' + esc(c.c) + '</span>' +
-      '<span class="tiny muted">' + esc(c.cls || '') + '</span></div>'
+      '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line);align-items:flex-start">' +
+      '<span class="tiny" style="flex:0 0 34px;color:var(--brand);font-weight:700;line-height:1.7">' + weekdayName(c.d).replace('周', '') + '</span>' +
+      '<span style="flex:1;min-width:0">' +
+        '<b class="small" style="display:block;line-height:1.5">第 ' + c.s + '-' + c.e + ' 节 · ' + esc(c.c) + '</b>' +
+        (c.cls ? '<span class="tiny muted" style="display:block;margin-top:1px;line-height:1.55">' + esc(c.cls) + '</span>' : '') +
+      '</span></div>'
     )).join('') : '<div class="small muted">本周没有课程</div>');
   openModal(modalShell('教室占用', body,
     '<button class="btn" id="rm-copy">复制教室名</button>' +
@@ -738,6 +742,11 @@ function ttRoomsAfter() {
   $$('[data-room]').forEach((btn) => {
     btn.onclick = () => openRoomModal(btn.getAttribute('data-room'));
   });
+  if (TT.pendingRoom) {
+    const room = TT.pendingRoom;
+    TT.pendingRoom = null;
+    openRoomModal(room);
+  }
 }
 
 /* ---------- 校历 ---------- */

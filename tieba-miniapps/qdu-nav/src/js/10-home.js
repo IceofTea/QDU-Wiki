@@ -128,7 +128,7 @@ Pages.home = function () {
         '<button class="section-more" data-nav="#/tools">更多 →</button></div>' +
         '<div class="app-grid">' + APPS.map((a) => (
           '<button class="app-tile" data-nav="' + appHref(a.id) + '">' +
-            '<span class="a-icon" style="background:' + escAttr((a.color || '#145c86') + '16') + '">' + a.icon + '</span>' +
+            '<span class="a-icon" style="background:' + escAttr((a.color || '#1b66c9') + '16') + '">' + a.icon + '</span>' +
             '<span class="a-name">' + esc(a.title) + '</span></button>'
         )).join('') + '</div>' +
       '</div>' +

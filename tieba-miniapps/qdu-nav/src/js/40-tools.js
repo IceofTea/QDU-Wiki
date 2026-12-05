@@ -23,7 +23,7 @@ Pages.tools = function () {
     .filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i)
     .slice(0, 4);
   const quickExtra = [
-    { id: 'search', title: '全局搜索', desc: '课程 / 通知 / 问答', icon: '🔎', color: '#145c86', href: '#/search', group: '服务' },
+    { id: 'search', title: '全局搜索', desc: '课程 / 通知 / 问答', icon: '🔎', color: '#1b66c9', href: '#/search', group: '服务' },
     { id: 'rank', title: '贡献榜', desc: '看看谁在建设校园', icon: '🏆', color: '#b8862e', href: '#/rank', group: '服务' },
     { id: 'about', title: '关于', desc: '数据来源与致谢', icon: 'ℹ️', color: '#5d6b7a', href: '#/about', group: '服务' }
   ];
@@ -710,11 +710,11 @@ function ledgerPage() {
   return toolTop('生活费记账', '本月 · ' + s.day + '/' + s.days + ' 天',
       '<button class="icon-btn" id="ledger-budget" aria-label="预算">⚙️</button>') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#0c3b56,#1b7f86);color:#fff;border:0;padding:18px">' +
+      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0;padding:18px">' +
         '<div class="tiny" style="opacity:.7;letter-spacing:.18em">本月结余</div>' +
         '<div style="font-family:var(--serif);font-size:38px;font-weight:800;line-height:1.15;margin-top:4px">¥ ' + fmtNum(Math.round(s.left)) + '</div>' +
         '<div class="tiny" style="opacity:.72;margin-top:2px">预算 ¥' + fmtNum(s.budget) + ' · 已花 ¥' + fmtNum(Math.round(s.out)) + '</div>' +
-        '<div class="bar-track" style="margin-top:12px;background:rgba(255,255,255,.18)"><i style="width:' + clamp(s.out / (s.budget || 1) * 100, 0, 100) + '%;background:#7ee0c8"></i></div>' +
+        '<div class="bar-track" style="margin-top:12px;background:rgba(255,255,255,.18)"><i style="width:' + clamp(s.out / (s.budget || 1) * 100, 0, 100) + '%;background:#8ecbff"></i></div>' +
         '<div class="row" style="margin-top:12px;gap:8px">' +
           '<div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px"><b style="font-size:15px">' + fmtNum(Math.round(s.avg)) + '</b><span style="font-size:9px;opacity:.66;display:block">日均支出</span></div>' +
           '<div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px"><b style="font-size:15px">' + (s.avg ? Math.max(0, Math.floor(s.left / s.avg)) : '—') + '</b><span style="font-size:9px;opacity:.66;display:block">预计可用天数</span></div>' +

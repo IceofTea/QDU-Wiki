@@ -98,6 +98,14 @@ function absWikiUrl(href) {
   if (/^https?:\/\//i.test(h)) return h;
   return SITE + h.replace(/^\//, '');
 }
+function absAssetUrl(src, base) {
+  const h = decodeEntities(src || '').trim();
+  if (!h) return '';
+  if (/^https?:\/\//i.test(h)) return h;
+  try {
+    return new URL(h, SITE + String(base || '')).href;
+  } catch { return ''; }
+}
 function normTitle(s) {
   return stripTags(s).replace(/[\s·:：,，.。!！?？()（）\[\]【】"“”'‘’&]/g, '').toLowerCase();
 }
@@ -105,8 +113,9 @@ function normTitle(s) {
 /**
  * 把 MkDocs 渲染后的 article HTML 转成小应用可渲染的 Markdown 子集。
  * kb.json 的 s 只是 120 字搜索摘要，详情页需要从 site/ 回填完整正文。
+ * base 为当前页面在 site/ 下的目录（如 live/dorm/），用于解析图片相对路径。
  */
-function htmlToMd(html) {
+function htmlToMd(html, base) {
   let s = String(html || '');
   s = s.replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
@@ -118,7 +127,7 @@ function htmlToMd(html) {
     const tm = inner.match(/<p class="admonition-title">([\s\S]*?)<\/p>/i);
     const title = tm ? stripTags(tm[1]).replace(/"/g, '') : '';
     const body = inner.replace(/<p class="admonition-title">[\s\S]*?<\/p>/i, '');
-    const md = htmlToMd(body).replace(/\s+/g, ' ').trim();
+    const md = htmlToMd(body, base).replace(/\s+/g, ' ').trim();
     return '\n\n!!! ' + kind + (title ? ' "' + title + '"' : '') + ' ' + md + '\n\n';
   });
   // 表格 → Markdown 表格
@@ -154,23 +163,32 @@ function htmlToMd(html) {
       const text = stripTags(t);
       return url ? '[' + text + '](' + url + ')' : text;
     })
-    .replace(/<img[^>]*>/gi, '')
+    .replace(/<img[^>]*>/gi, (tag) => {
+      const src = (tag.match(/\ssrc=["']([^"']*)["']/i) || [])[1] || '';
+      const alt = stripTags((tag.match(/\salt=["']([^"']*)["']/i) || [])[1] || '图片');
+      const probe = decodeEntities(src) + ' ' + alt;
+      // 二维码类图片涉及导流与隐私，不在小应用内展示
+      if (/二维码|QQ群|qq群/i.test(probe)) return '\n\n（图片：' + alt + '，请到主站查看）\n\n';
+      const url = absAssetUrl(src, base);
+      return url ? '\n\n![' + alt.replace(/[[\]]/g, '') + '](' + url + ')\n\n' : '\n\n（图片：' + alt + '）\n\n';
+    })
     .replace(/<[^>]+>/g, '');
   s = decodeEntities(s);
   return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** 按 h2/h3/h4 拆分 article；第一段是标题前的 intro */
+/** 按 h2/h3/h4 拆分 article；第一段是标题前的 intro；保留 heading id 用于精确匹配 */
 function wikiSections(article) {
   const parts = [];
-  const re = /<h([234])[^>]*>([\s\S]*?)<\/h\1>/gi;
-  let last = 0, title = '', m;
+  const re = /<h([234])([^>]*)>([\s\S]*?)<\/h\1>/gi;
+  let last = 0, title = '', id = '', m;
   while ((m = re.exec(article))) {
-    parts.push({ title, html: article.slice(last, m.index) });
-    title = stripTags(m[2]);
+    parts.push({ title, id, html: article.slice(last, m.index) });
+    title = stripTags(m[3]);
+    id = (m[2].match(/\sid=["']([^"']+)["']/i) || [])[1] || '';
     last = re.lastIndex;
   }
-  parts.push({ title, html: article.slice(last) });
+  parts.push({ title, id, html: article.slice(last) });
   return parts;
 }
 
@@ -178,6 +196,7 @@ function wikiSections(article) {
 function enrichWikiChunks(chunks) {
   const cache = new Map();
   const missed = [];
+  const shortList = [];
   let filled = 0;
   let stillShort = 0;
   for (const c of chunks) {
@@ -194,20 +213,23 @@ function enrichWikiChunks(chunks) {
     }
     if (!secs.length) continue;
     const key = normTitle(c.t);
-    let part = secs.find((p) => p.title && normTitle(p.title) === key);
+    const frag = decodeURIComponent(String(c.u || '').split('#')[1] || '');
+    let part = frag ? secs.find((p) => p.id && p.id === frag) : null;
+    if (!part) part = secs.find((p) => p.title && normTitle(p.title) === key);
     if (!part && normTitle(c.t) === normTitle(c.p)) part = secs.find((p) => !p.title);
     if (!part) {
       part = secs.find((p) => p.title && (normTitle(p.title).includes(key) || key.includes(normTitle(p.title))));
     }
     if (!part) { missed.push((c.p || '') + ' / ' + c.t); continue; }
-    const md = htmlToMd(part.html);
+    const md = htmlToMd(part.html, u);
     if (md && md.length > String(c.s || '').length) { c.s = md; filled++; }
     else {
       missed.push((c.p || '') + ' / ' + c.t);
-      if (String(c.s || '').length >= 115) stillShort++;
+      if (String(c.s || '').length >= 115) { stillShort++; shortList.push((c.p || '') + ' / ' + c.t); }
     }
   }
   console.log('  Wiki 正文回填：' + filled + ' / ' + chunks.length + ' 块；仍为 120 字摘要：' + stillShort);
+  if (shortList.length) console.log('  仍为摘要：' + shortList.join('；'));
   if (missed.length) console.log('  未回填示例：' + missed.slice(0, 12).join('；') + (missed.length > 12 ? ' …' : ''));
   return chunks;
 }

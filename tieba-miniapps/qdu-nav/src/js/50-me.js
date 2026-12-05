@@ -57,7 +57,7 @@ function meMainPage() {
       title: '更多', items: [
         { icon: '🏆', name: '贡献排行榜', desc: '和同学一起建设校园', href: '#/rank' },
         { icon: '⚙️', name: '设置', desc: '深色模式 · 字号 · 数据', href: '#/me/settings' },
-        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.12.0 · 数据来源与致谢', href: '#/about' }
+        { icon: 'ℹ️', name: '关于青大导航', desc: 'v1.13.0 · 数据来源与致谢', href: '#/about' }
       ]
     }
   ];
@@ -116,7 +116,7 @@ function meMainPage() {
         '<button class="btn btn-sm btn-soft" style="flex:1" id="me-invite">邀请好友</button>' +
         '<button class="btn btn-sm" style="flex:0 0 58px" id="me-about" aria-label="关于">ℹ️</button>' +
       '</div>' +
-      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.12.0<br>' +
+      '<div class="tiny muted center" style="padding:20px 0 12px;line-height:1.8">青大导航 · 贴吧小应用 v1.13.0<br>' +
         '数据本地优先 · 云端仅保存你的个人设置与内容</div>' +
     '</div>';
 }
@@ -347,7 +347,7 @@ function meReportPage() {
   const got = ach.filter((x) => x.got).length;
   return toolTop('使用报告', '在青大的第 ' + days + ' 天') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#0c3b56,#1b7f86);color:#fff;border:0;padding:20px">' +
+      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0;padding:20px">' +
         '<div class="tiny" style="opacity:.7;letter-spacing:.18em">SEMESTER REPORT</div>' +
         '<div style="font-size:20px;font-weight:800;margin-top:5px">' + esc(DATA.semester || '') + '</div>' +
         '<div class="tiny" style="opacity:.72;margin-top:4px">' + days + ' 天校园足迹 · ' + fmtNum(State.data.points) + ' 贡献积分</div>' +
@@ -450,7 +450,7 @@ function meSettingsPage() {
         '· 校园墙内容会公开显示，请勿发布隐私信息。<br>' +
         '· 清空本机数据不会删除已发布的校园墙帖子。' +
       '</div></div>' +
-      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.12.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
+      '<div class="tiny muted center" style="padding:18px 0">青大导航 v1.13.0 · Build ' + String(DATA.gen || '').replace(/-/g, '') + '</div>' +
     '</div>';
 }
 

@@ -215,8 +215,8 @@ function drawTimetablePoster(canvas) {
   const week = teachingWeek();
   const list = myWeekCourses(week);
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#0a2740');
-  g.addColorStop(.58, '#145c86');
+  g.addColorStop(0, '#0f2f5e');
+  g.addColorStop(.58, '#1b66c9');
   g.addColorStop(1, '#1a7f83');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
@@ -275,7 +275,7 @@ function drawTimetablePoster(canvas) {
     const perDay = Math.max(1, Math.min(4, Math.floor(((maxY - 400) / days.length - 52) / 38)));
     for (const d of days) {
       const arr = byDay[d];
-      ctx.fillStyle = '#7ee0c8';
+      ctx.fillStyle = '#8ecbff';
       ctx.font = 'bold 28px "Microsoft YaHei", sans-serif';
       ctx.fillText(weekdayName(d), 70, y);
       ctx.fillStyle = 'rgba(255,255,255,.42)';
@@ -319,7 +319,7 @@ function drawTimetablePoster(canvas) {
 
 function openTimetablePoster() {
   openModal(modalShell('分享我的课表',
-    '<canvas id="tt-poster" style="width:100%;border-radius:16px;display:block;background:#0a2740"></canvas>' +
+    '<canvas id="tt-poster" style="width:100%;border-radius:16px;display:block;background:#0f2f5e"></canvas>' +
     '<div class="tiny muted center" style="margin-top:8px">3:4 竖版卡片 · 1080×1440 · 第 ' + teachingWeek() + ' 周</div>',
     '<button class="btn" id="tt-poster-save">保存图片</button>' +
     '<button class="btn btn-primary" id="tt-poster-pub">分享到贴吧</button>'

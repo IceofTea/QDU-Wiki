@@ -286,6 +286,7 @@ function mdInline(text) {
   let s = esc(text);
   s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
   s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy" decoding="async">');
   s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
   return s;
 }
@@ -321,8 +322,8 @@ function parseTableText(text) {
   return { before, html, after: '' };
 }
 
-const CALLOUT_LABEL = { note: '提示', tip: '小贴士', warning: '注意', quote: '原文', info: '说明', danger: '重要', caution: '当心', important: '重点' };
-const CALLOUT_RE = /!!!\s*(note|tip|warning|quote|info|danger|caution|important)\s*(?:"([^"]*)")?\s*/g;
+const CALLOUT_LABEL = { note: '提示', tip: '小贴士', warning: '注意', quote: '原文', info: '说明', danger: '重要', caution: '当心', important: '重点', example: '示例' };
+const CALLOUT_RE = /!!!\s*(note|tip|warning|quote|info|danger|caution|important|example)\s*(?:"([^"]*)")?\s*/g;
 
 /** 压平后的 kb 文本里提示块常与正文挤在同一行；按句末切出提示正文，剩余内容还原为普通段落 */
 function calloutCut(body) {
@@ -461,7 +462,7 @@ function plainText(s) {
   return String(s || '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/!!!\s*(note|tip|warning|quote|info|danger|caution|important)\s*(?:"[^"]*")?/g, ' ')
+    .replace(/!!!\s*(note|tip|warning|quote|info|danger|caution|important|example)\s*(?:"[^"]*")?/g, ' ')
     .replace(/\s*:?-{3,}:?\s*/g, ' ')
     .replace(/[#>*`|]/g, '')
     .replace(/\s+/g, ' ')

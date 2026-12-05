@@ -601,7 +601,7 @@ function drawWikiPoster(canvas, page) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#143e33'); g.addColorStop(.55, '#1e5b49'); g.addColorStop(1, '#2b6d57');
+  g.addColorStop(0, '#241d52'); g.addColorStop(.55, '#3f337b'); g.addColorStop(1, '#4a3f8f');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
   // 纹理
@@ -690,7 +690,7 @@ function roundRect(ctx, x, y, w, h, r) {
 
 function openPosterModal(page) {
   openModal(modalShell('生成词条海报',
-    '<canvas id="poster-canvas" style="width:100%;border-radius:16px;display:block;background:#143e33"></canvas>' +
+    '<canvas id="poster-canvas" style="width:100%;border-radius:16px;display:block;background:#241d52"></canvas>' +
     '<div class="tiny muted center" style="margin-top:8px">3:4 竖版海报 · 1080×1440</div>',
     '<button class="btn" id="poster-save">保存图片</button>' +
     '<button class="btn btn-primary" id="poster-publish">分享到贴吧</button>'

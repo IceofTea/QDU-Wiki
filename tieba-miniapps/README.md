@@ -10,7 +10,7 @@
 
 | 应用 | 建议名称 | 产物 | 体积 | 说明 |
 | --- | --- | --- | --- | --- |
-| 青大百科 | 青大百科（4 字） | `qdu-wiki/dist/QDU-Wiki-Tieba.html` | 约 544 KB | 973 个知识小块 / 82 个页面 / 18 个分类 |
+| 青大百科 | 青大百科（4 字） | `qdu-wiki/dist/QDU-Wiki-Tieba.html` | 约 545 KB | 973 个知识小块 / 82 个页面 / 18 个分类 |
 | 青大导航 | 青大导航（4 字） | `qdu-nav/dist/QDU-Nav-Tieba.html` | 约 660 KB | 7122 条排课 / 1406 个班级 / 15 个食堂 / 102 道校史题 |
 
 两个文件都是 **UTF-8、单文件、无相对资源依赖** 的 HTML。CSS、JS、LZ 解压库、运行时数据全部内联，直接上传即可；平台会自动注入 `window.tieba`。
@@ -88,7 +88,7 @@ tieba-miniapps/
 ### 关键决策
 
 1. **单文件交付**：平台要求上传 HTML，避免外链 JS/CSS 被拦截；所有数据内嵌，离线可用。
-2. **LZ 压缩**：百科数据 510 KB → 337 KB base64（从 `site/` 回填完整正文）；导航数据 813 KB → 305 KB base64，最终 Wiki 约 544 KB、Nav 约 660 KB。
+2. **LZ 压缩**：百科数据 512 KB → 337 KB base64（从 `site/` 回填完整正文）；导航数据 813 KB → 305 KB base64，最终 Wiki 约 545 KB、Nav 约 660 KB。
 3. **运行时数据快照**：构建时从主仓 `docs/assets/kb.json`、`public/data/terms/*.json`、`src/data/*.js` 读取，生成不可变快照。数据更新 = 重新构建 + 重传，不需要服务端。
 4. **后端复用现有生产设施**：计数用 Deno KV，社区用 Supabase，个人状态用贴吧云空间，排行榜用贴吧榜单，不新建服务器。
 5. **端内外双态**：所有贴吧能力都做能力探测（`TB.has()`），端外自动降级为本地存储、复制链接、提示「请在贴吧 App 内使用」。
@@ -166,7 +166,7 @@ node shared/build.mjs nav      # 只构建导航
 
 ## 七、测试与已知边界
 
-- 已用 Playwright 在 320 / 390 宽度下逐页截图验收，覆盖百科 17 个场景、导航 31 个场景；
+- 已用 Playwright 在 320 / 390 / 430 宽度下逐页截图验收，覆盖百科 21 个场景、导航 31 个场景；
 - 已实测 Supabase 发帖/回复/读取/删除、Deno KV 计数/点赞、贴吧 SDK mock（签到/云同步/排行榜/分享/AI）；
 - 校园墙首次连接 Supabase 可能较慢（本机实测 6–16 s，视网络），已做本地缓存 + 6.5 s 慢提示 + 回复延后加载；
 - 贴吧 `getAppPosts` / `getPostComments` 每页最多 10 条，当前只用于「贴吧帖」聚合，不做无限滚动；
@@ -176,7 +176,20 @@ node shared/build.mjs nav      # 只构建导航
 
 ---
 
-## 八、文档索引
+## 八、两台设备协作
+
+贴吧版以 **QDU-Wiki 仓库的 `tieba-miniapps/`** 为唯一真源，同时推 GitHub `IceofTea/QDU-Wiki` 与 Gitee `iceoftea/QDU-Wiki` 两个远端。另一台设备不要另建一份副本，直接 clone 同一个仓库即可。
+
+- **开始前**：`git pull --rebase`，确认 `git log -1` 与两个远端一致；
+- **结束时**：`node shared/build.mjs` → 跑回归 → `git add tieba-miniapps` → commit → 依次 push 两个远端；
+- **冲突高发文件**：`dist/*.html` 与 `*kb.json`。先 pull 再构建，构建产物随源码一起提交；
+- **版本号单一来源**：`qdu-wiki/src/js/50-me.js`、`qdu-nav/src/js/50-me.js` 各一处，改完必须重新构建；
+- **提交前缀**：`feat(tieba-wiki):`、`fix(tieba-nav):`、`docs(tieba):`，方便两端筛选与回滚；
+- **不要**在 `tieba-miniapps/` 外再维护第二份贴吧源码；主站仓库只提供数据与页面 HTML。
+
+---
+
+## 九、文档索引
 
 - [上传指南](docs/上传指南.md)：开放平台操作、素材规格、审核与上线检查清单
 - [开发复盘与平台建议](docs/开发复盘与平台建议.md)：迁移卡点、平台能力评估、给贴吧团队的建议、经验教训与路线图
@@ -185,7 +198,7 @@ node shared/build.mjs nav      # 只构建导航
 
 ---
 
-## 九、致谢
+## 十、致谢
 
 感谢青岛大学教务处公开课程与通知数据；感谢 QDU-Wiki、QDU-Nav 全体贡献者与测试同学；感谢百度贴吧小应用平台提供的开放能力。  
 本项目为在校学生自发制作的公益工具，与青岛大学官方无关。

@@ -63,7 +63,7 @@ function physicalPage() {
   const last = history[0] || null;
   return toolTop('体测成绩计算器', '按《国家学生体质健康标准》估算') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#0f4d3f,#1d8a6e);color:#fff;border:0">' +
+      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0">' +
         '<div class="tiny" style="opacity:.72;letter-spacing:.16em">BODY TEST</div>' +
         '<div style="font-size:20px;font-weight:800;margin-top:4px">算一算，这次能拿多少分</div>' +
         '<div class="tiny" style="opacity:.7;margin-top:5px">7 项加权 · 满分 100 · 数据仅存本机</div>' +
@@ -1034,7 +1034,7 @@ function aboutPage() {
       '<div class="card" style="text-align:center;padding:24px 18px">' +
         '<div style="width:64px;height:64px;border-radius:18px;margin:0 auto;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:28px;font-weight:800">导</div>' +
         '<div style="font-family:var(--serif);font-size:22px;font-weight:800;margin-top:10px">青大导航</div>' +
-        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.12.0</div>' +
+        '<div class="tiny muted" style="margin-top:3px">贴吧小应用 · v1.13.0</div>' +
         '<div class="small muted" style="margin-top:8px;line-height:1.7">把课表、空教室、校园墙、记账、绩点<br>装进一个贴吧小应用</div>' +
         '<div class="row" style="gap:8px;justify-content:center;margin-top:12px">' +
           '<span class="tag">非官方</span><span class="tag tag-gold">公益开源</span><span class="tag tag-accent">数据本地优先</span>' +

@@ -181,18 +181,19 @@ node shared/build.mjs nav      # 只构建导航
 
 ---
 
-## 八、两台设备协作
+## 八、两台设备协作（归档）
 
-贴吧版以 **QDU-Wiki 仓库的 `tieba-miniapps/`** 为唯一真源，同时推 GitHub `IceofTea/QDU-Wiki` 与 Gitee `iceoftea/QDU-Wiki` 两个远端。另一台设备不要另建一份副本，直接 clone 同一个仓库即可。
+> 本节为迁移前的协作方式，已不再适用。贴吧小应用现由独立仓库 [IceofTea/QDU-Tieba-Miniapps](https://github.com/IceofTea/QDU-Tieba-Miniapps) 维护，构建、验证与推送流程见该仓库 `README.md`。
+
+迁移前，贴吧版以本仓库的 `tieba-miniapps/` 为真源，同时推 GitHub `IceofTea/QDU-Wiki` 与 Gitee `iceoftea/QDU-Wiki` 两个远端。
 
 - **开始前**：`git pull --rebase`，确认 `git log -1` 与两个远端一致；
-- **结束时**：`node shared/build.mjs` → `node shared/verify.mjs` → 跑回归 → `git add tieba-miniapps` → commit → `git push origin main`（origin 配了两个 pushurl，会同时推 GitHub 与 Gitee）；
+- **结束时**：`node shared/build.mjs` → `node shared/verify.mjs` → 跑回归 → `git add tieba-miniapps` → commit → `git push origin main`；
 - **冲突高发文件**：`dist/*.html` 与 `*kb.json`。先 pull 再构建，构建产物随源码一起提交；
 - **版本号单一来源**：`qdu-wiki/src/js/50-me.js`、`qdu-nav/src/js/50-me.js` 各一处，改完必须重新构建；
-- **提交前缀**：`feat(tieba-wiki):`、`fix(tieba-nav):`、`docs(tieba):`，方便两端筛选与回滚；
-- **不要**在 `tieba-miniapps/` 外再维护第二份贴吧源码；主站仓库只提供数据与页面 HTML。
+- **提交前缀**：`feat(tieba-wiki):`、`fix(tieba-nav):`、`docs(tieba):`。
 
-> 2026-12 融合记录：桌面临时仓库已完成 UI 重构与正文回填的合并，成果已回迁本目录并统一提交。之后请只在本仓库继续开发，避免再次分叉。
+> 2026-12 融合记录：桌面临时仓库已完成 UI 重构与正文回填的合并，成果已回迁本目录并统一提交。此后贴吧小应用迁至独立仓库继续开发。
 
 ---
 

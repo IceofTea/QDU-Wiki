@@ -2,7 +2,7 @@
 
 > QDU-Nav 的贴吧交付版：课表、空教室、校园墙、记账、绩点、体测、食堂、校史答题与 AI 助手，一个单文件 H5 全装下。
 >
-> 产物：`dist/QDU-Nav-Tieba.html`（约 660 KB）
+> 产物：`dist/QDU-Nav-Tieba.html`（约 692 KB）
 
 ---
 
@@ -114,7 +114,7 @@
 | 校车/图书馆/快递 | `src/data/campusLife.js` | 3 / 1 / 3 |
 | FAQ | `src/agent/faq.js` | 30 条 |
 
-构建时数据约 813 KB，LZ 压缩后 base64 约 305 KB，最终 HTML 约 660 KB。
+构建时数据约 813 KB，LZ 压缩后 base64 约 305 KB，最终 HTML 约 692 KB。
 
 个人状态存 localStorage 并同步到贴吧云空间，按场景分片为 `nav_state` / `nav_records` / `nav_activity`（单条 ≤60KB，超限自动裁剪）；签到记录按天存 `checkin_log`，换机后可恢复本月日历。
 
@@ -126,7 +126,7 @@
 qdu-nav/
 ├── src/
 │   ├── index.html          # 单文件模板
-│   ├── css/base.css        # 浅蓝 #f2f6fc + 深蓝 #1b66c9 + 琥珀强调，卡片/课表/墙/工具组件
+│   ├── css/base.css        # 浅蓝白 + 藏蓝 + 青绿，卡片/课表/墙/工具组件
 │   └── js/
 │       ├── 01-core.js      # 数据解压、课程索引、日期、空教室、搜索、图标
 │       ├── 02-cloud.js     # 贴吧 SDK、计数、Supabase 墙、积分、云状态

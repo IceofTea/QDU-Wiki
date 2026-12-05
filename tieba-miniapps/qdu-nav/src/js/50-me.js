@@ -347,7 +347,7 @@ function meReportPage() {
   const got = ach.filter((x) => x.got).length;
   return toolTop('使用报告', '在青大的第 ' + days + ' 天') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0;padding:20px">' +
+      '<div class="card" style="background:linear-gradient(140deg,#0c3b56,#1b7f86);color:#fff;border:0;padding:20px">' +
         '<div class="tiny" style="opacity:.7;letter-spacing:.18em">SEMESTER REPORT</div>' +
         '<div style="font-size:20px;font-weight:800;margin-top:5px">' + esc(DATA.semester || '') + '</div>' +
         '<div class="tiny" style="opacity:.72;margin-top:4px">' + days + ' 天校园足迹 · ' + fmtNum(State.data.points) + ' 贡献积分</div>' +

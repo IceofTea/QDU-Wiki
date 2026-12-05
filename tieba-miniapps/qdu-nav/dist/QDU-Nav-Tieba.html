@@ -10,32 +10,32 @@
   <style>
 /* base.css */
 /* ============================================================
-   青大导航贴吧小应用 · 设计系统
-   与 QDU-Nav 主站对齐：#1b66c9 深蓝 + #f2f6fc 浅蓝底 + #f59e0b 琥珀强调
+   青大百科贴吧小应用 · 设计系统
+   纸感米白 + 墨绿 + 秋叶橙；标题衬线，正文系统黑体
    ============================================================ */
 
 :root {
   --paper: #f2f6fc;
   --paper-2: #ffffff;
-  --paper-3: #e8eff9;
-  --ink: #1c2430;
-  --ink-2: #4a5868;
-  --ink-3: #8494a8;
-  --line: #dbe7f5;
-  --line-strong: #c5d8ec;
+  --paper-3: #e8eff8;
+  --ink: #17232b;
+  --ink-2: #52636f;
+  --ink-3: #8494a0;
+  --line: #e2ebf6;
+  --line-strong: #c6d5df;
   --brand: #1b66c9;
-  --brand-2: #3a86e8;
-  --brand-soft: #e8f1fe;
-  --brand-ink: #0f3f7e;
+  --brand-2: #2f7fdd;
+  --brand-soft: #e8f1fd;
+  --brand-ink: #0f2f5e;
   --accent: #f59e0b;
   --accent-2: #fbbf24;
   --accent-soft: #fef3d8;
   --gold: #b4761a;
-  --gold-soft: #fdf1d6;
+  --gold-soft: #f7ecd7;
   --danger: #b33a3a;
   --ok: #2f7d57;
-  --shadow: 0 10px 30px rgba(27, 102, 201, .08);
-  --shadow-sm: 0 4px 14px rgba(27, 102, 201, .06);
+  --shadow: 0 10px 30px rgba(45, 50, 36, .07);
+  --shadow-sm: 0 4px 14px rgba(45, 50, 36, .06);
   --radius: 18px;
   --radius-sm: 12px;
   --tab-h: 62px;
@@ -45,17 +45,17 @@
 }
 
 body.dark {
-  --paper: #0d1420;
-  --paper-2: #151e2e;
-  --paper-3: #1d293c;
-  --ink: #e8eef8;
-  --ink-2: #a9b8ce;
-  --ink-3: #72829a;
-  --line: #253349;
-  --line-strong: #33445e;
-  --brand: #7fb3f2;
-  --brand-2: #5f9be8;
-  --brand-soft: #16243a;
+  --paper: #0f1418;
+  --paper-2: #171f26;
+  --paper-3: #1f2a33;
+  --ink: #e8eef2;
+  --ink-2: #a9b8c3;
+  --ink-3: #72828e;
+  --line: #27343d;
+  --line-strong: #35444f;
+  --brand: #7fb3f5;
+  --brand-2: #5a9be8;
+  --brand-soft: #16304f;
   --brand-ink: #d6e8ff;
   --accent: #fbbf24;
   --accent-2: #fcd34d;
@@ -88,8 +88,8 @@ body::before {
   z-index: 0;
   opacity: .5;
   background:
-    radial-gradient(circle at 12% 8%, rgba(245, 158, 11, .05), transparent 30%),
-    radial-gradient(circle at 88% 2%, rgba(27, 102, 201, .07), transparent 34%),
+    radial-gradient(circle at 12% 8%, rgba(189, 87, 40, .055), transparent 30%),
+    radial-gradient(circle at 88% 2%, rgba(30, 91, 73, .07), transparent 34%),
     radial-gradient(circle at 50% 100%, rgba(162, 118, 29, .04), transparent 45%);
 }
 img { max-width: 100%; display: block; }
@@ -159,14 +159,14 @@ body.in-tieba .brand-sub { display: none; }
   font-size: 19px;
   font-weight: 700;
   flex: 0 0 auto;
-  box-shadow: 0 6px 16px rgba(27, 102, 201, .26);
+  box-shadow: 0 6px 16px rgba(30, 91, 73, .26);
 }
 .brand-text { min-width: 0; overflow: hidden; }
 .brand-name {
   font-family: var(--serif);
   font-size: 19px;
   font-weight: 700;
-  letter-spacing: .01em;
+  letter-spacing: .08em;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -229,8 +229,8 @@ body.in-tieba .brand-sub { display: none; }
 }
 .btn:active { transform: scale(.97); }
 .btn[disabled] { opacity: .5; pointer-events: none; }
-.btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: 0 6px 16px rgba(27, 102, 201, .2); }
-body.dark .btn-primary { color: #0d1a2e; }
+.btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: 0 6px 16px rgba(30, 91, 73, .2); }
+body.dark .btn-primary { color: #10261d; }
 .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--brand-2); }
 .btn-soft { background: var(--brand-soft); border-color: transparent; color: var(--brand-ink); }
@@ -245,7 +245,7 @@ body.dark .btn-primary { color: #0d1a2e; }
   white-space: nowrap;
 }
 .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
-body.dark .chip.active { color: #0d1a2e; }
+body.dark .chip.active { color: #10261d; }
 .chip-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 .chips { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -265,7 +265,7 @@ body.dark .chip.active { color: #0d1a2e; }
 }
 .input:focus, .textarea:focus, .select:focus {
   border-color: var(--brand-2);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, .14);
+  box-shadow: 0 0 0 3px rgba(44, 125, 100, .12);
 }
 .textarea { min-height: 100px; resize: vertical; line-height: 1.65; }
 .field { margin: 12px 0; }
@@ -292,9 +292,9 @@ body.dark .chip.active { color: #0d1a2e; }
   margin: 2px 16px 0; padding: 20px 20px 18px;
   border-radius: 24px; color: #f3f8fb;
   background:
-    radial-gradient(circle at 86% 12%, rgba(245, 158, 11, .28), transparent 36%),
-    radial-gradient(circle at 12% 92%, rgba(59, 130, 246, .3), transparent 42%),
-    linear-gradient(145deg, #0f2f5e 0%, #1b66c9 58%, #3a86e8 100%);
+    radial-gradient(circle at 86% 12%, rgba(217, 122, 69, .32), transparent 36%),
+    radial-gradient(circle at 12% 92%, rgba(127, 194, 168, .2), transparent 42%),
+    linear-gradient(145deg, #0d3f5c 0%, #145c86 58%, #2b83b5 100%);
   box-shadow: 0 18px 40px rgba(20, 61, 49, .22);
 }
 .hero::after {
@@ -353,7 +353,7 @@ body.dark .chip.active { color: #0d1a2e; }
   position: relative; overflow: hidden;
   border-radius: 20px; padding: 18px;
   background:
-    radial-gradient(circle at 100% 0, rgba(27, 102, 201, .06), transparent 42%),
+    radial-gradient(circle at 100% 0, rgba(189, 87, 40, .12), transparent 42%),
     var(--paper-2);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
@@ -553,7 +553,7 @@ body.in-tieba .detail-top .grow { display: none; }
   display: flex; align-items: center; gap: 14px;
   padding: 18px 16px; border-radius: 20px;
   background:
-    radial-gradient(circle at 100% 0, rgba(27, 102, 201, .05), transparent 46%),
+    radial-gradient(circle at 100% 0, rgba(189, 87, 40, .1), transparent 46%),
     var(--paper-2);
   border: 1px solid var(--line); box-shadow: var(--shadow-sm);
 }
@@ -565,7 +565,7 @@ body.in-tieba .detail-top .grow { display: none; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
   margin: 12px 0; padding: 14px 10px; border-radius: 18px;
   background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
-  color: #ffffff; box-shadow: 0 12px 28px rgba(27, 102, 201, .18);
+  color: #f7f4e9; box-shadow: 0 12px 28px rgba(30, 91, 73, .18);
 }
 .points-card .p { text-align: center; }
 .points-card b { font-family: var(--serif); font-size: 22px; display: block; line-height: 1.2; }
@@ -586,7 +586,7 @@ body.in-tieba .detail-top .grow { display: none; }
 .bubble { max-width: 88%; padding: 12px 14px; border-radius: 16px; font-size: 14px; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
 .bubble.ai { align-self: flex-start; background: var(--paper-2); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
 .bubble.me { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 5px; }
-body.dark .bubble.me { color: #0d1a2e; }
+body.dark .bubble.me { color: #10261d; }
 .bubble .src-list { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 5px; }
 .bubble .src { font-size: 11px; color: var(--brand-2); display: block; }
 .ai-typing { display: inline-flex; gap: 4px; padding: 4px 0; }
@@ -696,7 +696,7 @@ body.no-tab .ai-page { min-height: calc(100vh - 70px); }
 .hero-mini .m span { font-size: 9px; opacity: .62; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero-next { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.16); font-size: 11px; color: rgba(243,248,251,.82); display: flex; align-items: center; gap: 6px; }
 .hero-next b { color: #fff; font-size: 12px; }
-.hero-next .dot { width: 5px; height: 5px; border-radius: 50%; background: #8ecbff; box-shadow: 0 0 0 4px rgba(142,203,255,.18); }
+.hero-next .dot { width: 5px; height: 5px; border-radius: 50%; background: #7ee0c8; box-shadow: 0 0 0 4px rgba(126,224,200,.16); }
 .now-grid { display: flex; gap: 8px; margin-top: 10px; }
 .now-item { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 11px; background: rgba(255,255,255,.55); border: 1px solid var(--line); }
 body.dark .now-item { background: rgba(255,255,255,.05); }
@@ -853,6 +853,331 @@ body.dark .crowd-btn.lv3 { background: #351d1a; color: #e5a49a; }
 .rate-bars .rt2 { background: #3b82c4; }
 .rate-bars .rt3 { background: #d9a23a; }
 .rate-bars .rt4 { background: #8b5cf6; }
+
+/* ============================================================
+   首页 · 结构与视觉对齐 QDU-Nav 主站（Home.vue）
+   ============================================================ */
+.home-wrap { padding: 0 16px; }
+.home-hero { padding: 14px 0 2px; }
+.home-greet {
+  font-size: 26px; font-weight: 800; line-height: 1.25;
+  color: var(--brand-ink); margin: 0; letter-spacing: -.01em;
+}
+.home-sub { font-size: 14px; color: var(--ink-2); margin: 8px 0 0; line-height: 1.6; }
+.home-search {
+  display: flex; align-items: center; gap: 9px;
+  margin-top: 16px; padding: 10px 12px 10px 14px;
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: 0 8px 22px rgba(27, 102, 201, .08);
+}
+.home-search:focus-within { border-color: var(--brand); }
+.hs-icon { font-size: 17px; line-height: 1; flex: 0 0 auto; }
+.hs-input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  font-size: 13px; color: var(--ink); line-height: 1.5;
+}
+.hs-input::placeholder { color: var(--ink-3); }
+.hs-go {
+  flex: 0 0 auto; padding: 7px 15px; border-radius: 999px;
+  background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 700;
+  box-shadow: 0 4px 12px rgba(27, 102, 201, .28);
+}
+.hs-go:active { transform: scale(.97); }
+body.dark .hs-go { color: #0b1e33; }
+.home-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.hc-label { font-size: 12px; color: var(--ink-3); }
+.hc-chip {
+  padding: 6px 12px; border-radius: 999px; font-size: 12px;
+  background: var(--paper-2); border: 1px solid var(--line); color: var(--ink-2);
+}
+.hc-chip:active { border-color: var(--brand); color: var(--brand); }
+
+.home-sec { margin: 20px 0 0; }
+.home-sec-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 11px; flex-wrap: nowrap; min-width: 0; }
+.home-sec-title { font-size: 18px; font-weight: 700; color: var(--ink); margin: 0; letter-spacing: .01em; white-space: nowrap; }
+.home-sec-title-solo { margin: 0 0 11px; }
+.home-sec-right { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; justify-content: space-between; }
+.home-sec-sub { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-sec-link {
+  flex: 0 0 auto; padding: 5px 10px; border-radius: 9px;
+  background: var(--brand-soft); color: var(--brand);
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.home-sec-clear { flex: 0 0 auto; font-size: 12px; color: var(--brand-2); white-space: nowrap; }
+.home-hint { font-size: 12px; color: var(--ink-3); line-height: 1.7; padding: 10px 2px 0; }
+
+/* 今日条 */
+.today-strip {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, .07), rgba(37, 99, 235, .02));
+  border: 1px solid rgba(37, 99, 235, .15);
+}
+.today-strip:active { border-color: var(--brand); }
+.ts-date { flex: 0 0 auto; min-width: 50px; text-align: center; }
+.ts-day { font-size: 17px; font-weight: 800; color: var(--brand-ink); line-height: 1.2; }
+.ts-wd { font-size: 12px; color: var(--ink-3); }
+.ts-main { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ts-course {
+  max-width: 230px; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; color: var(--brand-ink);
+  background: rgba(37, 99, 235, .09);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ts-more { font-size: 12px; font-weight: 700; color: var(--brand); }
+.ts-empty { font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.ts-cta { color: var(--brand); font-weight: 600; }
+.ts-go { flex: 0 0 auto; font-size: 20px; color: var(--brand); opacity: .7; }
+body.dark .today-strip { background: linear-gradient(135deg, rgba(96, 165, 250, .12), rgba(96, 165, 250, .04)); border-color: rgba(96, 165, 250, .22); }
+body.dark .ts-course { background: rgba(96, 165, 250, .16); color: #bfdcff; }
+
+/* Wiki 卡 */
+.wiki-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  padding: 18px 20px; border-radius: 16px;
+  background: linear-gradient(135deg, #0f2f5e, #1b66c9);
+  color: #fff; box-shadow: 0 10px 26px rgba(27, 102, 201, .28);
+}
+.wiki-main { display: flex; align-items: center; gap: 13px; flex: 1; min-width: 220px; }
+.wiki-emoji { font-size: 32px; line-height: 1; }
+.wiki-title { font-size: 16px; font-weight: 800; }
+.wiki-desc { margin-top: 4px; font-size: 11.5px; line-height: 1.65; opacity: .85; }
+.wiki-links { display: flex; flex-wrap: wrap; gap: 7px; }
+.wiki-link {
+  padding: 7px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, .16);
+  border: 1px solid rgba(255, 255, 255, .3);
+  color: #fff; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.wiki-link:active { background: rgba(255, 255, 255, .28); }
+
+/* 我的快捷 */
+.fav-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.fav-chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 4px 2px 2px; border: 1px solid var(--line);
+  background: var(--paper-2); border-radius: 999px;
+}
+.fav-open {
+  display: inline-flex; align-items: center; gap: 6px;
+  max-width: 150px; padding: 6px 4px 6px 10px;
+  font-size: 12.5px; color: var(--ink);
+}
+.fav-icon { font-size: 15px; line-height: 1; }
+.fav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fav-x { padding: 6px 6px; font-size: 11px; line-height: 1; color: var(--ink-3); }
+.fav-empty {
+  padding: 14px; border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  font-size: 12px; line-height: 1.75; color: var(--ink-3);
+}
+
+/* 公开应用（主站 2 列卡片） */
+.tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.service-tile {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  min-width: 0; padding: 14px; text-align: left;
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.service-tile:active { border-color: var(--brand); }
+.tile-icon {
+  flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px;
+  display: grid; place-items: center; font-size: 23px; line-height: 1;
+}
+.tile-body { display: flex; flex-direction: column; min-width: 0; }
+.tile-title {
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tile-desc {
+  margin-top: 3px; font-size: 12px; color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tile-fav {
+  position: absolute; top: 6px; right: 7px;
+  padding: 3px 4px; font-size: 14px; line-height: 1;
+  color: var(--ink-3); opacity: .6;
+}
+.tile-fav.on { color: #e8a127; opacity: 1; }
+
+/* 统计 */
+.nav-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nav-stat {
+  padding: 14px 10px; text-align: center;
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow-sm);
+}
+.ns-value { font-size: 24px; font-weight: 800; line-height: 1.15; color: var(--brand); }
+.ns-label { margin-top: 2px; font-size: 12px; color: var(--ink-2); }
+
+/* 数据洞察 */
+.insight-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  padding: 18px; border-radius: 16px;
+  background: linear-gradient(135deg, #0f3d33, #155e54);
+  color: #fff; box-shadow: 0 10px 26px rgba(15, 102, 94, .25);
+}
+.insight-main { flex: 1; min-width: 190px; }
+.insight-title { font-size: 15px; font-weight: 800; }
+.insight-desc { margin-top: 7px; font-size: 12px; line-height: 1.75; opacity: .92; }
+.insight-desc b { color: #7ee2c4; }
+.insight-bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; padding: 0 2px; flex: 0 0 auto; }
+.insight-bar {
+  width: 14px; height: 100%; display: flex; align-items: flex-end;
+  background: rgba(255, 255, 255, .12); border-radius: 6px; overflow: hidden;
+}
+.insight-bar-fill { width: 100%; background: linear-gradient(180deg, #7ee2c4, #2dd4bf); border-radius: 6px; }
+
+/* 三大校区 */
+.campus-cards { display: flex; flex-direction: column; gap: 10px; }
+.campus-card {
+  width: 100%; padding: 14px; text-align: left; color: var(--ink);
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-radius: 14px; box-shadow: var(--shadow-sm);
+}
+.campus-card.open { border-color: var(--brand); }
+.campus-head { display: flex; align-items: center; gap: 10px; }
+.campus-emoji { font-size: 26px; line-height: 1; }
+.campus-main { flex: 1; min-width: 0; }
+.campus-name { font-size: 16px; font-weight: 800; }
+.campus-alias { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--brand); }
+.campus-toggle { margin-left: auto; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.campus-addr { margin-top: 6px; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+.campus-detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.campus-card.open .campus-detail { display: block; }
+.campus-desc { font-size: 12px; color: var(--ink-2); line-height: 1.65; }
+.campus-colleges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.campus-tag {
+  padding: 3px 8px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand-ink);
+  font-size: 10.5px; font-weight: 600;
+}
+.campus-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.campus-links .btn-sm { min-height: 30px; padding: 4px 11px; font-size: 11.5px; }
+
+/* 关于本站 */
+.about-card {
+  padding: 16px; background: var(--paper-2);
+  border: 1px solid var(--line); border-radius: 16px;
+}
+.about-line { font-size: 12.5px; line-height: 1.78; color: var(--ink-2); margin-bottom: 8px; }
+.about-line b { color: var(--ink); font-weight: 700; }
+.about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.about-btn {
+  padding: 8px 12px; border-radius: 10px; text-align: left;
+  background: var(--brand-soft); color: var(--brand-ink);
+  font-size: 12px; font-weight: 600; line-height: 1.5;
+}
+.about-btn:active { background: var(--brand); color: #fff; }
+.visit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.visit-cell {
+  padding: 10px 8px; text-align: center;
+  border: 1px solid var(--line); border-radius: 12px;
+}
+.visit-cell b { display: block; font-size: 20px; font-weight: 800; color: var(--brand); line-height: 1.2; }
+.visit-cell span { font-size: 10.5px; color: var(--ink-3); }
+.visit-note { margin-top: 8px; font-size: 10.5px; color: var(--ink-3); }
+
+.home-actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.home-foot {
+  padding: 22px 0 12px; text-align: center;
+  font-size: 11px; line-height: 1.8; color: var(--ink-3);
+}
+
+@media (max-width: 370px) {
+  .home-wrap { padding: 0 12px; }
+  .home-greet { font-size: 23px; }
+  .tile-grid { gap: 8px; }
+  .service-tile { padding: 10px; gap: 8px; }
+  .tile-icon { width: 36px; height: 36px; font-size: 18px; border-radius: 10px; }
+  .tile-title { font-size: 12.5px; }
+  .tile-desc { font-size: 10.5px; }
+  .wiki-card { padding: 16px; }
+  .insight-card { padding: 16px; }
+}
+
+/* ---------- 数据洞察页（对齐主站 CourseStats） ---------- */
+.stats-head { padding: 6px 2px 14px; }
+.stats-title { font-size: 20px; font-weight: 800; color: var(--brand-ink); letter-spacing: -.01em; }
+.stats-sub { margin-top: 5px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+.stat-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat-kpi {
+  padding: 13px 12px; background: var(--paper-2); text-align: center;
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm);
+}
+.stat-kpi-value { font-size: 22px; font-weight: 800; color: var(--brand); line-height: 1.2; }
+.stat-kpi-value.txt { font-size: 16px; line-height: 1.4; }
+.stat-kpi-label { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.stat-kpi-sub { margin-top: 3px; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+.stat-insight {
+  margin-bottom: 14px; padding: 15px 16px; border-radius: 14px;
+  background: var(--brand-soft); color: var(--ink);
+  border-left: 4px solid var(--accent);
+}
+.stat-insight-title { font-size: 14px; font-weight: 800; margin-bottom: 9px; color: var(--brand-ink); }
+.stat-insight-title::before {
+  content: ""; display: inline-block; width: 4px; height: 14px;
+  background: var(--accent); border-radius: 2px; margin-right: 8px; vertical-align: -2px;
+}
+.stat-insight-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.stat-insight-list li { position: relative; padding-left: 14px; font-size: 12px; line-height: 1.65; }
+.stat-insight-list li::before { content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+.stat-panel {
+  margin-bottom: 14px; padding: 16px; background: var(--paper-2);
+  border: 1px solid var(--line); border-radius: 16px;
+}
+.stat-panel-title { margin-bottom: 12px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.stat-panel-title::before {
+  content: ""; display: inline-block; width: 4px; height: 14px;
+  background: var(--accent); border-radius: 2px; margin-right: 8px; vertical-align: -2px;
+}
+.stat-bar-row { margin-bottom: 10px; }
+.stat-bar-row:last-of-type { margin-bottom: 0; }
+.sbr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.sbr-label {
+  flex: 1; min-width: 0; font-size: 12px; color: var(--ink-2); line-height: 1.35;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sbr-track { display: block; width: 100%; height: 12px; border-radius: 999px; background: var(--paper-3); overflow: hidden; }
+.sbr-track i { display: block; height: 100%; border-radius: 999px; }
+.sbr-val {
+  flex: 0 0 auto; min-width: 46px; text-align: right;
+  font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
+.stat-note { margin-top: 10px; font-size: 11px; color: var(--ink-3); line-height: 1.7; }
+.stat-share { margin: 4px 0 18px; }
+body.dark .stat-kpi, body.dark .stat-panel { background: var(--paper-2); }
+
+/* ---------- 悬浮智能体 ---------- */
+.fab-ai {
+  position: fixed; z-index: 60;
+  right: max(16px, calc(50% - 294px));
+  bottom: calc(var(--tab-h) + 22px + env(safe-area-inset-bottom));
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #1b66c9, #3b82f6);
+  box-shadow: 0 10px 24px rgba(27, 102, 201, .38);
+  border: 2px solid rgba(255, 255, 255, .55);
+}
+.fab-ai:active { transform: scale(.94); }
+.fab-ai .fab-emoji { font-size: 24px; line-height: 1; }
+.fab-ai .fab-badge {
+  position: absolute; top: -3px; right: -3px;
+  padding: 1px 5px; border-radius: 999px;
+  background: #f5a524; color: #3a2500;
+  font-size: 9px; font-weight: 800; line-height: 1.4;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+}
+#home-apps-empty { padding: 24px 0; font-size: 12px; color: var(--ink-3); text-align: center; }
+
+@media (max-width: 370px) {
+  .sbr-label { font-size: 10.5px; }
+  .sbr-val { min-width: 40px; font-size: 10px; }
+  .stat-kpi-value { font-size: 20px; }
+  .stat-kpi-value.txt { font-size: 15px; }
+  .home-sec-sub { display: none; }
+}
 
   </style>
 </head>
@@ -2372,7 +2697,7 @@ window.addEventListener('hashchange', render);
 
 /* 10-home.js */
 /* ============================================================
-   10 · 首页
+   10 · 首页（结构与文案对齐 QDU-Nav 主站 Home.vue）
    ============================================================ */
 
 function appHref(id) {
@@ -2408,142 +2733,294 @@ function navTopbar(opts) {
   '</header>';
 }
 
-function navHeroHtml() {
-  const week = teachingWeek();
-  const day = dayIndex();
-  const today = new Date();
-  const myToday = myCourseRows().filter((c) => c.d === day && courseActive(c, week)).sort((a, b) => a.s - b.s);
-  const next = nextCourseToday();
-  const mins = minutesToNextCourse();
-  const events = (DATA.academicEvents || []).filter((e) => daysUntil(e.start) >= 0).sort((a, b) => daysUntil(a.start) - daysUntil(b.start));
-  const ev = events[0];
-  const evDays = ev ? daysUntil(ev.start) : null;
-  return '<div class="hero">' +
-    '<div class="hero-kicker">QDU · ' + today.getFullYear() + ' · ' + weekdayName(day) + '</div>' +
-    '<div class="hero-title">' + dateLabel(today) + '，第 ' + week + ' 教学周</div>' +
-    '<div class="hero-sub">' + (State.data.myCourses.length ? '按你的课表，安排今天' : '先设置班级课表，解锁今日课程与空教室') + '</div>' +
-    '<div class="hero-mini">' +
-      '<div class="m"><b>' + (State.data.myCourses.length ? myToday.length : '—') + '</b><span>今日课程</span></div>' +
-      '<div class="m"><b>' + (next ? (periodTimes()[next.s - 1] || [])[0] || '—' : '—') + '</b><span>下一节课</span></div>' +
-      '<div class="m"><b>' + (evDays != null ? evDays : '—') + '</b><span>' + (ev ? ev.name + '倒计时' : '假期') + '</span></div>' +
-    '</div>' +
-    (next ? '<div class="hero-next"><span class="dot"></span><b>' + esc(next.c) + '</b>' +
-      '<span>' + esc(next.r || '教室待定') + '</span>' +
-      (mins != null && mins > 0 ? '<span style="margin-left:auto">' + mins + ' 分钟后上课</span>' : '<span style="margin-left:auto">即将上课</span>') +
-      '</div>' : '<div class="hero-next"><span class="dot"></span><span>今天没有下一节课，去空教室自习吧</span></div>') +
-  '</div>';
+/* ---------- 主站对齐文案（QDU-Nav src/config/site.js） ---------- */
+const HOME_WIKI = {
+  title: '青大 Wiki · 校园生活手册',
+  desc: '在校生经验与校园信息整理（生活 / 校园 / 学习经验分享），与本站互补的维基仓库，欢迎补充贡献',
+  links: [
+    { label: '网站', url: 'https://iceoftea.github.io/QDU-Wiki/' },
+    { label: 'GitHub', url: 'https://github.com/IceofTea/QDU-Wiki' },
+    { label: 'Gitee', url: 'https://gitee.com/iceoftea/QDU-Wiki' },
+    { label: '腾讯文档', url: 'https://docs.qq.com/aio/DVFJnbFR3TWdzbFVn' }
+  ]
+};
+
+const HOME_SITE = {
+  developer: '炎黄YH',
+  version: '1.11.0',
+  aboutSource: '青岛大学教务处公开栏目 —— 教务通知（jwc.qdu.edu.cn/jwtz）、教学动态与校历、课程总表（本科，xlsx 附件）。所有数据均抓取自学校官网公开页面，版权归青岛大学及相关版权方所有。',
+  aboutCrawl: 'GitHub Actions 每 6 小时自动运行爬虫（Python 与 Node 双实现），抓取 → 解析 → 生成静态数据快照 → 站点自动重新构建并部署；也可在仓库手动触发工作流，或在本地运行脚本即时更新。',
+  aboutUsage: '本站仅聚合学校已公开的信息，方便学习与校园生活；数据以学校官网为准，本站不对其真实性负责。所有内容仅供学习交流与生活实用，无任何商业目的。',
+  appUrl: 'https://iceoftea.github.io/QDU-Nav/app/'
+};
+
+const HOME_EXAMPLES = ['明天上什么课？', '哪里有空教室自习？', '今天吃什么', '最新教务通知'];
+
+const HOME_CAMPUS = (DATA.campus && DATA.campus.campuses) || [];
+
+function homeGreeting() {
+  const h = new Date().getHours();
+  if (h < 6) return '夜深了，早点休息';
+  if (h < 12) return '早上好，青大人';
+  if (h < 14) return '中午好，青大人';
+  if (h < 18) return '下午好，青大人';
+  return '晚上好，青大人';
 }
 
-function nowCardHtml() {
-  const week = teachingWeek();
+function homeFavList() {
+  const ids = (State.data.favs || []).filter((id) => APPS.some((a) => a.id === id));
+  return ids.map((id) => appById(id)).filter(Boolean).slice(0, 8);
+}
+
+function homeFavChip(a) {
+  return '<span class="fav-chip">' +
+    '<button class="fav-open" data-nav="' + appHref(a.id) + '">' +
+      '<span class="fav-icon">' + a.icon + '</span>' +
+      '<span class="fav-label">' + esc(a.title) + '</span>' +
+    '</button>' +
+    '<button class="fav-x" data-unfav="' + escAttr(a.id) + '" aria-label="取消收藏">✕</button>' +
+  '</span>';
+}
+
+function homeFavsInner(list) {
+  if (!list.length) {
+    return '<div class="fav-empty">还没有收藏。点下方应用卡片右上角的 ☆，就能把常用应用固定到这里（只存本机浏览器）。</div>';
+  }
+  return '<div class="fav-row">' + list.map(homeFavChip).join('') + '</div>';
+}
+
+function homeHeroHtml() {
+  return '<section class="home-hero">' +
+    '<h2 class="home-greet">' + homeGreeting() + '</h2>' +
+    '<p class="home-sub">欢迎回到 QDU 校园，聚合你所需的校园服务</p>' +
+    '<div class="home-search">' +
+      '<span class="hs-icon">🤖</span>' +
+      '<input id="home-kw" class="hs-input" type="search" autocomplete="off" ' +
+        'placeholder="说出你的需求：明天有空教室吗、今天吃什么、加个日程…">' +
+      '<button class="hs-go" id="home-ask">执行 ›</button>' +
+    '</div>' +
+    '<div class="home-chips"><span class="hc-label">试试：</span>' +
+      HOME_EXAMPLES.map((s) => '<button class="hc-chip" data-ask="' + escAttr(s) + '">' + esc(s) + '</button>').join('') +
+    '</div>' +
+  '</section>';
+}
+
+function homeTodayHtml() {
+  const now = new Date();
   const day = dayIndex();
-  const period = currentPeriod();
-  const now = nowMinutes();
-  const times = periodTimes();
-  const cur = times[period - 1] || [];
-  const inClass = cur.length && now >= minutesOf(cur[0]) && now <= minutesOf(cur[1]);
-  const next = nextCourseToday();
-  const mins = minutesToNextCourse();
-  const freeCount = emptyRooms(day, period, 'all', 'all')
-    .filter((r) => !/篮球场|排球场|足球场|网球场|羽毛球馆|田径场|体操教室|训练基地|水上|操场|球场|基地/.test(r)).length;
-  return '<div class="card" style="margin-top:12px;background:linear-gradient(135deg,var(--paper-2),var(--brand-soft));border-color:transparent">' +
-    '<div class="row"><div style="font-size:13px;font-weight:800">⏱ 此刻</div>' +
-    '<span class="tiny muted" style="margin-left:auto">第 ' + week + ' 周 · ' + weekdayName(day) + '</span></div>' +
-    '<div class="now-grid">' +
-      '<div class="now-item"><b>' + (inClass ? '第 ' + period + ' 节' : '课间') + '</b><span>当前</span></div>' +
-      '<div class="now-item"><b>' + freeCount + '</b><span>空闲教室</span></div>' +
-      '<div class="now-item"><b>' + (next ? esc(String(next.c).slice(0, 7)) : '无课') + '</b><span>' +
-        (next ? (mins > 0 ? mins + ' 分钟后' : '即将上课') : '今日课程') + '</span></div>' +
+  const week = teachingWeek();
+  const hasImported = (State.data.myCourses || []).length > 0;
+  const list = hasImported
+    ? myCourseRows().filter((c) => c.d === day && courseActive(c, week)).sort((a, b) => a.s - b.s)
+    : [];
+  let main;
+  if (list.length) {
+    main = list.slice(0, 4).map((c) => {
+      const seg = c.s === c.e ? String(c.s) : c.s + '-' + c.e;
+      return '<span class="ts-course">第 ' + seg + ' 节 ' + esc(c.c) + (c.r ? ' · ' + esc(c.r) : '') + '</span>';
+    }).join('') + (list.length > 4 ? '<span class="ts-more">+' + (list.length - 4) + '</span>' : '');
+  } else if (hasImported) {
+    main = '<span class="ts-empty">今天没课，去空教室自习吧</span>';
+  } else {
+    main = '<span class="ts-empty ts-cta">导入你的课表，这里就能看今日课 ›</span>';
+  }
+  return '<section class="home-sec"><div class="today-strip" data-nav="#/timetable" role="button" tabindex="0">' +
+    '<div class="ts-date"><div class="ts-day">' + (now.getMonth() + 1) + '/' + now.getDate() + '</div>' +
+      '<div class="ts-wd">' + weekdayName(day) + '</div></div>' +
+    '<div class="ts-main">' + main + '</div>' +
+    '<span class="ts-go">›</span>' +
+  '</div></section>';
+}
+
+function homeWikiHtml() {
+  return '<section class="home-sec"><div class="wiki-card">' +
+    '<div class="wiki-main"><div class="wiki-emoji">📚</div>' +
+      '<div><div class="wiki-title">' + esc(HOME_WIKI.title) + '</div>' +
+      '<div class="wiki-desc">' + esc(HOME_WIKI.desc) + '</div></div></div>' +
+    '<div class="wiki-links">' +
+      HOME_WIKI.links.map((l) => '<button class="wiki-link" data-ext="' + escAttr(l.url) + '">' +
+        esc(l.label) + ' ↗</button>').join('') +
     '</div>' +
-    '<div class="row" style="gap:8px;margin-top:10px">' +
-      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/timetable/rooms">找空教室</button>' +
-      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/tool/eat">吃什么</button>' +
-      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/notices">看通知</button>' +
+  '</div></section>';
+}
+
+function homeFavSectionHtml() {
+  const list = homeFavList();
+  return '<section class="home-sec">' +
+    '<div class="home-sec-head"><h3 class="home-sec-title">⭐ 我的快捷</h3>' +
+      '<div class="home-sec-right"><span class="home-sec-sub">把常用应用固定到最前</span>' +
+      '<button class="home-sec-clear" id="home-fav-clear"' + (list.length ? '' : ' style="display:none"') + '>清空</button></div>' +
     '</div>' +
-  '</div>';
+    '<div id="home-favs">' + homeFavsInner(list) + '</div>' +
+    '<div class="home-hint">快捷收藏保存在本机浏览器；换设备请在「我的 → 云备份」导出/导入。</div>' +
+  '</section>';
+}
+
+function homeAppsSectionHtml() {
+  return '<section class="home-sec">' +
+    '<div class="home-sec-head"><h3 class="home-sec-title">公开应用</h3>' +
+      '<div class="home-sec-right"><span class="home-sec-sub">高频应用一键直达</span>' +
+      '<button class="home-sec-link" data-nav="#/tools">查看全部分类 ›</button></div></div>' +
+    '<div class="tile-grid" id="home-apps">' +
+      APPS.map((a) => {
+        const on = State.isFav(a.id);
+        return '<button class="service-tile" data-nav="' + appHref(a.id) + '">' +
+          '<span class="tile-icon" style="background:' + escAttr((a.color || '#1b66c9') + '1a') + ';color:' + escAttr(a.color || '#1b66c9') + '">' + a.icon + '</span>' +
+          '<span class="tile-body"><span class="tile-title">' + esc(a.title) + '</span>' +
+          '<span class="tile-desc">' + esc(a.desc || '') + '</span></span>' +
+          '<span class="tile-fav' + (on ? ' on' : '') + '" data-fav="' + escAttr(a.id) + '" role="button" tabindex="0" ' +
+            'aria-label="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '★' : '☆') + '</span>' +
+        '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="empty" id="home-apps-empty" style="display:none">没有找到相关应用，换个词试试</div>' +
+    '<div class="home-hint">按学习、生活、服务等分组浏览全部 ' + APPS.length + ' 个应用；点右上角 ☆ 可固定到「我的快捷」。</div>' +
+  '</section>';
+}
+
+function homeStatsHtml() {
+  const cs = DATA.campusStats || {};
+  const items = [
+    { v: cs.campuses || 3, l: '大校区' },
+    { v: cs.colleges || 28, l: '个学院 + 医学部' },
+    { v: cs.majors || 90, l: '个本科备案专业' },
+    { v: APPS.length, l: '个校园应用' }
+  ];
+  return '<section class="home-sec"><div class="nav-stats">' +
+    items.map((s) => '<div class="nav-stat"><div class="ns-value">' + s.v + '</div>' +
+      '<div class="ns-label">' + esc(s.l) + '</div></div>').join('') +
+  '</div></section>';
+}
+
+function homeInsightHtml() {
+  const cs = DATA.courseStats || {};
+  const terms = (cs.terms || []).slice(0, 5);
+  const max = terms.reduce((m, t) => Math.max(m, t.count || 0), 1);
+  const hotRoom = (cs.hotRooms || [])[0];
+  const hotTeacher = (cs.hotTeachers || [])[0];
+  return '<section class="home-sec">' +
+    '<div class="home-sec-head"><h3 class="home-sec-title">数据洞察</h3>' +
+      '<div class="home-sec-right"><button class="home-sec-link" data-nav="#/stats">查看完整统计 ›</button></div></div>' +
+    '<div class="insight-card">' +
+      '<div class="insight-main">' +
+        '<div class="insight-title">📊 校园热度 · 课程数据洞察</div>' +
+        (cs.periods
+          ? '<div class="insight-desc">近 ' + (cs.terms || []).length + ' 个学期共 <b>' + cs.periods + '</b> 条排课：' +
+            '最热教室 <b>' + esc(hotRoom ? hotRoom.name : '—') + '</b>' +
+            (hotRoom ? '（' + hotRoom.periods + ' 节次）' : '') +
+            '，最热教师 <b>' + esc(hotTeacher ? hotTeacher.name : '—') + '</b></div>'
+          : '<div class="insight-desc">统计数据暂不可用</div>') +
+      '</div>' +
+      '<div class="insight-bars">' +
+        terms.map((t) => '<div class="insight-bar" title="' + escAttr(t.semester || '') + ' · ' + t.count + '">' +
+          '<div class="insight-bar-fill" style="height:' + Math.max(8, Math.round((t.count / max) * 100)) + '%"></div></div>').join('') +
+      '</div>' +
+    '</div>' +
+  '</section>';
+}
+
+function homeCampusHtml() {
+  if (!HOME_CAMPUS.length) return '';
+  return '<section class="home-sec"><h3 class="home-sec-title home-sec-title-solo">三大校区</h3>' +
+    '<div class="campus-cards">' +
+      HOME_CAMPUS.map((c, i) => (
+        '<button class="campus-card" data-campus="' + i + '">' +
+          '<div class="campus-head"><div class="campus-emoji">' + c.emoji + '</div>' +
+            '<div class="campus-main"><div class="campus-name">' + esc(c.name) + '</div>' +
+            '<div class="campus-alias">' + esc(c.alias) + '</div></div>' +
+            '<span class="campus-toggle">展开 ▾</span></div>' +
+          '<div class="campus-addr">' + esc(c.address) + '</div>' +
+          '<div class="campus-detail">' +
+            '<div class="campus-desc">' + esc(c.desc) + '</div>' +
+            '<div class="campus-colleges">' + (c.colleges || []).map((x) =>
+              '<span class="campus-tag">' + esc(x) + '</span>').join('') + '</div>' +
+            '<div class="campus-links">' + (c.links || []).map((l) =>
+              '<span class="btn btn-sm btn-soft" data-campus-go="' + escAttr(appHref(l.app)) + '">' +
+              esc(l.label) + ' ›</span>').join('') + '</div>' +
+          '</div>' +
+        '</button>'
+      )).join('') +
+    '</div>' +
+  '</section>';
+}
+
+function homeAboutHtml() {
+  return '<section class="home-sec"><h3 class="home-sec-title home-sec-title-solo">关于本站</h3>' +
+    '<div class="about-card">' +
+      '<div class="about-line"><b>网站开发者：</b>' + esc(HOME_SITE.developer) + '（贴吧版由社区移植维护）</div>' +
+      '<div class="about-line"><b>网站版本：</b>v' + esc(HOME_SITE.version) + '</div>' +
+      '<div class="about-line"><b>数据来源：</b>' + esc(HOME_SITE.aboutSource) + '</div>' +
+      '<div class="about-line"><b>抓取方式：</b>' + esc(HOME_SITE.aboutCrawl) + '</div>' +
+      '<div class="about-line"><b>用途与版权：</b>' + esc(HOME_SITE.aboutUsage) + '</div>' +
+      '<div class="about-actions">' +
+        '<button class="about-btn" data-ext="' + escAttr(HOME_SITE.appUrl) + '">📱 手机版 App（iPhone 可添加到主屏幕）↗</button>' +
+        '<button class="about-btn" data-nav="#/rank">🏆 查看贡献榜 ›</button>' +
+      '</div>' +
+      '<div class="visit-grid" id="home-visits">' +
+        '<div class="visit-cell"><b>—</b><span>独立访客</span></div>' +
+        '<div class="visit-cell"><b>—</b><span>累计访问</span></div>' +
+        '<div class="visit-cell"><b>—</b><span>今日访客</span></div>' +
+        '<div class="visit-cell"><b>—</b><span>今日访问</span></div>' +
+      '</div>' +
+      '<div class="visit-note">QDU-Nav 全站累计（含网页版与贴吧端）· 快照数据</div>' +
+    '</div>' +
+  '</section>';
+}
+
+function homeCheckinHtml() {
+  const signed = State.data.lastSign === todayKey();
+  return '<section class="home-sec">' +
+    '<div class="checkin">' +
+      '<div class="flame">' + (signed ? '✅' : '📅') + '</div>' +
+      '<div class="c-main"><div class="c-title">' + (signed ? '今日已签到 · 连续 ' + State.data.streak + ' 天' : '每日签到领贡献积分') + '</div>' +
+      '<div class="c-sub">积分 ' + fmtNum(State.data.points) + ' · 签到记录可随云备份恢复</div></div>' +
+      '<button class="btn btn-sm ' + (signed ? '' : 'btn-primary') + '" id="home-sign" ' + (signed ? 'disabled' : '') + '>' +
+      (signed ? '已签' : '签到 +2') + '</button>' +
+    '</div>' +
+    '<div class="home-actions-row">' +
+      '<button class="btn btn-sm btn-soft" id="home-share">' + ico('share', 14) + ' 分享应用</button>' +
+      '<button class="btn btn-sm btn-soft" id="home-invite">' + ico('user', 14) + ' 邀请好友</button>' +
+      '<button class="btn btn-sm btn-soft" data-nav="#/tool/official">官网入口</button>' +
+    '</div>' +
+  '</section>';
 }
 
 Pages.home = function () {
-  const notices = NOTICES.slice(0, 4);
-  const quick = ['timetable', 'classroomNav', 'campusWall', 'budget', 'gpa', 'whatToEat', 'campusNews', 'calendar'];
-  const signed = State.data.lastSign === todayKey();
-  const unreadNotices = (typeof unreadNoticeCount === 'function') ? unreadNoticeCount() : 0;
-
   return navTopbar() +
-    navHeroHtml() +
-    '<button class="searchbar" data-nav="#/search" style="width:calc(100% - 32px);text-align:left">' +
-      ico('search', 17) + '<span>搜课程、班级、教室、通知…</span><span class="kbd">/</span>' +
-    '</button>' +
-    '<div class="page">' +
-      nowCardHtml() +
-      '<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,var(--brand-soft),var(--paper-2))">' +
-        '<div style="width:42px;height:42px;border-radius:13px;background:var(--brand);color:#fff;display:grid;place-items:center">' + ico('ai', 20) + '</div>' +
-        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">问一句，办一件事</div>' +
-        '<div class="tiny muted">查课表 · 找空教室 · 看通知 · 随机吃什么</div></div>' +
-        '<button class="btn btn-sm btn-primary" data-nav="#/ai">去问</button>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">常用</div>' +
-        '<div class="section-sub">按每天的使用频率排</div></div>' +
-        '<div class="app-grid">' + quick.map((id) => {
-          const a = appById(id);
-          if (!a) return '';
-          return '<button class="app-tile" data-nav="' + appHref(id) + '">' +
-            '<span class="a-icon" style="background:' + escAttr(a.color + '18') + '">' + a.icon + '</span>' +
-            '<span class="a-name">' + esc(a.title) + '</span></button>';
-        }).join('') + '</div>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">全部应用</div>' +
-        '<div class="section-sub">' + APPS.length + ' 个校园工具</div>' +
-        '<button class="section-more" data-nav="#/tools">更多 →</button></div>' +
-        '<div class="app-grid">' + APPS.map((a) => (
-          '<button class="app-tile" data-nav="' + appHref(a.id) + '">' +
-            '<span class="a-icon" style="background:' + escAttr((a.color || '#1b66c9') + '16') + '">' + a.icon + '</span>' +
-            '<span class="a-name">' + esc(a.title) + '</span></button>'
-        )).join('') + '</div>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">校园动态</div>' +
-        '<button class="section-more" data-nav="#/notices">' +
-          (unreadNotices ? unreadNotices + ' 条新通知 →' : '全部通知 →') + '</button></div>' +
-        '<div class="card card-flat" style="padding:2px 14px">' +
-          notices.map((n) => {
-            const d = String(n.d || '');
-            return '<button class="notice-item" style="width:100%;text-align:left" data-nav="#/notices">' +
-              '<span class="notice-date"><b>' + esc(d.slice(8, 10) || '·') + '</b>' + esc(d.slice(5, 7)) + '月</span>' +
-              '<span class="notice-main"><span class="notice-title">' + esc(n.t) + '</span>' +
-              '<span class="notice-src">教务处 · 点击查看全部</span></span></button>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">校园墙热帖</div>' +
-        '<button class="section-more" data-nav="#/wall">去逛逛 →</button></div>' +
-        '<div id="home-wall"><div class="sk" style="height:80px"></div></div>' +
-      '</div>' +
-
-      '<div class="checkin">' +
-        '<div class="flame">' + (signed ? '✅' : '📅') + '</div>' +
-        '<div class="c-main"><div class="c-title">' + (signed ? '今日已签到 · 连续 ' + State.data.streak + ' 天' : '每日签到领贡献积分') + '</div>' +
-        '<div class="c-sub">积分 ' + fmtNum(State.data.points) + ' · 全站访问 <span id="home-pv">—</span> 次</div></div>' +
-        '<button class="btn btn-sm ' + (signed ? '' : 'btn-primary') + '" id="home-sign" ' + (signed ? 'disabled' : '') + '>' +
-        (signed ? '已签' : '签到 +2') + '</button>' +
-      '</div>' +
-
-      '<div class="row wrap" style="gap:8px;margin-top:14px">' +
-        '<button class="btn btn-sm btn-soft" id="home-share">' + ico('share', 14) + ' 分享应用</button>' +
-        '<button class="btn btn-sm btn-soft" id="home-invite">' + ico('user', 14) + ' 邀请好友</button>' +
-        '<button class="btn btn-sm" data-nav="#/rank">🏆 贡献榜</button>' +
-      '</div>' +
-      '<div class="tiny muted center" style="padding:20px 0 8px">数据来自青岛大学教务处公开页面 · 非官方，仅供参考<br>' +
-      '课程 ' + fmtNum(DATA.stats.courses) + ' 条 · 教室 ' + fmtNum(DATA.stats.rooms) + ' 间 · ' + DATA.semester + '</div>' +
-    '</div>';
+    '<div class="home-wrap">' +
+      homeHeroHtml() +
+      homeTodayHtml() +
+      homeWikiHtml() +
+      homeFavSectionHtml() +
+      homeAppsSectionHtml() +
+      homeStatsHtml() +
+      homeInsightHtml() +
+      homeCampusHtml() +
+      homeAboutHtml() +
+      homeCheckinHtml() +
+      '<div class="home-foot">数据来自青岛大学教务处公开页面 · 非官方，仅供参考<br>' +
+        '课程 ' + fmtNum(DATA.stats.courses) + ' 条 · 教室 ' + fmtNum(DATA.stats.rooms) + ' 间 · ' + esc(DATA.semester || '') + '<br>' +
+        '<span style="opacity:.7">QDU-Nav 贴吧小应用 · 与青岛大学官方无关</span></div>' +
+    '</div>' +
+    '<button class="fab-ai" data-nav="#/ai" aria-label="打开智能助手">' +
+      '<span class="fab-emoji">🤖</span><span class="fab-badge">AI</span>' +
+    '</button>';
 };
+
+/* ---------- 事件 ---------- */
+function homeRefreshFavUI() {
+  const list = homeFavList();
+  const box = $('#home-favs');
+  if (box) box.innerHTML = homeFavsInner(list);
+  $$('.tile-fav[data-fav]').forEach((el) => {
+    const on = State.isFav(el.getAttribute('data-fav'));
+    el.classList.toggle('on', on);
+    el.textContent = on ? '★' : '☆';
+    el.setAttribute('aria-label', on ? '取消收藏' : '收藏');
+  });
+  const clear = $('#home-fav-clear');
+  if (clear) clear.style.display = list.length ? '' : 'none';
+}
 
 Pages.home.after = function () {
   const sign = $('#home-sign');
@@ -2555,6 +3032,7 @@ Pages.home.after = function () {
       render();
     };
   }
+
   const share = $('#home-share');
   if (share) share.onclick = () => TB.share({
     title: '青大导航 · 一个贴吧小应用装下校园服务',
@@ -2568,42 +3046,101 @@ Pages.home.after = function () {
     else toast('请在贴吧 App 内邀请好友');
   };
 
-  Counter.getStats().then((stats) => {
-    const el = $('#home-pv');
-    if (el && stats) el.textContent = fmtNum(stats.pv);
+  // 搜索：本地实时过滤应用卡片；回车/执行交给智能体
+  const kw = $('#home-kw');
+  const goAi = (q) => {
+    q = String(q || '').trim();
+    Router.go('#/ai' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  };
+  const filterApps = () => {
+    const q = (kw ? kw.value : '').trim().toLowerCase();
+    let shown = 0;
+    $$('#home-apps .service-tile').forEach((el) => {
+      const text = el.textContent.toLowerCase();
+      const hit = !q || text.indexOf(q) >= 0;
+      el.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    const empty = $('#home-apps-empty');
+    if (empty) empty.style.display = shown ? 'none' : '';
+  };
+  if (kw) {
+    kw.addEventListener('input', filterApps);
+    kw.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        goAi(kw.value);
+      }
+    });
+  }
+  const ask = $('#home-ask');
+  if (ask) ask.onclick = () => goAi(kw ? kw.value : '');
+  $$('.hc-chip[data-ask]').forEach((btn) => {
+    btn.onclick = () => goAi(btn.getAttribute('data-ask'));
   });
 
-  const renderHomeWall = (list) => {
-    const box = $('#home-wall');
-    if (!box) return;
-    if (!list.length) {
-      box.innerHTML = '<div class="card card-flat"><div class="small muted center" style="padding:8px 0">还没有帖子，去校园墙发第一条吧</div></div>';
-      return;
-    }
-    box.innerHTML = list.map((p) => {
-      const part = WALL_PARTS.find((x) => x.id === p.tag) || WALL_PARTS[0];
-      const replies = (p.replies || []).length || p.replyCount || 0;
-      return '<button class="post-card" style="width:100%;text-align:left" data-nav="#/wall/' + p.id + '">' +
-        '<div class="row"><span class="post-tag">' + part.icon + ' ' + esc(part.name) + '</span>' +
-        '<span class="tiny muted" style="margin-left:auto">' + timeAgo(p.created_at) + '</span></div>' +
-        '<div class="post-title" style="margin-top:6px">' + esc(p.title || '无标题') + '</div>' +
-        '<div class="post-text">' + esc(plainText(p.content).slice(0, 90)) + '</div>' +
-        '<div class="post-meta"><span>👍 ' + (p.likes || 0) + '</span><span>💬 ' + replies + '</span>' +
-        '<span>' + esc(p.author || '同学') + '</span></div></button>';
-    }).join('');
-  };
-
-  const wallCache = Store.get('qdu_nav_wall_cache_v2', null);
-  if (wallCache && wallCache.key === 'all|hot' && wallCache.list.length) {
-    renderHomeWall(wallCache.list.slice(0, 3));
+  // 收藏切换（应用卡片 + 我的快捷）
+  const appsBox = $('#home-apps');
+  if (appsBox) {
+    appsBox.addEventListener('click', (e) => {
+      const fav = e.target.closest('[data-fav]');
+      if (!fav) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = fav.getAttribute('data-fav');
+      const on = State.toggleFav(id);
+      toast(on ? '已固定到「我的快捷」' : '已取消收藏');
+      homeRefreshFavUI();
+    });
+  }
+  const favsBox = $('#home-favs');
+  if (favsBox) {
+    favsBox.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-unfav]');
+      if (!x) return;
+      e.preventDefault();
+      State.toggleFav(x.getAttribute('data-unfav'));
+      homeRefreshFavUI();
+    });
+  }
+  const favClear = $('#home-fav-clear');
+  if (favClear) {
+    favClear.onclick = () => {
+      (State.data.favs || []).filter((id) => APPS.some((a) => a.id === id)).forEach((id) => State.toggleFav(id));
+      homeRefreshFavUI();
+      toast('已清空快捷收藏');
+    };
   }
 
-  Wall.list({ sort: 'hot', limit: 3, withReplies: false }).then(renderHomeWall).catch(() => {
-    const box = $('#home-wall');
-    if (box && !box.querySelector('.post-card')) {
-      box.innerHTML = '<div class="card card-flat"><div class="small muted center" style="padding:8px 0">校园墙连接中…</div></div>';
-    }
+  // 三大校区展开
+  $$('.campus-card[data-campus]').forEach((card) => {
+    card.onclick = (e) => {
+      const go = e.target.closest('[data-campus-go]');
+      if (go) {
+        e.preventDefault();
+        Router.go(go.getAttribute('data-campus-go'));
+        return;
+      }
+      const open = card.classList.toggle('open');
+      const t = card.querySelector('.campus-toggle');
+      if (t) t.textContent = open ? '收起 ▴' : '展开 ▾';
+    };
   });
+
+  // 外链
+  $$('[data-ext]').forEach((el) => {
+    el.onclick = () => openExternal(el.getAttribute('data-ext'));
+  });
+
+  // 全站访问统计（失败保留 —）
+  Counter.getStats().then((stats) => {
+    if (!stats) return;
+    const cells = $$('#home-visits .visit-cell b');
+    const vals = [stats.uv, stats.pv, stats.today && stats.today.uv, stats.today && stats.today.pv];
+    cells.forEach((b, i) => {
+      if (vals[i] != null) b.textContent = fmtNum(vals[i]);
+    });
+  }).catch(() => {});
 };
 
 
@@ -2825,8 +3362,8 @@ function drawTimetablePoster(canvas) {
   const week = teachingWeek();
   const list = myWeekCourses(week);
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#0f2f5e');
-  g.addColorStop(.58, '#1b66c9');
+  g.addColorStop(0, '#0a2740');
+  g.addColorStop(.58, '#145c86');
   g.addColorStop(1, '#1a7f83');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
@@ -2885,7 +3422,7 @@ function drawTimetablePoster(canvas) {
     const perDay = Math.max(1, Math.min(4, Math.floor(((maxY - 400) / days.length - 52) / 38)));
     for (const d of days) {
       const arr = byDay[d];
-      ctx.fillStyle = '#8ecbff';
+      ctx.fillStyle = '#7ee0c8';
       ctx.font = 'bold 28px "Microsoft YaHei", sans-serif';
       ctx.fillText(weekdayName(d), 70, y);
       ctx.fillStyle = 'rgba(255,255,255,.42)';
@@ -2929,7 +3466,7 @@ function drawTimetablePoster(canvas) {
 
 function openTimetablePoster() {
   openModal(modalShell('分享我的课表',
-    '<canvas id="tt-poster" style="width:100%;border-radius:16px;display:block;background:#0f2f5e"></canvas>' +
+    '<canvas id="tt-poster" style="width:100%;border-radius:16px;display:block;background:#0a2740"></canvas>' +
     '<div class="tiny muted center" style="margin-top:8px">3:4 竖版卡片 · 1080×1440 · 第 ' + teachingWeek() + ' 周</div>',
     '<button class="btn" id="tt-poster-save">保存图片</button>' +
     '<button class="btn btn-primary" id="tt-poster-pub">分享到贴吧</button>'
@@ -3830,9 +4367,9 @@ function drawWallPoster(canvas, post) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#0f2f5e');
-  g.addColorStop(.55, '#1b66c9');
-  g.addColorStop(1, '#3a86e8');
+  g.addColorStop(0, '#0b2238');
+  g.addColorStop(.55, '#123f5e');
+  g.addColorStop(1, '#0e6b70');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
@@ -3854,7 +4391,7 @@ function drawWallPoster(canvas, post) {
   ctx.fillStyle = 'rgba(126,224,200,.18)';
   wallRoundRect(ctx, 70, 138, tw, 50, 25);
   ctx.fill();
-  ctx.fillStyle = '#bfe0ff';
+  ctx.fillStyle = '#9ff0dc';
   ctx.fillText(label, 89, 172);
 
   ctx.fillStyle = '#fff';
@@ -3915,7 +4452,7 @@ function drawWallPoster(canvas, post) {
 
 function openWallPoster(post) {
   openModal(modalShell('生成分享卡片',
-    '<canvas id="wall-poster" style="width:100%;border-radius:16px;display:block;background:#0f2f5e"></canvas>' +
+    '<canvas id="wall-poster" style="width:100%;border-radius:16px;display:block;background:#0b2238"></canvas>' +
     '<div class="tiny muted center" style="margin-top:8px">3:4 竖版卡片 · 1080×1440</div>',
     '<button class="btn" id="wall-poster-save">保存图片</button>' +
     '<button class="btn btn-primary" id="wall-poster-pub">分享到贴吧</button>'
@@ -4086,7 +4623,7 @@ Pages.tools = function () {
     .filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i)
     .slice(0, 4);
   const quickExtra = [
-    { id: 'search', title: '全局搜索', desc: '课程 / 通知 / 问答', icon: '🔎', color: '#1b66c9', href: '#/search', group: '服务' },
+    { id: 'search', title: '全局搜索', desc: '课程 / 通知 / 问答', icon: '🔎', color: '#145c86', href: '#/search', group: '服务' },
     { id: 'rank', title: '贡献榜', desc: '看看谁在建设校园', icon: '🏆', color: '#b8862e', href: '#/rank', group: '服务' },
     { id: 'about', title: '关于', desc: '数据来源与致谢', icon: 'ℹ️', color: '#5d6b7a', href: '#/about', group: '服务' }
   ];
@@ -4773,11 +5310,11 @@ function ledgerPage() {
   return toolTop('生活费记账', '本月 · ' + s.day + '/' + s.days + ' 天',
       '<button class="icon-btn" id="ledger-budget" aria-label="预算">⚙️</button>') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0;padding:18px">' +
+      '<div class="card" style="background:linear-gradient(140deg,#0c3b56,#1b7f86);color:#fff;border:0;padding:18px">' +
         '<div class="tiny" style="opacity:.7;letter-spacing:.18em">本月结余</div>' +
         '<div style="font-family:var(--serif);font-size:38px;font-weight:800;line-height:1.15;margin-top:4px">¥ ' + fmtNum(Math.round(s.left)) + '</div>' +
         '<div class="tiny" style="opacity:.72;margin-top:2px">预算 ¥' + fmtNum(s.budget) + ' · 已花 ¥' + fmtNum(Math.round(s.out)) + '</div>' +
-        '<div class="bar-track" style="margin-top:12px;background:rgba(255,255,255,.18)"><i style="width:' + clamp(s.out / (s.budget || 1) * 100, 0, 100) + '%;background:#8ecbff"></i></div>' +
+        '<div class="bar-track" style="margin-top:12px;background:rgba(255,255,255,.18)"><i style="width:' + clamp(s.out / (s.budget || 1) * 100, 0, 100) + '%;background:#7ee0c8"></i></div>' +
         '<div class="row" style="margin-top:12px;gap:8px">' +
           '<div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px"><b style="font-size:15px">' + fmtNum(Math.round(s.avg)) + '</b><span style="font-size:9px;opacity:.66;display:block">日均支出</span></div>' +
           '<div style="flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px"><b style="font-size:15px">' + (s.avg ? Math.max(0, Math.floor(s.left / s.avg)) : '—') + '</b><span style="font-size:9px;opacity:.66;display:block">预计可用天数</span></div>' +
@@ -4932,6 +5469,244 @@ function openLedgerAdd(type) {
 }
 
 
+/* 41-stats.js */
+/* ============================================================
+   41 · 数据洞察（对齐 QDU-Nav 主站 CourseStats.vue）
+   数据源：DATA.courseStats（教务处公开课程总表统计快照）
+   ============================================================ */
+
+const STATS_COLORS = {
+  term: 'linear-gradient(90deg,#1b66c9,#3b82f6)',
+  room: 'linear-gradient(90deg,#0f766e,#14b8a6)',
+  teacher: 'linear-gradient(90deg,#b63a46,#e76f51)',
+  course: 'linear-gradient(90deg,#7c3aed,#a78bfa)',
+  day: 'linear-gradient(90deg,#d97706,#f59e0b)',
+  period: 'linear-gradient(90deg,#4d7c0f,#84cc16)',
+  kind: 'linear-gradient(90deg,#0d9488,#2dd4bf)',
+  campus: 'linear-gradient(90deg,#2563eb,#60a5fa)',
+  col: 'linear-gradient(90deg,#be185d,#ec4899)'
+};
+
+function statShare(v, total) {
+  return total ? Math.round((v / total) * 1000) / 10 : 0;
+}
+
+/* 统计页展示完整数字（不缩写为「万」），与主站 CourseStats 一致 */
+function statNum(n) { return String(Number(n) || 0); }
+
+function statLabeled(arr) {
+  return (arr || []).filter((x) => x && x.name !== '未标注');
+}
+
+function statPanel(title, rows, opt) {
+  opt = opt || {};
+  if (!rows.length) return '';
+  const max = rows.reduce((m, r) => Math.max(m, Number(r.value) || 0), 1);
+  return '<div class="stat-panel">' +
+    '<div class="stat-panel-title">' + esc(title) + '</div>' +
+    rows.map((r) => {
+      const w = Math.max(3, Math.round((Number(r.value) || 0) / max * 100));
+      return '<div class="stat-bar-row">' +
+        '<div class="sbr-head">' +
+          '<span class="sbr-label" title="' + escAttr(r.label) + '">' + esc(r.label) + '</span>' +
+          '<span class="sbr-val">' + esc(r.text) + '</span>' +
+        '</div>' +
+        '<span class="sbr-track"><i style="width:' + w + '%;background:' + (opt.color || STATS_COLORS.term) + '"></i></span>' +
+      '</div>';
+    }).join('') +
+    (opt.note ? '<div class="stat-note">' + esc(opt.note) + '</div>' : '') +
+  '</div>';
+}
+
+Pages.stats = function () {
+  const s = (typeof DATA !== 'undefined' && DATA.courseStats) || {};
+  const terms = s.terms || [];
+  const total = s.periods || 1;
+  const campuses = statLabeled(s.campusDist);
+  const days = s.dayDist || [];
+  const cols = statLabeled(s.colDist);
+  const topCampus = campuses[0];
+  const topDay = days.reduce((a, b) => (!a || (b.count || 0) > (a.count || 0) ? b : a), null);
+  const topCol = cols[0];
+  const campusTotal = campuses.reduce((a, b) => a + (b.count || 0), 0) || total;
+  const colTotal = cols.reduce((a, b) => a + (b.count || 0), 0) || 1;
+
+  if (!s.periods) {
+    return '<div class="detail-top">' +
+        '<button class="icon-btn" data-nav="back" aria-label="返回">' + ico('back', 18) + '</button>' +
+        '<div class="grow"><div class="detail-top-title" style="opacity:1">数据洞察</div></div>' +
+      '</div>' +
+      '<div class="page">' + emptyBox('📊', '统计数据暂不可用') +
+      '<div class="center" style="margin-top:14px"><button class="btn btn-primary" data-nav="#/home">返回首页</button></div></div>';
+  }
+
+  const insights = [];
+  if (topCampus) {
+    insights.push('开课最集中在 ' + topCampus.name + '，占已标注排课的 ' + statShare(topCampus.count, campusTotal) + '%');
+  }
+  if (topDay) {
+    insights.push(topDay.day + '是全校排课最满的一天（' + statNum(topDay.count) + ' 节），图书馆/自习室会更紧张');
+  }
+  const busy = (s.periodDist || []).reduce((a, b) => (b.count > a.count ? b : a), (s.periodDist || [])[0] || null);
+  if (busy) {
+    insights.push('每天第 ' + busy.start + '–' + (busy.start + 1) + ' 节是排课高峰（' + statNum(busy.count) + ' 节次），想要抢空教室可以避开这些时段');
+  }
+  if (terms.length >= 2) {
+    const d = (terms[0].count || 0) - (terms[1].count || 0);
+    insights.push(d >= 0
+      ? '本学期开课规模比上学期增加 ' + statNum(d) + ' 段，选课竞争略升'
+      : '本学期开课规模比上学期减少 ' + statNum(-d) + ' 段');
+  }
+
+  const termRows = terms.map((t) => ({
+    label: t.semester || '',
+    value: t.count,
+    text: statNum(t.count)
+  }));
+
+  const roomRows = (s.hotRooms || []).map((r) => ({
+    label: r.name,
+    value: r.periods,
+    text: r.periods + ' 节 · ' + statShare(r.periods, total) + '%'
+  }));
+
+  const teacherRows = (s.hotTeachers || []).map((r) => ({
+    label: r.name,
+    value: r.periods,
+    text: r.periods + ' 节'
+  }));
+
+  const courseRows = (s.topCourses || []).map((r) => ({
+    label: r.name,
+    value: r.sections,
+    text: r.sections + ' 段'
+  }));
+
+  const dayRows = days.map((r) => ({
+    label: r.day,
+    value: r.count,
+    text: statNum(r.count) + ' 节'
+  }));
+
+  const periodRows = (s.periodDist || []).map((r) => ({
+    label: '第 ' + r.start + '–' + (r.start + 1) + ' 节',
+    value: r.count,
+    text: statNum(r.count) + ' 节 · ' + statShare(r.count, total) + '%'
+  }));
+
+  const kindRows = statLabeled(s.kindDist).map((r) => ({
+    label: r.name,
+    value: r.count,
+    text: statNum(r.count) + ' 条 · ' + statShare(r.count, total) + '%'
+  }));
+
+  const campusRows = campuses.map((r) => ({
+    label: r.name,
+    value: r.count,
+    text: statNum(r.count) + ' 条 · ' + statShare(r.count, campusTotal) + '%'
+  }));
+
+  const colRows = cols.map((r) => ({
+    label: r.name,
+    value: r.count,
+    text: statNum(r.count) + ' 条 · ' + statShare(r.count, colTotal) + '%'
+  }));
+
+  const kpis = [
+    { v: campuses.length || 3, l: '已标注校区', sub: campuses.map((c) => c.name.replace('校区', '')).join(' / ') },
+    { v: topCampus ? topCampus.name : '—', l: '最忙校区', sub: topCampus ? statNum(topCampus.count) + ' 条 · ' + statShare(topCampus.count, campusTotal) + '%' : '—', txt: true },
+    { v: topDay ? topDay.day : '—', l: '最忙星期', sub: topDay ? statNum(topDay.count) + ' 节' : '—', txt: true },
+    { v: cols.length || '—', l: '开课学院', sub: topCol ? '开课最忙的是「' + topCol.name + '」' : '—' }
+  ];
+
+  return '<div class="detail-top">' +
+      '<button class="icon-btn" data-nav="back" aria-label="返回">' + ico('back', 18) + '</button>' +
+      '<div class="grow"><div class="detail-top-title" style="opacity:1">数据洞察</div></div>' +
+    '</div>' +
+    '<div class="page" style="padding-top:4px">' +
+      '<div class="stats-head">' +
+        '<div class="stats-title">校园热度 · 课程数据洞察</div>' +
+        '<div class="stats-sub">从近 ' + terms.length + ' 个学期课程总表（' + total + ' 条排课）看校园进度</div>' +
+      '</div>' +
+
+      '<div class="stat-kpis">' +
+        kpis.map((k) => '<div class="stat-kpi">' +
+          '<div class="stat-kpi-value' + (k.txt ? ' txt' : '') + '">' + esc(String(k.v)) + '</div>' +
+          '<div class="stat-kpi-label">' + esc(k.l) + '</div>' +
+          '<div class="stat-kpi-sub">' + esc(k.sub) + '</div>' +
+        '</div>').join('') +
+      '</div>' +
+
+      (insights.length
+        ? '<div class="stat-insight"><div class="stat-insight-title">一眼看懂这些数据</div>' +
+          '<ul class="stat-insight-list">' + insights.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>'
+        : '') +
+
+      statPanel('学期趋势（' + terms.length + ' 个学期）', termRows, {
+        color: STATS_COLORS.term,
+        note: '课程总表每学期更新，可以看出开课规模的变化。'
+      }) +
+
+      statPanel('热门教室', roomRows, {
+        color: STATS_COLORS.room,
+        note: '排课最多的教室，去自习可以避开这些时段。'
+      }) +
+
+      statPanel('热门教师', teacherRows, {
+        color: STATS_COLORS.teacher,
+        note: '教学任务最重的教师，选课上遇到的概率也高。'
+      }) +
+
+      statPanel('热门课程（开课段次）', courseRows, {
+        color: STATS_COLORS.course,
+        note: '开课段次多的课程覆盖的班级面更广。'
+      }) +
+
+      statPanel('每周排课分布', dayRows, {
+        color: STATS_COLORS.day,
+        note: '周一至周五开课密集，周末最少。'
+      }) +
+
+      (periodRows.length ? statPanel('每天节次分布', periodRows, {
+        color: STATS_COLORS.period,
+        note: '每天第 3–4 节排课最多，想抢空教室可以避开这些时段。'
+      }) : '') +
+
+      (kindRows.length ? statPanel('课程性质分布', kindRows, {
+        color: STATS_COLORS.kind,
+        note: '按课程总表「课程性质」列统计。'
+      }) : '') +
+
+      (campusRows.length ? statPanel('校区分布', campusRows, {
+        color: STATS_COLORS.campus,
+        note: '跨校区上课的同学可以据此规划通勤。'
+      }) : '') +
+
+      (colRows.length ? statPanel('学院开课分布', colRows, {
+        color: STATS_COLORS.col,
+        note: '开课越多，通常意味着该学院的选课竞争越激烈。'
+      }) : '') +
+
+      '<button class="btn btn-primary btn-block stat-share" id="stats-share">分享这份数据</button>' +
+
+      '<div class="tiny muted center" style="padding:6px 0 14px;line-height:1.7">' +
+        '数据来自青岛大学教务处公开课程总表，仅供学习交流<br>以学校官网发布为准' +
+      '</div>' +
+    '</div>';
+};
+
+Pages.stats.after = function () {
+  const btn = document.getElementById('stats-share');
+  if (!btn) return;
+  btn.onclick = () => TB.share({
+    title: '青大课程数据洞察 · 近 8 学期 57750 条排课',
+    desc: '最忙校区、最忙星期、热门教室与教师，一张图看懂青大排课',
+    img: 'https://iceoftea.github.io/QDU-Nav/logo.png',
+    url_query: { target_page: 'stats' }
+  });
+};
+
+
 /* 45-life.js */
 /* ============================================================
    45 · 生活工具：体测 / 吃什么 / 食堂 / 官网 / 校区 / 校车
@@ -4998,7 +5773,7 @@ function physicalPage() {
   const last = history[0] || null;
   return toolTop('体测成绩计算器', '按《国家学生体质健康标准》估算') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0">' +
+      '<div class="card" style="background:linear-gradient(140deg,#0f4d3f,#1d8a6e);color:#fff;border:0">' +
         '<div class="tiny" style="opacity:.72;letter-spacing:.16em">BODY TEST</div>' +
         '<div style="font-size:20px;font-weight:800;margin-top:4px">算一算，这次能拿多少分</div>' +
         '<div class="tiny" style="opacity:.7;margin-top:5px">7 项加权 · 满分 100 · 数据仅存本机</div>' +
@@ -6388,7 +7163,7 @@ function meReportPage() {
   const got = ach.filter((x) => x.got).length;
   return toolTop('使用报告', '在青大的第 ' + days + ' 天') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0;padding:20px">' +
+      '<div class="card" style="background:linear-gradient(140deg,#0c3b56,#1b7f86);color:#fff;border:0;padding:20px">' +
         '<div class="tiny" style="opacity:.7;letter-spacing:.18em">SEMESTER REPORT</div>' +
         '<div style="font-size:20px;font-weight:800;margin-top:5px">' + esc(DATA.semester || '') + '</div>' +
         '<div class="tiny" style="opacity:.72;margin-top:4px">' + days + ' 天校园足迹 · ' + fmtNum(State.data.points) + ' 贡献积分</div>' +

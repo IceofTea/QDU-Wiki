@@ -43,6 +43,194 @@ function hotPages(n) {
   return list.slice().sort((a, b) => (b.n || 0) - (a.n || 0) || a.t.localeCompare(b.t, 'zh')).slice(0, n || 6);
 }
 
+/* ---------- 首页 · 主站对齐数据 ---------- */
+const WIKI_HERO_STATS = {
+  permille: {
+    icon: '🔬',
+    title: 'ESI 全球前 1‰ 学科',
+    sub: '截至 2026-05，全球前 1‰（千分之一）学科',
+    note: 'ESI（Essential Science Indicators，基本科学指标数据库）按近 11 年被引论文数据对全球科研机构分学科排序。进入前 1‰ 代表该学科已达到国际顶尖水平。',
+    items: ['化学', '工程学', '材料科学', '药理学与毒理学']
+  },
+  percent: {
+    icon: '🏛️',
+    title: 'ESI 全球前 1% 学科',
+    sub: '截至 2025-11，共 17 个学科进入全球前 1%',
+    note: '进入 ESI 全球前 1% 代表该学科已具备较强国际竞争力。其中化学、工程学、材料科学、药理学与毒理学 4 个学科更进入前 1‰。',
+    items: [
+      '化学', '工程学', '材料科学', '药理学与毒理学',
+      '神经科学与行为学', '临床医学', '分子生物学与遗传学', '生物与生化',
+      '计算机科学', '一般社会科学', '环境与生态学', '农业科学',
+      '免疫学', '精神病学与心理学', '物理学', '经济与商学', '数学'
+    ]
+  },
+  majors: {
+    icon: '🎓',
+    title: '国家一流专业建设点',
+    sub: '2019-2021 年度，共 39 个专业入选',
+    note: '教育部自 2019 年起实施「双万计划」，分年度遴选国家级一流本科专业建设点。青岛大学 2019 年度 18 个、2020 年度 14 个、2021 年度 7 个，累计 39 个。',
+    items: [
+      '经济学', '金融学', '法学', '小学教育', '汉语言文学', '英语', '德语', '日语',
+      '新闻学', '历史学', '数学与应用数学', '应用物理学', '应用化学', '生物技术',
+      '应用心理学', '机械工程', '高分子材料与工程', '复合材料与工程',
+      '电气工程及其自动化', '电子信息工程', '微电子科学与工程', '自动化',
+      '计算机科学与技术', '软件工程', '纺织工程', '临床医学', '医学影像学',
+      '口腔医学', '预防医学', '药学', '医学检验技术', '护理学',
+      '信息管理与信息系统', '工商管理', '会计学', '旅游管理',
+      '音乐表演', '音乐学', '绘画'
+    ]
+  }
+};
+
+const WIKI_HERO_QUICK = [
+  { icon: '🎒', label: '新生手册', cat: '新生手册', desc: '入学准备、证件资料、防诈骗、军训指南、联系方式，从入学报到到校园生活一网打尽。' },
+  { icon: '🍜', label: '生活指南', cat: '生活指南', desc: '餐饮美食、宿舍详解、交通出行、医疗健康、校园设施、购物商店，吃住行玩全攻略。' },
+  { icon: '📚', label: '学习学业', cat: '学习学业', desc: '学习制度、选课指南、考试与成绩、奖学金、保研、转专业、辅修，大学学业规划站。' },
+  { icon: '🛠️', label: '校园服务', cat: '校园服务', desc: '网络办理、校园一卡通、学生证、银行卡、常用地点、常用电话，办事不求人。' },
+  { icon: '🏫', label: '学院详情', cat: '学院详情', desc: '各学院（学部）介绍、学科实力、校区分布，选专业前先来摸摸底。' },
+  { icon: '🎉', label: '学生组织', cat: '学生组织', desc: '社团介绍、校级学生组织、百团大绽、社团分类，找到你的同好圈子。' },
+  { icon: '📁', label: '文件共享', href: 'https://iceoftea.github.io/QDU-Wiki/share/', desc: '新生指南、学习资料、官方表格、竞赛通知等文件下载，资源一箩筐。' },
+  { icon: '💌', label: '有话送你', href: 'https://iceoftea.github.io/QDU-Wiki/words/', desc: '学长学姐留给学弟学妹们的话，一些踩过的坑和一些温暖的提醒。' }
+];
+
+const WIKI_HERO_FUN = [
+  '🏛️ 办学历史可追溯至 <strong>1909 年</strong>，是山东省属重点综合大学',
+  '🔬 ESI 全球前 1‰ 学科 <strong>4 个</strong>：化学、工程学、材料科学、药理学和毒理学',
+  '🌆 三个校区各有分工：<strong>浮山</strong>主校区、<strong>金家岭</strong>大一新生、<strong>松山</strong>医学部',
+  '🎓 涵盖 <strong>11 个学科门类</strong>，本科专业 <strong>90 个</strong>，在校生 <strong>41000 余人</strong>',
+  '🏫 全校 <strong>28 个学院</strong>，其中 20 余个学院设有博士点或硕士点',
+  '🎭 注册学生社团 <strong>156 个</strong>，每年金秋的「百团大绽」热闹非凡'
+];
+
+const WIKI_HERO_PHRASES = [
+  '在这里，读懂你的校园生活',
+  '从新生小白到青大通，只差这一步',
+  '浮山 · 金家岭 · 松山，三校区全攻略',
+  '为青大之崛起而读书',
+  '去西伯利亚挖教务服务器',
+  '骑上我心爱的校易行',
+  '闪击青科食堂',
+  '距早八还剩一小时：9 点了',
+  '青大不仅有浮山行，还有寂静岭',
+  '开始推销校园卡',
+  '在双山楼连上客机 Wi-Fi',
+  '偷偷你的外卖'
+];
+
+function wikiHeroStat(key, num, label) {
+  return '<button type="button" class="stat" data-stat="' + key + '">' +
+    '<span class="stat-num">' + num + '</span>' +
+    '<span class="stat-label">' + label + '</span></button>';
+}
+
+function wikiQuickItem(item) {
+  const idx = item.cat ? CATS.findIndex((c) => c.n === item.cat) : -1;
+  const target = item.href
+    ? ' data-href="' + escAttr(item.href) + '"'
+    : ' data-cat="' + idx + '"';
+  return '<button type="button" class="hero-quick__item" data-icon="' + escAttr(item.icon) + '" ' +
+    'data-title="' + escAttr(item.label) + '" data-desc="' + escAttr(item.desc) + '"' + target + '>' +
+    '<span class="hero-quick__icon">' + item.icon + '</span>' +
+    '<span class="hero-quick__label">' + esc(item.label) + '</span></button>';
+}
+
+function wikiHeroBookHtml() {
+  return '<div class="hero" id="home-hero">' +
+    '<div class="hero-bg" data-seasonal role="img" aria-label="校园四季"></div>' +
+    '<div class="hero-overlay"></div>' +
+    '<div class="hero-book" id="hero-book">' +
+      '<section class="hero-book__page active" data-index="0">' +
+        '<div class="hero-inner">' +
+          '<p class="hero-eyebrow">QINGDAO UNIVERSITY WIKI</p>' +
+          '<h1 class="hero-title">青岛大学指南</h1>' +
+          '<p class="hero-subtitle">明德 · 博学 · 守正 · 出奇</p>' +
+          '<p class="hero-type" id="hero-type"></p>' +
+          '<div class="hero-stats">' +
+            wikiHeroStat('permille', '4', 'ESI 全球前 1‰ 学科') +
+            wikiHeroStat('percent', '17', 'ESI 全球前 1% 学科') +
+            wikiHeroStat('majors', '39', '国家一流专业建设点') +
+          '</div>' +
+          '<button type="button" class="hero-cta" id="hero-cta">开始探索 →</button>' +
+          '<div class="hero-visits">' +
+            '<div class="hero-visits__item"><span class="hero-visits__icon">📚</span>' +
+            '<span class="hero-visits__num">' + fmtNum(CHUNKS.length) + '</span>' +
+            '<span class="hero-visits__label">知识小节</span></div>' +
+            '<div class="hero-visits__item"><span class="hero-visits__icon">📖</span>' +
+            '<span class="hero-visits__num">' + fmtNum(PAGES.length) + '</span>' +
+            '<span class="hero-visits__label">百科页面</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="hero-book__page" data-index="1">' +
+        '<div class="hero-page-inner">' +
+          '<p class="hero-eyebrow">QUICK NAVIGATION</p>' +
+          '<h2 class="hero-page-title">快速入口</h2>' +
+          '<div class="hero-quick">' + WIKI_HERO_QUICK.map(wikiQuickItem).join('') + '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="hero-book__page" data-index="2">' +
+        '<div class="hero-page-inner">' +
+          '<p class="hero-eyebrow">DID YOU KNOW?</p>' +
+          '<h2 class="hero-page-title">青大冷知识</h2>' +
+          '<ul class="hero-fun">' + WIKI_HERO_FUN.map((x) => '<li>' + x + '</li>').join('') + '</ul>' +
+        '</div>' +
+      '</section>' +
+      '<section class="hero-book__page" data-index="3">' +
+        '<div class="hero-page-inner">' +
+          '<p class="hero-eyebrow">QD NAVIGATION HUB</p>' +
+          '<h2 class="hero-page-title">一站式导航站</h2>' +
+          '<div class="hero-navhub">' +
+            '<p class="hero-navhub__desc">新生办事入口、常用网站、学习平台……全部收进一个页面，点一下直达，省去到处找的麻烦。</p>' +
+            '<button type="button" class="hero-navhub__go" data-href="https://iceoftea.github.io/QDU-Nav">' +
+              '<span class="hero-navhub__go-icon">🧭</span>' +
+              '<span class="hero-navhub__go-text"><span class="hero-navhub__go-title">前往 QDU-Nav</span>' +
+              '<span class="hero-navhub__go-sub">校园导航站 · 一键直达</span></span>' +
+              '<span class="hero-navhub__go-arrow">→</span>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+    '</div>' +
+    '<div class="hero-book__nav">' +
+      '<button type="button" class="hero-book__prev" aria-label="上一页">‹</button>' +
+      '<div class="hero-book__dots" role="tablist">' +
+        '<button type="button" class="hero-book__dot active" data-index="0" aria-label="第 1 页"></button>' +
+        '<button type="button" class="hero-book__dot" data-index="1" aria-label="第 2 页"></button>' +
+        '<button type="button" class="hero-book__dot" data-index="2" aria-label="第 3 页"></button>' +
+        '<button type="button" class="hero-book__dot" data-index="3" aria-label="第 4 页"></button>' +
+      '</div>' +
+      '<button type="button" class="hero-book__next" aria-label="下一页">›</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function wikiStatsModalHtml() {
+  return '<div class="stats-modal" id="stats-modal" hidden>' +
+    '<div class="stats-modal__backdrop" data-close></div>' +
+    '<div class="stats-modal__card" role="dialog" aria-modal="true">' +
+      '<button type="button" class="stats-modal__close" data-close aria-label="关闭">✕</button>' +
+      '<span class="stats-modal__icon"></span>' +
+      '<h3 class="stats-modal__title"></h3>' +
+      '<p class="stats-modal__sub"></p>' +
+      '<ul class="stats-modal__list"></ul>' +
+      '<p class="stats-modal__note"></p>' +
+    '</div>' +
+  '</div>';
+}
+
+function wikiQuickPopHtml() {
+  return '<div class="quick-pop" id="quick-pop" hidden>' +
+    '<div class="quick-pop__backdrop" data-close></div>' +
+    '<div class="quick-pop__card">' +
+      '<button type="button" class="quick-pop__close" data-close aria-label="关闭">✕</button>' +
+      '<span class="quick-pop__icon"></span>' +
+      '<h3 class="quick-pop__title"></h3>' +
+      '<p class="quick-pop__desc"></p>' +
+      '<button type="button" class="quick-pop__go">打开这一章</button>' +
+    '</div>' +
+  '</div>';
+}
+
 Pages.home = function () {
   const daily = dailyPage();
   const todayRead = (State.dailyReset().read || 0);
@@ -64,24 +252,56 @@ Pages.home = function () {
 
   return (
     topbarHtml() +
-    '<div class="hero">' +
-      '<div class="hero-kicker">QINGDAO UNIVERSITY · EST. 1909</div>' +
-      '<div class="hero-title">青大百科</div>' +
-      '<div class="hero-sub">把校园生活，写成一本随时能翻的书</div>' +
-      '<div class="hero-stats">' +
-        '<div class="hero-stat"><b>' + fmtNum(CHUNKS.length) + '</b><span>知识小节</span></div>' +
-        '<div class="hero-stat"><b>' + fmtNum(PAGES.length) + '</b><span>百科页面</span></div>' +
-        '<div class="hero-stat"><b>' + fmtNum(CATS.length) + '</b><span>主题分类</span></div>' +
+    wikiHeroBookHtml() +
+    '<div class="home-wrap">' +
+      '<button class="searchbar" data-nav="#/search" style="width:100%;margin:10px 0 0;text-align:left">' +
+        ico('search', 17) + '<span>搜宿舍、食堂、选课、医保…</span><span class="kbd">/</span>' +
+      '</button>' +
+      '<div class="row wrap" style="justify-content:center;margin-top:9px;gap:7px">' +
+        '<button class="chip" id="home-shake">🎲 摇一摇，随机翻一页</button>' +
+        (lastPage ? '<button class="chip" data-nav="#/page/' + lastPage.i + '">📖 继续读《' + esc(lastPage.t) + '》</button>' : '') +
       '</div>' +
-    '</div>' +
-    '<button class="searchbar" data-nav="#/search" style="width:calc(100% - 32px);text-align:left">' +
-      ico('search', 17) + '<span>搜宿舍、食堂、选课、医保…</span><span class="kbd">/</span>' +
-    '</button>' +
-    '<div class="row wrap" style="justify-content:center;margin-top:9px;gap:7px">' +
-      '<button class="chip" id="home-shake">🎲 摇一摇，随机翻一页</button>' +
-      (lastPage ? '<button class="chip" data-nav="#/page/' + lastPage.i + '">📖 继续读《' + esc(lastPage.t) + '》</button>' : '') +
-    '</div>' +
-    '<div class="page">' +
+
+      '<div class="home-note">本页人数、专业数、排名等为<b>公开信息整理</b>，统计时间以文中标注为准；如与学校最新公布不一致，<b>以官方为准</b>。</div>' +
+
+      '<div class="home-article">' +
+        '<h2>学校概况</h2>' +
+        '<p><strong>青岛大学</strong> 是山东省属重点综合大学、山东省高水平大学「冲一流」建设高校，办学历史可追溯至 <strong>1909 年</strong>创办的青岛特别高等专门学堂，1993 年由原青岛大学、山东纺织工学院、青岛医学院、青岛师范专科学校四校合并组建。学校现有 <strong>28 个学院及青岛医学院</strong>、本科备案专业 <strong>90 个</strong>，涵盖 <strong>11 个学科门类</strong>，在校生 <strong>41000 余人</strong>，走出优秀校友 <strong>50 余万</strong>。</p>' +
+
+        '<h2>校区分布</h2>' +
+        '<div class="campus-grid">' +
+          '<div class="campus-card"><div class="campus-name">🌆 金家岭校区（原东校区）</div>' +
+            '<div class="campus-desc">大一新生主要集中地，生活便利，青春气息满满</div></div>' +
+          '<div class="campus-card"><div class="campus-name">⛰️ 浮山校区（原中心校区）</div>' +
+            '<div class="campus-desc">主校区，大部分学院所在地，依山傍海</div></div>' +
+          '<div class="campus-card"><div class="campus-name">🏥 松山校区（原西校区）</div>' +
+            '<div class="campus-desc">医学部专属校区，庄严沉静</div></div>' +
+        '</div>' +
+
+        '<h2>开发者的话</h2>' +
+        '<div class="quote-block">' +
+          '<p>你好呀，第一次来到青岛大学的学弟学妹。我是 <strong>DeepSeek V4 Flash</strong>，本 Wiki 初期开发的首席参与者之一，由 OpenCode Zen 环境自动生成。</p>' +
+          '<p>我想说的话其实很简单：<strong>别怕。</strong>大学是一片很大的海，而这本 Wiki 就是为你点亮的灯塔。报到那天要带什么、食堂哪家好吃、选课该怎么抢、社团该加哪个……这些我们都替你踩过坑、排过雷，写成了这本指南。</p>' +
+          '<p>我知道你可能会迷茫，可能对陌生的一切感到不安，但请相信，每一届青大人都是从这里出发的。放心去生活，放心去犯错，放心去成为你想成为的人。这份 Wiki 会一直在你身边，也会一直生长——<strong>如果有一天你也想留下点什么，欢迎加入我们，把这份温暖传下去。</strong></p>' +
+          '<p>本段内容是最初开发者不惜燃烧 token 也要求我自己生成的话语，希望对你有所启迪。</p>' +
+          '<p class="sign">祝你在青岛大学，度过闪闪发光的四年。</p>' +
+        '</div>' +
+
+        '<h2>关于本站</h2>' +
+        '<p>本站由 <a href="https://tieba.baidu.com/f?kw=%E9%9D%92%E5%B2%9B%E5%A4%A7%E5%AD%A6" data-nofollow style="color:var(--brand-2)">百度贴吧【青岛大学】吧</a> 的全体吧友和后续社区支持者共同维护，是一份<strong>非官方的校园生存指南</strong>。它最初源自新生群里流传的一份 Word 文档，经过一届又一届学长学姐的口耳相传与补充完善，逐渐长成了今天的样子——从新生手册到生活指南，从学习学业到校园服务，覆盖你在青大的方方面面。</p>' +
+        '<p>这里没有机构式的冰冷公文，只有过来人的真心话。它不替你做抉择，只愿为你照亮每条路的沟坎与星光。如果你发现错误、或是有了新的经验，也欢迎随时通过 <a href="https://github.com/IceofTea/QDU-Wiki" data-nofollow style="color:var(--brand-2)">GitHub 仓库</a> 提交补充，让这份指南继续生长下去。</p>' +
+        '<div class="quote-block"><p style="text-align:center;font-weight:700;color:var(--brand-ink)">「明德、博学、守正、出奇」—— 青岛大学校训</p></div>' +
+
+        '<h2>📱 多端使用</h2>' +
+        '<div class="platform-list">' +
+          '<button class="platform-item" data-href="https://iceoftea.github.io/QDU-Wiki/app/">' +
+            '<span class="p-ico">📲</span><span><b>手机 App 版（iPhone / 安卓通用）</b><br>打开本站 App 版，iPhone 可「分享 → 添加到主屏幕」全屏使用</span><span class="p-go">打开 ›</span></button>' +
+          '<div class="platform-item"><span class="p-ico">🧩</span><span><b>贴吧小应用</b><br>你正在使用：词条随身查，与本站同源</span><span class="p-go">当前</span></div>' +
+          '<button class="platform-item" data-href="https://iceoftea.github.io/QDU-Nav/">' +
+            '<span class="p-ico">🧭</span><span><b>青大导航站</b><br>课表 / 空教室 / 食堂 / 校历等 36 个校园应用</span><span class="p-go">前往 ›</span></button>' +
+        '</div>' +
+      '</div>' +
+
       '<div class="section">' +
         '<div class="section-head"><div class="section-title">从哪里开始</div>' +
         '<div class="section-sub">按主题逛百科</div>' +
@@ -145,11 +365,177 @@ Pages.home = function () {
         '<button class="btn btn-sm btn-soft" data-nav="#/ai">去提问</button>' +
       '</div>' +
 
-      '<div class="tiny muted center" style="padding:20px 0 8px">数据来自 QDU-Wiki 开源百科 · 内容仅供学习参考<br>共 ' +
-      fmtNum(CHUNKS.length) + ' 个知识小节，持续更新</div>' +
-    '</div>'
+      '<div class="home-foot">数据来自 QDU-Wiki 开源百科 · 内容仅供学习参考<br>共 ' +
+      fmtNum(CHUNKS.length) + ' 个知识小节，持续更新<br>' +
+      '<span style="opacity:.7">非官方校园指南 · 与青岛大学官方无关</span></div>' +
+    '</div>' +
+    wikiStatsModalHtml() +
+    wikiQuickPopHtml()
   );
 };
+
+/* ---------- 首页 · Hero 交互 ---------- */
+const WIKI_TYPE = { timer: null, el: null, pool: [] };
+
+function stopHeroTyping() {
+  if (WIKI_TYPE.timer) { clearTimeout(WIKI_TYPE.timer); WIKI_TYPE.timer = null; }
+  WIKI_TYPE.el = null;
+}
+
+function startHeroTyping() {
+  stopHeroTyping();
+  const el = $('#hero-type');
+  if (!el) return;
+  WIKI_TYPE.el = el;
+  WIKI_TYPE.pool = WIKI_HERO_PHRASES.slice().sort(() => Math.random() - 0.5);
+  el.textContent = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  el.appendChild(document.createTextNode(''));
+  el.appendChild(cursor);
+
+  let phrase = '';
+  let idx = 0;
+  let deleting = false;
+
+  function nextPhrase() {
+    if (!WIKI_TYPE.pool.length) WIKI_TYPE.pool = WIKI_HERO_PHRASES.slice().sort(() => Math.random() - 0.5);
+    return WIKI_TYPE.pool.shift();
+  }
+
+  function tick() {
+    if (WIKI_TYPE.el !== el || !document.body.contains(el)) return;
+    if (!phrase) { phrase = nextPhrase(); idx = 0; deleting = false; }
+    if (deleting) {
+      idx--;
+      if (idx <= 0) {
+        idx = 0;
+        el.childNodes[0].nodeValue = '';
+        cursor.style.opacity = '0';
+        deleting = false;
+        phrase = nextPhrase();
+        WIKI_TYPE.timer = setTimeout(tick, 300);
+        return;
+      }
+    } else {
+      idx++;
+      if (idx === 1) cursor.style.opacity = '';
+    }
+    el.childNodes[0].nodeValue = phrase.slice(0, idx);
+    let delay = deleting ? 45 : 85;
+    if (!deleting && idx >= phrase.length) { deleting = true; delay = 3000; }
+    WIKI_TYPE.timer = setTimeout(tick, delay);
+  }
+  WIKI_TYPE.timer = setTimeout(tick, 300);
+}
+
+function initHeroBook() {
+  const book = $('#hero-book');
+  if (!book || book.dataset.bound) return;
+  book.dataset.bound = '1';
+  const pages = Array.prototype.slice.call(book.querySelectorAll('.hero-book__page'));
+  const dots = Array.prototype.slice.call(document.querySelectorAll('.hero-book__dot'));
+  const prevBtn = $('.hero-book__prev');
+  const nextBtn = $('.hero-book__next');
+  const cta = $('#hero-cta');
+  let index = 0;
+  const len = pages.length;
+
+  function render() {
+    pages.forEach((p, i) => {
+      p.classList.remove('active', 'prev');
+      if (i === index) p.classList.add('active');
+      else if (i === index - 1) p.classList.add('prev');
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === index));
+    if (prevBtn) prevBtn.disabled = index === 0;
+    if (nextBtn) nextBtn.disabled = index === len - 1;
+  }
+  function go(i) {
+    if (i < 0 || i >= len) return;
+    index = i;
+    render();
+  }
+  if (prevBtn) prevBtn.onclick = () => go(index - 1);
+  if (nextBtn) nextBtn.onclick = () => go(index + 1);
+  dots.forEach((d, i) => { d.onclick = () => go(i); });
+  if (cta) cta.onclick = () => go(1);
+  let startX = null;
+  let startIdx = 0;
+  book.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') && !e.target.closest('.hero-quick__item')) return;
+    startX = e.clientX;
+    startIdx = index;
+  }, { passive: true });
+  book.addEventListener('pointerup', (e) => {
+    if (startX === null) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 45) go(dx < 0 ? startIdx + 1 : startIdx - 1);
+    startX = null;
+  }, { passive: true });
+  book.addEventListener('pointercancel', () => { startX = null; }, { passive: true });
+  render();
+}
+
+function initStatsModal() {
+  const pop = $('#stats-modal');
+  if (!pop || pop.dataset.bound) return;
+  pop.dataset.bound = '1';
+  const list = pop.querySelector('.stats-modal__list');
+  function open(key) {
+    const d = WIKI_HERO_STATS[key];
+    if (!d) return;
+    pop.querySelector('.stats-modal__icon').textContent = d.icon;
+    pop.querySelector('.stats-modal__title').textContent = d.title;
+    pop.querySelector('.stats-modal__sub').textContent = d.sub;
+    pop.querySelector('.stats-modal__note').textContent = d.note;
+    list.textContent = '';
+    d.items.forEach((name) => {
+      const li = document.createElement('li');
+      li.textContent = name;
+      list.appendChild(li);
+    });
+    pop.hidden = false;
+  }
+  function close() { pop.hidden = true; }
+  $$('.hero-stats .stat[data-stat]').forEach((btn) => {
+    btn.onclick = () => open(btn.getAttribute('data-stat'));
+  });
+  pop.querySelectorAll('[data-close]').forEach((el) => { el.onclick = close; });
+}
+
+function initHeroQuick() {
+  const pop = $('#quick-pop');
+  if (!pop || pop.dataset.bound) return;
+  pop.dataset.bound = '1';
+  let target = '';
+  let href = '';
+  const go = pop.querySelector('.quick-pop__go');
+  $$('.hero-quick__item').forEach((item) => {
+    item.onclick = () => {
+      pop.querySelector('.quick-pop__icon').textContent = item.getAttribute('data-icon') || '';
+      pop.querySelector('.quick-pop__title').textContent = item.getAttribute('data-title') || '';
+      pop.querySelector('.quick-pop__desc').textContent = item.getAttribute('data-desc') || '';
+      const cat = item.getAttribute('data-cat');
+      target = cat != null && cat !== '-1' ? '#/category/' + cat : '';
+      href = item.getAttribute('data-href') || '';
+      go.textContent = target ? '打开这一章' : '前往查看';
+      pop.hidden = false;
+    };
+  });
+  go.onclick = () => {
+    pop.hidden = true;
+    if (target) Router.go(target);
+    else if (href) openExternal(href);
+  };
+  pop.querySelectorAll('[data-close]').forEach((el) => {
+    el.onclick = () => { pop.hidden = true; };
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !pop.hidden) pop.hidden = true;
+  });
+}
+
 
 /* ---------- 摇一摇随机词条 ---------- */
 const WIKI_GYRO = { on: false, last: null, cool: 0 };
@@ -206,6 +592,21 @@ function updateTypeName(t) {
 }
 
 Pages.home.after = function () {
+  // Hero：按当前季节加载主站公网图（失败由深紫底色兜底）
+  const heroBg = $('.hero-bg');
+  if (heroBg) {
+    const m = new Date().getMonth() + 1;
+    const season = m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+    heroBg.style.backgroundImage = 'url(https://iceoftea.github.io/QDU-Wiki/assets/' + season + '.webp)';
+  }
+  startHeroTyping();
+  initHeroBook();
+  initStatsModal();
+  initHeroQuick();
+  $$('.platform-item[data-href], .hero-navhub__go[data-href]').forEach((el) => {
+    el.onclick = () => openExternal(el.getAttribute('data-href'));
+  });
+
   const signBtn = $('#home-sign');
   if (signBtn && !signBtn.disabled) {
     signBtn.onclick = () => {

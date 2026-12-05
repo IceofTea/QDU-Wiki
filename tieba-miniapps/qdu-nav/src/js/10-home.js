@@ -1,5 +1,5 @@
 /* ============================================================
-   10 · 首页
+   10 · 首页（结构与文案对齐 QDU-Nav 主站 Home.vue）
    ============================================================ */
 
 function appHref(id) {
@@ -35,142 +35,294 @@ function navTopbar(opts) {
   '</header>';
 }
 
-function navHeroHtml() {
-  const week = teachingWeek();
-  const day = dayIndex();
-  const today = new Date();
-  const myToday = myCourseRows().filter((c) => c.d === day && courseActive(c, week)).sort((a, b) => a.s - b.s);
-  const next = nextCourseToday();
-  const mins = minutesToNextCourse();
-  const events = (DATA.academicEvents || []).filter((e) => daysUntil(e.start) >= 0).sort((a, b) => daysUntil(a.start) - daysUntil(b.start));
-  const ev = events[0];
-  const evDays = ev ? daysUntil(ev.start) : null;
-  return '<div class="hero">' +
-    '<div class="hero-kicker">QDU · ' + today.getFullYear() + ' · ' + weekdayName(day) + '</div>' +
-    '<div class="hero-title">' + dateLabel(today) + '，第 ' + week + ' 教学周</div>' +
-    '<div class="hero-sub">' + (State.data.myCourses.length ? '按你的课表，安排今天' : '先设置班级课表，解锁今日课程与空教室') + '</div>' +
-    '<div class="hero-mini">' +
-      '<div class="m"><b>' + (State.data.myCourses.length ? myToday.length : '—') + '</b><span>今日课程</span></div>' +
-      '<div class="m"><b>' + (next ? (periodTimes()[next.s - 1] || [])[0] || '—' : '—') + '</b><span>下一节课</span></div>' +
-      '<div class="m"><b>' + (evDays != null ? evDays : '—') + '</b><span>' + (ev ? ev.name + '倒计时' : '假期') + '</span></div>' +
-    '</div>' +
-    (next ? '<div class="hero-next"><span class="dot"></span><b>' + esc(next.c) + '</b>' +
-      '<span>' + esc(next.r || '教室待定') + '</span>' +
-      (mins != null && mins > 0 ? '<span style="margin-left:auto">' + mins + ' 分钟后上课</span>' : '<span style="margin-left:auto">即将上课</span>') +
-      '</div>' : '<div class="hero-next"><span class="dot"></span><span>今天没有下一节课，去空教室自习吧</span></div>') +
-  '</div>';
+/* ---------- 主站对齐文案（QDU-Nav src/config/site.js） ---------- */
+const HOME_WIKI = {
+  title: '青大 Wiki · 校园生活手册',
+  desc: '在校生经验与校园信息整理（生活 / 校园 / 学习经验分享），与本站互补的维基仓库，欢迎补充贡献',
+  links: [
+    { label: '网站', url: 'https://iceoftea.github.io/QDU-Wiki/' },
+    { label: 'GitHub', url: 'https://github.com/IceofTea/QDU-Wiki' },
+    { label: 'Gitee', url: 'https://gitee.com/iceoftea/QDU-Wiki' },
+    { label: '腾讯文档', url: 'https://docs.qq.com/aio/DVFJnbFR3TWdzbFVn' }
+  ]
+};
+
+const HOME_SITE = {
+  developer: '炎黄YH',
+  version: '1.11.0',
+  aboutSource: '青岛大学教务处公开栏目 —— 教务通知（jwc.qdu.edu.cn/jwtz）、教学动态与校历、课程总表（本科，xlsx 附件）。所有数据均抓取自学校官网公开页面，版权归青岛大学及相关版权方所有。',
+  aboutCrawl: 'GitHub Actions 每 6 小时自动运行爬虫（Python 与 Node 双实现），抓取 → 解析 → 生成静态数据快照 → 站点自动重新构建并部署；也可在仓库手动触发工作流，或在本地运行脚本即时更新。',
+  aboutUsage: '本站仅聚合学校已公开的信息，方便学习与校园生活；数据以学校官网为准，本站不对其真实性负责。所有内容仅供学习交流与生活实用，无任何商业目的。',
+  appUrl: 'https://iceoftea.github.io/QDU-Nav/app/'
+};
+
+const HOME_EXAMPLES = ['明天上什么课？', '哪里有空教室自习？', '今天吃什么', '最新教务通知'];
+
+const HOME_CAMPUS = (DATA.campus && DATA.campus.campuses) || [];
+
+function homeGreeting() {
+  const h = new Date().getHours();
+  if (h < 6) return '夜深了，早点休息';
+  if (h < 12) return '早上好，青大人';
+  if (h < 14) return '中午好，青大人';
+  if (h < 18) return '下午好，青大人';
+  return '晚上好，青大人';
 }
 
-function nowCardHtml() {
-  const week = teachingWeek();
+function homeFavList() {
+  const ids = (State.data.favs || []).filter((id) => APPS.some((a) => a.id === id));
+  return ids.map((id) => appById(id)).filter(Boolean).slice(0, 8);
+}
+
+function homeFavChip(a) {
+  return '<span class="fav-chip">' +
+    '<button class="fav-open" data-nav="' + appHref(a.id) + '">' +
+      '<span class="fav-icon">' + a.icon + '</span>' +
+      '<span class="fav-label">' + esc(a.title) + '</span>' +
+    '</button>' +
+    '<button class="fav-x" data-unfav="' + escAttr(a.id) + '" aria-label="取消收藏">✕</button>' +
+  '</span>';
+}
+
+function homeFavsInner(list) {
+  if (!list.length) {
+    return '<div class="fav-empty">还没有收藏。点下方应用卡片右上角的 ☆，就能把常用应用固定到这里（只存本机浏览器）。</div>';
+  }
+  return '<div class="fav-row">' + list.map(homeFavChip).join('') + '</div>';
+}
+
+function homeHeroHtml() {
+  return '<section class="home-hero">' +
+    '<h2 class="home-greet">' + homeGreeting() + '</h2>' +
+    '<p class="home-sub">欢迎回到 QDU 校园，聚合你所需的校园服务</p>' +
+    '<div class="home-search">' +
+      '<span class="hs-icon">🤖</span>' +
+      '<input id="home-kw" class="hs-input" type="search" autocomplete="off" ' +
+        'placeholder="说出你的需求：明天有空教室吗、今天吃什么、加个日程…">' +
+      '<button class="hs-go" id="home-ask">执行 ›</button>' +
+    '</div>' +
+    '<div class="home-chips"><span class="hc-label">试试：</span>' +
+      HOME_EXAMPLES.map((s) => '<button class="hc-chip" data-ask="' + escAttr(s) + '">' + esc(s) + '</button>').join('') +
+    '</div>' +
+  '</section>';
+}
+
+function homeTodayHtml() {
+  const now = new Date();
   const day = dayIndex();
-  const period = currentPeriod();
-  const now = nowMinutes();
-  const times = periodTimes();
-  const cur = times[period - 1] || [];
-  const inClass = cur.length && now >= minutesOf(cur[0]) && now <= minutesOf(cur[1]);
-  const next = nextCourseToday();
-  const mins = minutesToNextCourse();
-  const freeCount = emptyRooms(day, period, 'all', 'all')
-    .filter((r) => !/篮球场|排球场|足球场|网球场|羽毛球馆|田径场|体操教室|训练基地|水上|操场|球场|基地/.test(r)).length;
-  return '<div class="card" style="margin-top:12px;background:linear-gradient(135deg,var(--paper-2),var(--brand-soft));border-color:transparent">' +
-    '<div class="row"><div style="font-size:13px;font-weight:800">⏱ 此刻</div>' +
-    '<span class="tiny muted" style="margin-left:auto">第 ' + week + ' 周 · ' + weekdayName(day) + '</span></div>' +
-    '<div class="now-grid">' +
-      '<div class="now-item"><b>' + (inClass ? '第 ' + period + ' 节' : '课间') + '</b><span>当前</span></div>' +
-      '<div class="now-item"><b>' + freeCount + '</b><span>空闲教室</span></div>' +
-      '<div class="now-item"><b>' + (next ? esc(String(next.c).slice(0, 7)) : '无课') + '</b><span>' +
-        (next ? (mins > 0 ? mins + ' 分钟后' : '即将上课') : '今日课程') + '</span></div>' +
+  const week = teachingWeek();
+  const hasImported = (State.data.myCourses || []).length > 0;
+  const list = hasImported
+    ? myCourseRows().filter((c) => c.d === day && courseActive(c, week)).sort((a, b) => a.s - b.s)
+    : [];
+  let main;
+  if (list.length) {
+    main = list.slice(0, 4).map((c) => {
+      const seg = c.s === c.e ? String(c.s) : c.s + '-' + c.e;
+      return '<span class="ts-course">第 ' + seg + ' 节 ' + esc(c.c) + (c.r ? ' · ' + esc(c.r) : '') + '</span>';
+    }).join('') + (list.length > 4 ? '<span class="ts-more">+' + (list.length - 4) + '</span>' : '');
+  } else if (hasImported) {
+    main = '<span class="ts-empty">今天没课，去空教室自习吧</span>';
+  } else {
+    main = '<span class="ts-empty ts-cta">导入你的课表，这里就能看今日课 ›</span>';
+  }
+  return '<section class="home-sec"><div class="today-strip" data-nav="#/timetable" role="button" tabindex="0">' +
+    '<div class="ts-date"><div class="ts-day">' + (now.getMonth() + 1) + '/' + now.getDate() + '</div>' +
+      '<div class="ts-wd">' + weekdayName(day) + '</div></div>' +
+    '<div class="ts-main">' + main + '</div>' +
+    '<span class="ts-go">›</span>' +
+  '</div></section>';
+}
+
+function homeWikiHtml() {
+  return '<section class="home-sec"><div class="wiki-card">' +
+    '<div class="wiki-main"><div class="wiki-emoji">📚</div>' +
+      '<div><div class="wiki-title">' + esc(HOME_WIKI.title) + '</div>' +
+      '<div class="wiki-desc">' + esc(HOME_WIKI.desc) + '</div></div></div>' +
+    '<div class="wiki-links">' +
+      HOME_WIKI.links.map((l) => '<button class="wiki-link" data-ext="' + escAttr(l.url) + '">' +
+        esc(l.label) + ' ↗</button>').join('') +
     '</div>' +
-    '<div class="row" style="gap:8px;margin-top:10px">' +
-      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/timetable/rooms">找空教室</button>' +
-      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/tool/eat">吃什么</button>' +
-      '<button class="btn btn-sm btn-soft" style="flex:1" data-nav="#/notices">看通知</button>' +
+  '</div></section>';
+}
+
+function homeFavSectionHtml() {
+  const list = homeFavList();
+  return '<section class="home-sec">' +
+    '<div class="home-sec-head"><h3 class="home-sec-title">⭐ 我的快捷</h3>' +
+      '<div class="home-sec-right"><span class="home-sec-sub">把常用应用固定到最前</span>' +
+      '<button class="home-sec-clear" id="home-fav-clear"' + (list.length ? '' : ' style="display:none"') + '>清空</button></div>' +
     '</div>' +
-  '</div>';
+    '<div id="home-favs">' + homeFavsInner(list) + '</div>' +
+    '<div class="home-hint">快捷收藏保存在本机浏览器；换设备请在「我的 → 云备份」导出/导入。</div>' +
+  '</section>';
+}
+
+function homeAppsSectionHtml() {
+  return '<section class="home-sec">' +
+    '<div class="home-sec-head"><h3 class="home-sec-title">公开应用</h3>' +
+      '<div class="home-sec-right"><span class="home-sec-sub">高频应用一键直达</span>' +
+      '<button class="home-sec-link" data-nav="#/tools">查看全部分类 ›</button></div></div>' +
+    '<div class="tile-grid" id="home-apps">' +
+      APPS.map((a) => {
+        const on = State.isFav(a.id);
+        return '<button class="service-tile" data-nav="' + appHref(a.id) + '">' +
+          '<span class="tile-icon" style="background:' + escAttr((a.color || '#1b66c9') + '1a') + ';color:' + escAttr(a.color || '#1b66c9') + '">' + a.icon + '</span>' +
+          '<span class="tile-body"><span class="tile-title">' + esc(a.title) + '</span>' +
+          '<span class="tile-desc">' + esc(a.desc || '') + '</span></span>' +
+          '<span class="tile-fav' + (on ? ' on' : '') + '" data-fav="' + escAttr(a.id) + '" role="button" tabindex="0" ' +
+            'aria-label="' + (on ? '取消收藏' : '收藏') + '">' + (on ? '★' : '☆') + '</span>' +
+        '</button>';
+      }).join('') +
+    '</div>' +
+    '<div class="empty" id="home-apps-empty" style="display:none">没有找到相关应用，换个词试试</div>' +
+    '<div class="home-hint">按学习、生活、服务等分组浏览全部 ' + APPS.length + ' 个应用；点右上角 ☆ 可固定到「我的快捷」。</div>' +
+  '</section>';
+}
+
+function homeStatsHtml() {
+  const cs = DATA.campusStats || {};
+  const items = [
+    { v: cs.campuses || 3, l: '大校区' },
+    { v: cs.colleges || 28, l: '个学院 + 医学部' },
+    { v: cs.majors || 90, l: '个本科备案专业' },
+    { v: APPS.length, l: '个校园应用' }
+  ];
+  return '<section class="home-sec"><div class="nav-stats">' +
+    items.map((s) => '<div class="nav-stat"><div class="ns-value">' + s.v + '</div>' +
+      '<div class="ns-label">' + esc(s.l) + '</div></div>').join('') +
+  '</div></section>';
+}
+
+function homeInsightHtml() {
+  const cs = DATA.courseStats || {};
+  const terms = (cs.terms || []).slice(0, 5);
+  const max = terms.reduce((m, t) => Math.max(m, t.count || 0), 1);
+  const hotRoom = (cs.hotRooms || [])[0];
+  const hotTeacher = (cs.hotTeachers || [])[0];
+  return '<section class="home-sec">' +
+    '<div class="home-sec-head"><h3 class="home-sec-title">数据洞察</h3>' +
+      '<div class="home-sec-right"><button class="home-sec-link" data-nav="#/stats">查看完整统计 ›</button></div></div>' +
+    '<div class="insight-card">' +
+      '<div class="insight-main">' +
+        '<div class="insight-title">📊 校园热度 · 课程数据洞察</div>' +
+        (cs.periods
+          ? '<div class="insight-desc">近 ' + (cs.terms || []).length + ' 个学期共 <b>' + cs.periods + '</b> 条排课：' +
+            '最热教室 <b>' + esc(hotRoom ? hotRoom.name : '—') + '</b>' +
+            (hotRoom ? '（' + hotRoom.periods + ' 节次）' : '') +
+            '，最热教师 <b>' + esc(hotTeacher ? hotTeacher.name : '—') + '</b></div>'
+          : '<div class="insight-desc">统计数据暂不可用</div>') +
+      '</div>' +
+      '<div class="insight-bars">' +
+        terms.map((t) => '<div class="insight-bar" title="' + escAttr(t.semester || '') + ' · ' + t.count + '">' +
+          '<div class="insight-bar-fill" style="height:' + Math.max(8, Math.round((t.count / max) * 100)) + '%"></div></div>').join('') +
+      '</div>' +
+    '</div>' +
+  '</section>';
+}
+
+function homeCampusHtml() {
+  if (!HOME_CAMPUS.length) return '';
+  return '<section class="home-sec"><h3 class="home-sec-title home-sec-title-solo">三大校区</h3>' +
+    '<div class="campus-cards">' +
+      HOME_CAMPUS.map((c, i) => (
+        '<button class="campus-card" data-campus="' + i + '">' +
+          '<div class="campus-head"><div class="campus-emoji">' + c.emoji + '</div>' +
+            '<div class="campus-main"><div class="campus-name">' + esc(c.name) + '</div>' +
+            '<div class="campus-alias">' + esc(c.alias) + '</div></div>' +
+            '<span class="campus-toggle">展开 ▾</span></div>' +
+          '<div class="campus-addr">' + esc(c.address) + '</div>' +
+          '<div class="campus-detail">' +
+            '<div class="campus-desc">' + esc(c.desc) + '</div>' +
+            '<div class="campus-colleges">' + (c.colleges || []).map((x) =>
+              '<span class="campus-tag">' + esc(x) + '</span>').join('') + '</div>' +
+            '<div class="campus-links">' + (c.links || []).map((l) =>
+              '<span class="btn btn-sm btn-soft" data-campus-go="' + escAttr(appHref(l.app)) + '">' +
+              esc(l.label) + ' ›</span>').join('') + '</div>' +
+          '</div>' +
+        '</button>'
+      )).join('') +
+    '</div>' +
+  '</section>';
+}
+
+function homeAboutHtml() {
+  return '<section class="home-sec"><h3 class="home-sec-title home-sec-title-solo">关于本站</h3>' +
+    '<div class="about-card">' +
+      '<div class="about-line"><b>网站开发者：</b>' + esc(HOME_SITE.developer) + '（贴吧版由社区移植维护）</div>' +
+      '<div class="about-line"><b>网站版本：</b>v' + esc(HOME_SITE.version) + '</div>' +
+      '<div class="about-line"><b>数据来源：</b>' + esc(HOME_SITE.aboutSource) + '</div>' +
+      '<div class="about-line"><b>抓取方式：</b>' + esc(HOME_SITE.aboutCrawl) + '</div>' +
+      '<div class="about-line"><b>用途与版权：</b>' + esc(HOME_SITE.aboutUsage) + '</div>' +
+      '<div class="about-actions">' +
+        '<button class="about-btn" data-ext="' + escAttr(HOME_SITE.appUrl) + '">📱 手机版 App（iPhone 可添加到主屏幕）↗</button>' +
+        '<button class="about-btn" data-nav="#/rank">🏆 查看贡献榜 ›</button>' +
+      '</div>' +
+      '<div class="visit-grid" id="home-visits">' +
+        '<div class="visit-cell"><b>—</b><span>独立访客</span></div>' +
+        '<div class="visit-cell"><b>—</b><span>累计访问</span></div>' +
+        '<div class="visit-cell"><b>—</b><span>今日访客</span></div>' +
+        '<div class="visit-cell"><b>—</b><span>今日访问</span></div>' +
+      '</div>' +
+      '<div class="visit-note">QDU-Nav 全站累计（含网页版与贴吧端）· 快照数据</div>' +
+    '</div>' +
+  '</section>';
+}
+
+function homeCheckinHtml() {
+  const signed = State.data.lastSign === todayKey();
+  return '<section class="home-sec">' +
+    '<div class="checkin">' +
+      '<div class="flame">' + (signed ? '✅' : '📅') + '</div>' +
+      '<div class="c-main"><div class="c-title">' + (signed ? '今日已签到 · 连续 ' + State.data.streak + ' 天' : '每日签到领贡献积分') + '</div>' +
+      '<div class="c-sub">积分 ' + fmtNum(State.data.points) + ' · 签到记录可随云备份恢复</div></div>' +
+      '<button class="btn btn-sm ' + (signed ? '' : 'btn-primary') + '" id="home-sign" ' + (signed ? 'disabled' : '') + '>' +
+      (signed ? '已签' : '签到 +2') + '</button>' +
+    '</div>' +
+    '<div class="home-actions-row">' +
+      '<button class="btn btn-sm btn-soft" id="home-share">' + ico('share', 14) + ' 分享应用</button>' +
+      '<button class="btn btn-sm btn-soft" id="home-invite">' + ico('user', 14) + ' 邀请好友</button>' +
+      '<button class="btn btn-sm btn-soft" data-nav="#/tool/official">官网入口</button>' +
+    '</div>' +
+  '</section>';
 }
 
 Pages.home = function () {
-  const notices = NOTICES.slice(0, 4);
-  const quick = ['timetable', 'classroomNav', 'campusWall', 'budget', 'gpa', 'whatToEat', 'campusNews', 'calendar'];
-  const signed = State.data.lastSign === todayKey();
-  const unreadNotices = (typeof unreadNoticeCount === 'function') ? unreadNoticeCount() : 0;
-
   return navTopbar() +
-    navHeroHtml() +
-    '<button class="searchbar" data-nav="#/search" style="width:calc(100% - 32px);text-align:left">' +
-      ico('search', 17) + '<span>搜课程、班级、教室、通知…</span><span class="kbd">/</span>' +
-    '</button>' +
-    '<div class="page">' +
-      nowCardHtml() +
-      '<div class="card" style="margin-top:10px;display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,var(--brand-soft),var(--paper-2))">' +
-        '<div style="width:42px;height:42px;border-radius:13px;background:var(--brand);color:#fff;display:grid;place-items:center">' + ico('ai', 20) + '</div>' +
-        '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">问一句，办一件事</div>' +
-        '<div class="tiny muted">查课表 · 找空教室 · 看通知 · 随机吃什么</div></div>' +
-        '<button class="btn btn-sm btn-primary" data-nav="#/ai">去问</button>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">常用</div>' +
-        '<div class="section-sub">按每天的使用频率排</div></div>' +
-        '<div class="app-grid">' + quick.map((id) => {
-          const a = appById(id);
-          if (!a) return '';
-          return '<button class="app-tile" data-nav="' + appHref(id) + '">' +
-            '<span class="a-icon" style="background:' + escAttr(a.color + '18') + '">' + a.icon + '</span>' +
-            '<span class="a-name">' + esc(a.title) + '</span></button>';
-        }).join('') + '</div>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">全部应用</div>' +
-        '<div class="section-sub">' + APPS.length + ' 个校园工具</div>' +
-        '<button class="section-more" data-nav="#/tools">更多 →</button></div>' +
-        '<div class="app-grid">' + APPS.map((a) => (
-          '<button class="app-tile" data-nav="' + appHref(a.id) + '">' +
-            '<span class="a-icon" style="background:' + escAttr((a.color || '#1b66c9') + '16') + '">' + a.icon + '</span>' +
-            '<span class="a-name">' + esc(a.title) + '</span></button>'
-        )).join('') + '</div>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">校园动态</div>' +
-        '<button class="section-more" data-nav="#/notices">' +
-          (unreadNotices ? unreadNotices + ' 条新通知 →' : '全部通知 →') + '</button></div>' +
-        '<div class="card card-flat" style="padding:2px 14px">' +
-          notices.map((n) => {
-            const d = String(n.d || '');
-            return '<button class="notice-item" style="width:100%;text-align:left" data-nav="#/notices">' +
-              '<span class="notice-date"><b>' + esc(d.slice(8, 10) || '·') + '</b>' + esc(d.slice(5, 7)) + '月</span>' +
-              '<span class="notice-main"><span class="notice-title">' + esc(n.t) + '</span>' +
-              '<span class="notice-src">教务处 · 点击查看全部</span></span></button>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="section">' +
-        '<div class="section-head"><div class="section-title">校园墙热帖</div>' +
-        '<button class="section-more" data-nav="#/wall">去逛逛 →</button></div>' +
-        '<div id="home-wall"><div class="sk" style="height:80px"></div></div>' +
-      '</div>' +
-
-      '<div class="checkin">' +
-        '<div class="flame">' + (signed ? '✅' : '📅') + '</div>' +
-        '<div class="c-main"><div class="c-title">' + (signed ? '今日已签到 · 连续 ' + State.data.streak + ' 天' : '每日签到领贡献积分') + '</div>' +
-        '<div class="c-sub">积分 ' + fmtNum(State.data.points) + ' · 全站访问 <span id="home-pv">—</span> 次</div></div>' +
-        '<button class="btn btn-sm ' + (signed ? '' : 'btn-primary') + '" id="home-sign" ' + (signed ? 'disabled' : '') + '>' +
-        (signed ? '已签' : '签到 +2') + '</button>' +
-      '</div>' +
-
-      '<div class="row wrap" style="gap:8px;margin-top:14px">' +
-        '<button class="btn btn-sm btn-soft" id="home-share">' + ico('share', 14) + ' 分享应用</button>' +
-        '<button class="btn btn-sm btn-soft" id="home-invite">' + ico('user', 14) + ' 邀请好友</button>' +
-        '<button class="btn btn-sm" data-nav="#/rank">🏆 贡献榜</button>' +
-      '</div>' +
-      '<div class="tiny muted center" style="padding:20px 0 8px">数据来自青岛大学教务处公开页面 · 非官方，仅供参考<br>' +
-      '课程 ' + fmtNum(DATA.stats.courses) + ' 条 · 教室 ' + fmtNum(DATA.stats.rooms) + ' 间 · ' + DATA.semester + '</div>' +
-    '</div>';
+    '<div class="home-wrap">' +
+      homeHeroHtml() +
+      homeTodayHtml() +
+      homeWikiHtml() +
+      homeFavSectionHtml() +
+      homeAppsSectionHtml() +
+      homeStatsHtml() +
+      homeInsightHtml() +
+      homeCampusHtml() +
+      homeAboutHtml() +
+      homeCheckinHtml() +
+      '<div class="home-foot">数据来自青岛大学教务处公开页面 · 非官方，仅供参考<br>' +
+        '课程 ' + fmtNum(DATA.stats.courses) + ' 条 · 教室 ' + fmtNum(DATA.stats.rooms) + ' 间 · ' + esc(DATA.semester || '') + '<br>' +
+        '<span style="opacity:.7">QDU-Nav 贴吧小应用 · 与青岛大学官方无关</span></div>' +
+    '</div>' +
+    '<button class="fab-ai" data-nav="#/ai" aria-label="打开智能助手">' +
+      '<span class="fab-emoji">🤖</span><span class="fab-badge">AI</span>' +
+    '</button>';
 };
+
+/* ---------- 事件 ---------- */
+function homeRefreshFavUI() {
+  const list = homeFavList();
+  const box = $('#home-favs');
+  if (box) box.innerHTML = homeFavsInner(list);
+  $$('.tile-fav[data-fav]').forEach((el) => {
+    const on = State.isFav(el.getAttribute('data-fav'));
+    el.classList.toggle('on', on);
+    el.textContent = on ? '★' : '☆';
+    el.setAttribute('aria-label', on ? '取消收藏' : '收藏');
+  });
+  const clear = $('#home-fav-clear');
+  if (clear) clear.style.display = list.length ? '' : 'none';
+}
 
 Pages.home.after = function () {
   const sign = $('#home-sign');
@@ -182,6 +334,7 @@ Pages.home.after = function () {
       render();
     };
   }
+
   const share = $('#home-share');
   if (share) share.onclick = () => TB.share({
     title: '青大导航 · 一个贴吧小应用装下校园服务',
@@ -195,40 +348,99 @@ Pages.home.after = function () {
     else toast('请在贴吧 App 内邀请好友');
   };
 
-  Counter.getStats().then((stats) => {
-    const el = $('#home-pv');
-    if (el && stats) el.textContent = fmtNum(stats.pv);
+  // 搜索：本地实时过滤应用卡片；回车/执行交给智能体
+  const kw = $('#home-kw');
+  const goAi = (q) => {
+    q = String(q || '').trim();
+    Router.go('#/ai' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  };
+  const filterApps = () => {
+    const q = (kw ? kw.value : '').trim().toLowerCase();
+    let shown = 0;
+    $$('#home-apps .service-tile').forEach((el) => {
+      const text = el.textContent.toLowerCase();
+      const hit = !q || text.indexOf(q) >= 0;
+      el.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    const empty = $('#home-apps-empty');
+    if (empty) empty.style.display = shown ? 'none' : '';
+  };
+  if (kw) {
+    kw.addEventListener('input', filterApps);
+    kw.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        goAi(kw.value);
+      }
+    });
+  }
+  const ask = $('#home-ask');
+  if (ask) ask.onclick = () => goAi(kw ? kw.value : '');
+  $$('.hc-chip[data-ask]').forEach((btn) => {
+    btn.onclick = () => goAi(btn.getAttribute('data-ask'));
   });
 
-  const renderHomeWall = (list) => {
-    const box = $('#home-wall');
-    if (!box) return;
-    if (!list.length) {
-      box.innerHTML = '<div class="card card-flat"><div class="small muted center" style="padding:8px 0">还没有帖子，去校园墙发第一条吧</div></div>';
-      return;
-    }
-    box.innerHTML = list.map((p) => {
-      const part = WALL_PARTS.find((x) => x.id === p.tag) || WALL_PARTS[0];
-      const replies = (p.replies || []).length || p.replyCount || 0;
-      return '<button class="post-card" style="width:100%;text-align:left" data-nav="#/wall/' + p.id + '">' +
-        '<div class="row"><span class="post-tag">' + part.icon + ' ' + esc(part.name) + '</span>' +
-        '<span class="tiny muted" style="margin-left:auto">' + timeAgo(p.created_at) + '</span></div>' +
-        '<div class="post-title" style="margin-top:6px">' + esc(p.title || '无标题') + '</div>' +
-        '<div class="post-text">' + esc(plainText(p.content).slice(0, 90)) + '</div>' +
-        '<div class="post-meta"><span>👍 ' + (p.likes || 0) + '</span><span>💬 ' + replies + '</span>' +
-        '<span>' + esc(p.author || '同学') + '</span></div></button>';
-    }).join('');
-  };
-
-  const wallCache = Store.get('qdu_nav_wall_cache_v2', null);
-  if (wallCache && wallCache.key === 'all|hot' && wallCache.list.length) {
-    renderHomeWall(wallCache.list.slice(0, 3));
+  // 收藏切换（应用卡片 + 我的快捷）
+  const appsBox = $('#home-apps');
+  if (appsBox) {
+    appsBox.addEventListener('click', (e) => {
+      const fav = e.target.closest('[data-fav]');
+      if (!fav) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = fav.getAttribute('data-fav');
+      const on = State.toggleFav(id);
+      toast(on ? '已固定到「我的快捷」' : '已取消收藏');
+      homeRefreshFavUI();
+    });
+  }
+  const favsBox = $('#home-favs');
+  if (favsBox) {
+    favsBox.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-unfav]');
+      if (!x) return;
+      e.preventDefault();
+      State.toggleFav(x.getAttribute('data-unfav'));
+      homeRefreshFavUI();
+    });
+  }
+  const favClear = $('#home-fav-clear');
+  if (favClear) {
+    favClear.onclick = () => {
+      (State.data.favs || []).filter((id) => APPS.some((a) => a.id === id)).forEach((id) => State.toggleFav(id));
+      homeRefreshFavUI();
+      toast('已清空快捷收藏');
+    };
   }
 
-  Wall.list({ sort: 'hot', limit: 3, withReplies: false }).then(renderHomeWall).catch(() => {
-    const box = $('#home-wall');
-    if (box && !box.querySelector('.post-card')) {
-      box.innerHTML = '<div class="card card-flat"><div class="small muted center" style="padding:8px 0">校园墙连接中…</div></div>';
-    }
+  // 三大校区展开
+  $$('.campus-card[data-campus]').forEach((card) => {
+    card.onclick = (e) => {
+      const go = e.target.closest('[data-campus-go]');
+      if (go) {
+        e.preventDefault();
+        Router.go(go.getAttribute('data-campus-go'));
+        return;
+      }
+      const open = card.classList.toggle('open');
+      const t = card.querySelector('.campus-toggle');
+      if (t) t.textContent = open ? '收起 ▴' : '展开 ▾';
+    };
   });
+
+  // 外链
+  $$('[data-ext]').forEach((el) => {
+    el.onclick = () => openExternal(el.getAttribute('data-ext'));
+  });
+
+  // 全站访问统计（失败保留 —）
+  Counter.getStats().then((stats) => {
+    if (!stats) return;
+    const cells = $$('#home-visits .visit-cell b');
+    const vals = [stats.uv, stats.pv, stats.today && stats.today.uv, stats.today && stats.today.pv];
+    cells.forEach((b, i) => {
+      if (vals[i] != null) b.textContent = fmtNum(vals[i]);
+    });
+  }).catch(() => {});
 };

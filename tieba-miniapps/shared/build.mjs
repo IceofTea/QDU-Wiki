@@ -26,8 +26,24 @@ const LZ = require('./vendor/lz-string.cjs');
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const WIKI_ROOT = path.resolve(ROOT, '..');
-const NAV_ROOT = path.resolve(ROOT, '../../QDU-Nav');
+
+/** 数据源仓库定位：独立仓库与主仓库同级，或位于主仓库内，两种布局都支持 */
+function findSource(envKey, names, relChecks) {
+  const candidates = [process.env[envKey]].filter(Boolean);
+  for (const rel of ['..', '../..', '../../..']) {
+    candidates.push(path.resolve(ROOT, rel));
+    for (const name of names) candidates.push(path.resolve(ROOT, rel, name));
+  }
+  for (const c of candidates) {
+    if (relChecks.every((r) => exists(path.join(c, r)))) return c;
+  }
+  throw new Error(
+    '找不到数据源仓库（' + relChecks.join('、') + '）。\n' +
+    '可设置环境变量 ' + envKey + ' 指向 ' + names.join(' / ') + ' 仓库根目录。'
+  );
+}
+const WIKI_ROOT = findSource('QDU_WIKI_ROOT', ['QDU-Wiki-agent', 'QDU-Wiki'], ['docs/assets/kb.json', 'site']);
+const NAV_ROOT = findSource('QDU_NAV_ROOT', ['QDU-Nav', 'QDU-Nav-agent'], ['public/data/terms/t0.json', 'src/data/apps.js']);
 
 const SITE = 'https://iceoftea.github.io/QDU-Wiki/';
 const NAV_SITE = 'https://iceoftea.github.io/QDU-Nav/';
@@ -196,7 +212,6 @@ function wikiSections(article) {
 function enrichWikiChunks(chunks) {
   const cache = new Map();
   const missed = [];
-  const shortList = [];
   let filled = 0;
   let stillShort = 0;
   for (const c of chunks) {
@@ -225,11 +240,10 @@ function enrichWikiChunks(chunks) {
     if (md && md.length > String(c.s || '').length) { c.s = md; filled++; }
     else {
       missed.push((c.p || '') + ' / ' + c.t);
-      if (String(c.s || '').length >= 115) { stillShort++; shortList.push((c.p || '') + ' / ' + c.t); }
+      if (String(c.s || '').length >= 115) stillShort++;
     }
   }
   console.log('  Wiki 正文回填：' + filled + ' / ' + chunks.length + ' 块；仍为 120 字摘要：' + stillShort);
-  if (shortList.length) console.log('  仍为摘要：' + shortList.join('；'));
   if (missed.length) console.log('  未回填示例：' + missed.slice(0, 12).join('；') + (missed.length > 12 ? ' …' : ''));
   return chunks;
 }

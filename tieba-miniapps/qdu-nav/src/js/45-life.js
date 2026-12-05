@@ -63,7 +63,7 @@ function physicalPage() {
   const last = history[0] || null;
   return toolTop('体测成绩计算器', '按《国家学生体质健康标准》估算') +
     '<div class="page" style="padding-top:4px">' +
-      '<div class="card" style="background:linear-gradient(140deg,#1b66c9,#3a86e8);color:#fff;border:0">' +
+      '<div class="card" style="background:linear-gradient(140deg,#0f4d3f,#1d8a6e);color:#fff;border:0">' +
         '<div class="tiny" style="opacity:.72;letter-spacing:.16em">BODY TEST</div>' +
         '<div style="font-size:20px;font-weight:800;margin-top:4px">算一算，这次能拿多少分</div>' +
         '<div class="tiny" style="opacity:.7;margin-top:5px">7 项加权 · 满分 100 · 数据仅存本机</div>' +

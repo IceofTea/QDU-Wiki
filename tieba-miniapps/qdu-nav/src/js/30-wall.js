@@ -368,9 +368,9 @@ function drawWallPoster(canvas, post) {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#0f2f5e');
-  g.addColorStop(.55, '#1b66c9');
-  g.addColorStop(1, '#3a86e8');
+  g.addColorStop(0, '#0b2238');
+  g.addColorStop(.55, '#123f5e');
+  g.addColorStop(1, '#0e6b70');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
@@ -392,7 +392,7 @@ function drawWallPoster(canvas, post) {
   ctx.fillStyle = 'rgba(126,224,200,.18)';
   wallRoundRect(ctx, 70, 138, tw, 50, 25);
   ctx.fill();
-  ctx.fillStyle = '#bfe0ff';
+  ctx.fillStyle = '#9ff0dc';
   ctx.fillText(label, 89, 172);
 
   ctx.fillStyle = '#fff';
@@ -453,7 +453,7 @@ function drawWallPoster(canvas, post) {
 
 function openWallPoster(post) {
   openModal(modalShell('生成分享卡片',
-    '<canvas id="wall-poster" style="width:100%;border-radius:16px;display:block;background:#0f2f5e"></canvas>' +
+    '<canvas id="wall-poster" style="width:100%;border-radius:16px;display:block;background:#0b2238"></canvas>' +
     '<div class="tiny muted center" style="margin-top:8px">3:4 竖版卡片 · 1080×1440</div>',
     '<button class="btn" id="wall-poster-save">保存图片</button>' +
     '<button class="btn btn-primary" id="wall-poster-pub">分享到贴吧</button>'
